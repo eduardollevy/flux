@@ -1627,8 +1627,8 @@ body.stk-open .bottom-nav{z-index:76!important}
 .row.mvb-r{flex-direction:column;align-items:stretch;gap:9px;transition:opacity .25s,transform .22s var(--spring),background-color .2s}
 .mvb-top{display:flex;align-items:center;gap:12px;width:100%}
 .mvb-t{display:block;height:8px;border-radius:999px;background:var(--surface2);overflow:hidden}
-.mvb-t i{display:block;height:100%;border-radius:999px;width:0;animation:mvbg .9s var(--ease-out) .15s forwards}
-@keyframes mvbg{to{width:var(--w)}}
+.mvb-t i{display:block;height:100%;border-radius:999px;width:0;transition:width .9s var(--ease-out)}
+.bar i.no-tr,.mvb-t i.no-tr{transition:none!important}
 .row.mvb-r.sel{background:transparent}
 .row.mvb-r.sel .mvb-top>svg{color:var(--nav-ic)}
 /* lista do dia */
@@ -3248,6 +3248,7 @@ function renderAll() {
   const pos = keep && sc ? [sc.scrollLeft, sc.scrollTop] : null;
   v.dataset.tab = vkey;
   const isBoard = UI.tab === "saldos" || UI.tab === "horizonte";
+  const oldBars = UI.tab === "totais" && keep ? barWidths(v) : null;
   if (UI.tab === "buscar" && keep && $("#bs-q", v)) updateBusca(); // não perde o que está sendo digitado
   else v.innerHTML = isBoard ? (UI.tab === "horizonte" ? hzHeatHTML() : mob ? mobileMonthHTML() : saldosHTML(false)) : UI.tab === "totais" ? totaisHTML() : UI.tab === "buscar" ? buscaHTML() : menuHTML();
   fitPanes(v);
@@ -3271,7 +3272,7 @@ function renderAll() {
     const lab = $("#vis-label"); if (lab) lab.textContent = rangeLabel(isHz() ? CUR : visibleMi());
     const sb = $("#scroll-back"); if (sb) sb.disabled = visibleMi() <= (isHz() ? CUR : MIN_MI);
   }
-  if (UI.tab === "totais") requestAnimationFrame(() => $$(".bar i", v).forEach(b => b.style.width = b.dataset.w + "%"));
+  if (UI.tab === "totais") growBars(v, oldBars);
   if (PANEL.open) renderPanel();
   placeFab();
   // ao abrir o app (ou entrar na conta), já vai direto para o dia de hoje
@@ -3283,6 +3284,28 @@ function renderAll() {
   }
   maybeTutorial();
   pxApplyFlash();
+}
+/* barras de totais: ao redesenhar (trocar de mês, salvar algo), cada barra continua de onde estava
+   e só desliza até o valor novo, sem voltar do zero; do zero só ao entrar na aba */
+function barWidths(v) {
+  const m = {};
+  $$("[data-bk]", v).forEach(b => {
+    const w = b.parentElement.clientWidth ? b.getBoundingClientRect().width / b.parentElement.getBoundingClientRect().width * 100 : 0;
+    m[b.dataset.bk] = w;
+    if (!b.closest(".pane") || b.closest(".pane.cur")) m["cur:" + b.dataset.bk.split(":")[1]] = w;
+  });
+  return m;
+}
+function growBars(v, old) {
+  const bars = $$(".bar i, .mvb-t i", v);
+  bars.forEach(b => {
+    const k = b.dataset.bk, t = k ? k.split(":")[1] : "";
+    const from = old && k ? (old[k] ?? old["cur:" + t] ?? 0) : 0;
+    b.classList.add("no-tr"); b.style.width = from + "%";
+  });
+  void v.offsetWidth;
+  bars.forEach(b => b.classList.remove("no-tr"));
+  requestAnimationFrame(() => bars.forEach(b => { if (b.isConnected) b.style.width = b.dataset.w + "%"; }));
 }
 /* ================= animações de entrada ================= */
 function stagger(els, step = 38, max = 18) {
@@ -3559,13 +3582,13 @@ $("#view").addEventListener("click", e => {
 
 /* ================= totais ================= */
 // barra economias ÷ entradas (padrão de barra do site); "full" ocupa a largura toda
-const ecBar = (pct, full) => `<div class="formula ecbar ${full ? "full" : ""}">${ti("economia")}<div class="bar" role="progressbar" aria-label="economias sobre entradas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i data-w="${Math.min(100, Math.max(0, pct))}"></i></div>${ti("entrada")}</div>`;
+const ecBar = (pct, full, mi) => `<div class="formula ecbar ${full ? "full" : ""}">${ti("economia")}<div class="bar" role="progressbar" aria-label="economias sobre entradas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i data-w="${Math.min(100, Math.max(0, pct))}"${mi != null ? ` data-bk="${mi}:ec"` : ""}></i></div>${ti("entrada")}</div>`;
 function fx(...parts) { return `<div class="formula" aria-hidden="true">${parts.join("")}</div>`; }
 const op = s => `<span>${s}</span>`;
 function totaisHTML() {
   const mi = UI.tMonth;
   if (!isMobile()) return `<div class="page">${totaisInner(mi)}</div>`;
-  return pagerHTML("tot", [mi - 1 >= Math.min(CUR, mi) && mi > MIN_MI ? mi - 1 : null, mi, mi < MAX_MI ? mi + 1 : null], totaisInner);
+  return pagerHTML("tot", [mi > MIN_MI ? mi - 1 : null, mi, mi < MAX_MI ? mi + 1 : null], totaisInner);
 }
 function totaisInner(mi) {
   const st = monthStats(mi);
@@ -3592,14 +3615,14 @@ function totaisInner(mi) {
   const PT = prevTotal();
   let h = `<div class="page-inner"><div><h2 class="section-title">cálculos do mês</h2><div class="calc-grid">`;
   h += calcCard("performance", { formula: fx(ti("entrada"), op("−"), ti("saida"), op("−"), ti("diario"), op("−"), ti("economia"), op("−"), ti("cartao"), op("−"), ti("prev")), value: brl(perf), s: perfS, num: perf, cmp: cmpLine(`em ${pName} ${pv ? brl(pv.performance) : ""}`, rel(perf, pv && pv.performance, true)) });
-  h += calcCard("economizado", { value: pctFmt(pct), s: ecS, first: ecBar(pct), cmp: cmpLine(`em ${pName} ${pv ? pctFmt(pv.econPct) : ""}`, econChip) });
+  h += calcCard("economizado", { value: pctFmt(pct), s: ecS, first: ecBar(pct, false, mi), cmp: cmpLine(`em ${pName} ${pv ? pctFmt(pv.econPct) : ""}`, econChip) });
   h += calcCard("custo", { formula: fx(ti("saida"), op("+"), ti("diario"), op("+"), ti("cartao"), op("+"), ti("prev")), value: brl(st.custo), s: cvS, num: st.custo, cmp: cmpLine(`em ${pName} ${pv ? brl(pv.custo) : ""}`, rel(st.custo, pv && pv.custo, false)) });
   h += calcCard("diarioMedio", { title: "diário", formula: fx(ti("diario"), op("/"), op(`${st.diarioDias}`)), value: `${brl(st.diarioTot)}${PT > 0.004 ? `<span class="big-of"> / ${brl(PT)}</span>` : ""}`, extra: diarioChart(mi, PT),
     cmp: cmpLine(`média por dia ${brl(st.diarioMedio)} · ${pName} ${pv ? brl(pv.diarioMedio) : ""}`, rel(st.diarioMedio, pv && pv.diarioMedio, false)) });
   /* movimentações do mês: barras deitadas; tocar acende o tipo e o valor de cima rola; tocar de novo abre a lista */
   const mvTot = r2(TYPE_ORDER.reduce((a, t) => a + (st.all[t] || 0), 0)), mvMax = Math.max(1, ...TYPE_ORDER.map(t => st.all[t] || 0));
   h += `</div></div><div class="mvb" data-mvtot="${mvTot}"><h2 class="section-title">movimentações do mês</h2><div class="mvb-h"><span class="mvb-l">total do mês</span><b class="num mvb-v">${brl(mvTot)}</b></div><div class="list">`;
-  for (const t of TYPE_ORDER) h += `<button class="row mvb-r" data-mlist="${t}" data-mv="${st.all[t] || 0}"><span class="mvb-top">${ti(t, true)}<span class="grow">${TYPES[t].label}</span><span class="val num">${brl(st.all[t])}</span>${I.chev}</span><span class="mvb-t" aria-hidden="true"><i style="--w:${((st.all[t] || 0) / mvMax * 100).toFixed(1)}%;background:var(--c-${t})"></i></span></button>`;
+  for (const t of TYPE_ORDER) h += `<button class="row mvb-r" data-mlist="${t}" data-mv="${st.all[t] || 0}"><span class="mvb-top">${ti(t, true)}<span class="grow">${TYPES[t].label}</span><span class="val num">${brl(st.all[t])}</span>${I.chev}</span><span class="mvb-t" aria-hidden="true"><i data-w="${((st.all[t] || 0) / mvMax * 100).toFixed(1)}" data-bk="${mi}:${t}" style="background:var(--c-${t})"></i></span></button>`;
   h += `<button class="row" data-mlist="all"><span class="grow row-link">ver todas</span><span class="muted">${st.list.length} ${st.list.length === 1 ? "movimentação" : "movimentações"}</span>${I.chev}</button></div></div>`;
   const pdays = prevDaysIn(mi);
   h += `<div><h2 class="section-title">previsão de diário do mês</h2><div class="list"><button class="row" data-openprev aria-label="previsão de diário: ${pdays} ${pdays === 1 ? "dia" : "dias"}, ${brl(st.P)}">${ti("prev", true)}<span class="grow">previsão de diário <span class="pv-x num">x${pdays}</span></span><span class="val num">${brl(st.P)}</span>${I.chev}</button></div></div>`;
@@ -5350,6 +5373,31 @@ Object.assign(BI,{wallet:DI.saldo,warn:DI.aviso,up:DI.sobe,down:DI.desce,receipt
 /* ================= início ================= */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(window.claude && window.claude.use)) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(e => console.warn(e)));
+  /* atualização sozinha: com internet, o app confere se há versão nova e troca para ela quando você
+     sai do app ou volta para ele, nunca no meio do uso (janela aberta ou algo sendo digitado) */
+  (() => {
+    const sw = navigator.serviceWorker;
+    let minha = null, nova = false;
+    const visivel = sel => [...document.querySelectorAll(sel)].some(x => x.getClientRects().length);
+    const ocupado = () => visivel('[role="dialog"], [aria-modal="true"], .full-screen, .mail-ov, .crop, .qk, .ovl')
+      || [...document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea')].some(i => i.value && i.getClientRects().length)
+      || !!(document.activeElement && document.activeElement.matches && document.activeElement.matches("input, textarea, select, [contenteditable]"));
+    const aplica = () => { if (nova && !ocupado()) location.reload(); };
+    sw.addEventListener("message", e => {
+      const d = e.data || {}; if (d.tipo !== "versao") return;
+      if (!minha) minha = d.minha || d.guardada;
+      if (d.nova && minha && d.nova !== minha) { nova = true; if (document.visibilityState === "hidden") aplica(); }
+    });
+    const checa = () => {
+      if (navigator.onLine === false || !sw.controller) return;
+      sw.controller.postMessage({ tipo: "versao" });
+      sw.getRegistration().then(r => r && r.update()).catch(() => { });
+    };
+    window.addEventListener("load", () => setTimeout(checa, 1500));
+    window.addEventListener("online", checa);
+    sw.addEventListener("controllerchange", () => setTimeout(checa, 500));
+    document.addEventListener("visibilitychange", () => { if (nova) aplica(); else if (document.visibilityState === "visible") checa(); });
+  })();
 }
 renderAll();
 if (SUPABASE_URL && SUPABASE_ANON_KEY && !(window.claude && window.claude.use)) showAuth("loading");
