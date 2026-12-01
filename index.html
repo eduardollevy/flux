@@ -2551,25 +2551,22 @@ function applyTheme() {
   let tc = document.querySelector('meta[name="theme-color"]');
   if (!tc) { tc = document.createElement("meta"); tc.name = "theme-color"; document.head.appendChild(tc); }
   tc.content = t === "light" ? "#FFFFFF" : "#000000";
-  if (LAST_T && LAST_T !== t) repaintTopBar();
+  if (LAST_T && LAST_T !== t) repaintTopBar(t === "light" ? "#FFFFFF" : "#000000");
   LAST_T = t;
 }
 /* o iPhone pinta a barra de cima com a cor da faixa fixa que encosta no topo, lida quando ela entra na página.
-   ao trocar o tema com uma tela aberta, entra uma faixa nova já na cor nova, depois que as cores terminam de trocar;
-   ela sai junto com a tela */
-let tintT = 0;
-function repaintTopBar() {
-  clearTimeout(tintT);
-  tintT = setTimeout(() => {
-    $$(".top-tint").forEach(x => x.remove());
-    const top = SCREENS[SCREENS.length - 1];
-    if (!top || !isMobile() || !top.el.isConnected) return;
-    const d = document.createElement("div");
-    d.className = "top-tint"; d.setAttribute("aria-hidden", "true");
-    d.style.backgroundColor = getComputedStyle(top.el).backgroundColor;
-    document.body.appendChild(d);
-    top.tint = d;
-  }, 450);
+   ao trocar o tema com uma tela aberta, entra na hora uma faixa nova na cor do tema escolhido; ela sai junto com a tela */
+function repaintTopBar(color) {
+  const top = SCREENS[SCREENS.length - 1];
+  if (!top || !isMobile() || !top.el.isConnected) return;
+  color = color || getComputedStyle(top.el).backgroundColor;
+  if (top.tint && top.tint.dataset.c === color) return;
+  $$(".top-tint").forEach(x => x.remove());
+  const d = document.createElement("div");
+  d.className = "top-tint"; d.setAttribute("aria-hidden", "true");
+  d.style.backgroundColor = d.dataset.c = color;
+  document.body.appendChild(d);
+  top.tint = d;
 }
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
 new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -4801,6 +4798,7 @@ function openAppearance() {
       $$("[data-theme-k]", el).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
       const key = b.dataset.themeK, show = key === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : key;
       $(".ap-prev", el).dataset.show = show;
+      repaintTopBar(show === "light" ? "#FFFFFF" : "#000000"); // a barra de cima muda no toque
       setTimeout(() => { lsSet("ae.theme", key); saveProfile({ theme: key }); }, 380); // a pílula chega antes da troca de cores
     }),
     refresh: () => draw(s),
