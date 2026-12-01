@@ -1713,7 +1713,8 @@ body.stk-open .bottom-nav{z-index:76!important}
 .tu-slide.on .st-sq,.tu-slide.on .st-big{animation:stPop .65s var(--spring) both;animation-delay:calc(var(--d,0) * 150ms + 80ms)}
 @keyframes stPop{from{opacity:0;transform:scale(.5)}}
 .st-plus{width:96px;height:96px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 16px color-mix(in srgb,var(--accent) 18%,transparent),0 0 0 34px color-mix(in srgb,var(--accent) 8%,transparent)}
-.st-plus svg{width:40px;height:40px}
+.st-plus svg{width:40px;height:40px;transition:transform .35s var(--spring)}
+.st-plus:active svg{transform:rotate(90deg)}
 .st-ic svg{width:64%!important;height:64%!important}
 .tu-slide.on .st-plus{animation:stPop .7s var(--spring) both .1s,stPulse 2.4s ease-in-out infinite .9s}
 @keyframes stPulse{50%{box-shadow:0 0 0 22px color-mix(in srgb,var(--accent) 14%,transparent),0 0 0 44px color-mix(in srgb,var(--accent) 5%,transparent)}}
@@ -2537,6 +2538,7 @@ document.addEventListener("touchend", edgeEnd, { capture: true });
 document.addEventListener("touchcancel", edgeEnd, { capture: true });
 
 /* ================= shell ================= */
+let LAST_T = null;
 function applyTheme() {
   const pref = (S.profile && S.profile.theme) || lsGet("ae.theme", null) || "dark";
   if (S.profile && S.profile.theme) lsSet("ae.theme", S.profile.theme);
@@ -2549,6 +2551,19 @@ function applyTheme() {
   let tc = document.querySelector('meta[name="theme-color"]');
   if (!tc) { tc = document.createElement("meta"); tc.name = "theme-color"; document.head.appendChild(tc); }
   tc.content = t === "light" ? "#FFFFFF" : "#000000";
+  if (LAST_T && LAST_T !== t) repaintTopBar();
+  LAST_T = t;
+}
+/* o iPhone só pinta de novo a barra de cima quando a tela fixa que encosta no topo entra na página:
+   ao trocar o tema com uma tela aberta, a tela de cima sai e volta no mesmo lugar, sem animação */
+function repaintTopBar() {
+  const top = [...document.querySelectorAll("#screen-root > .scr:not(.out)")].pop();
+  if (!top) return;
+  const f = document.activeElement, sc = $(".scr-body", top), y = sc ? sc.scrollTop : 0;
+  top.style.animation = "none";
+  top.parentNode.appendChild(top);
+  if (sc) sc.scrollTop = y;
+  if (f && top.contains(f)) f.focus({ preventScroll: true });
 }
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
 new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -4917,7 +4932,7 @@ function stSlides() {
     { t: "o diário", p: "o que você gasta no dia a dia, como mercado e padaria.",
       art: `<span class="st-big xl">${ic("diario", 54)}</span>` },
     { t: "comece agora", p: mob ? "toque no +, escolha o tipo e digite o valor." : "clique em adicionar, escolha o tipo e digite o valor.",
-      art: `<span class="st-plus">${I.plus}</span>` },
+      art: `<button class="st-plus" data-tuadd aria-label="adicionar movimentação">${I.plus}</button>`, tap: true },
   ];
 }
 /* como funciona em stories: barrinhas no topo, avança sozinho, toque na direita avança e na esquerda volta, segure para pausar */
@@ -4927,7 +4942,7 @@ function openTutorial(first) {
   const s = openScreen({
     title: "como funciona",
     body: `<div class="st-top"><div class="st-bars" aria-hidden="true">${list.map(() => "<i><b></b></i>").join("")}</div><button class="st-x" data-tuskip aria-label="fechar">${I.x || "×"}</button></div>
-      <div class="tu-view"><div class="tu-track">${list.map(x => `<section class="tu-slide st-s"><div class="st-art" aria-hidden="true">${x.art}</div><div class="st-txt"><h3>${x.t}</h3><p>${x.p}</p></div></section>`).join("")}</div></div>
+      <div class="tu-view"><div class="tu-track">${list.map(x => `<section class="tu-slide st-s"><div class="st-art"${x.tap ? "" : ' aria-hidden="true"'}>${x.art}</div><div class="st-txt"><h3>${x.t}</h3><p>${x.p}</p></div></section>`).join("")}</div></div>
       <span class="sr-only" aria-live="polite" data-tustep></span>`,
   });
   const el = s.el, view = $(".tu-view", el), track = $(".tu-track", el), slides = $$(".tu-slide", el), bars = $$(".st-bars i", el);
@@ -4950,7 +4965,10 @@ function openTutorial(first) {
   const pause = () => { if (paused) return; paused = true; clearTimeout(timer); left = Math.max(300, left - (performance.now() - t0)); el.classList.add("paused"); };
   const resume = () => { if (!paused) return; paused = false; el.classList.remove("paused"); run(left); };
   go(0);
-  el.addEventListener("click", e => { if (e.target.closest("[data-tuskip]")) close(); });
+  el.addEventListener("click", e => {
+    if (e.target.closest("[data-tuskip]")) close();
+    if (e.target.closest("[data-tuadd]")) { close(); openAddMenu(); }
+  });
   el.addEventListener("keydown", e => {
     if (e.key === "ArrowRight") { e.preventDefault(); go(i + 1); }
     if (e.key === "ArrowLeft") { e.preventDefault(); go(i - 1); }
@@ -4960,6 +4978,7 @@ function openTutorial(first) {
   view.addEventListener("pointerdown", e => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     if (isMobile() && e.clientX < EDGE_W) return; // borda esquerda continua sendo o voltar
+    if (e.target.closest("[data-tuadd]")) return; // o + abre o lançamento, não passa o story
     drag = { x: e.clientX, y: e.clientY, dx: 0, ax: null, t: performance.now(), id: e.pointerId };
     pause();
   });
