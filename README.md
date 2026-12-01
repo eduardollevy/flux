@@ -14,4 +14,4 @@ Projeto desenvolvido por Eduardo Levy com apoio de ferramentas de IA generativa.
 
 ## Acesso
 
-https://eduardollevybr-ux.github.io/flux/
+https://eduardollevy.github.io/flux/
