@@ -2555,7 +2555,8 @@ function applyTheme() {
   LAST_T = t;
 }
 /* o iPhone pinta a barra de cima com a cor da faixa fixa que encosta no topo, lida quando ela entra na página.
-   ao trocar o tema com uma tela aberta, entra na hora uma faixa nova na cor do tema escolhido; ela sai junto com a tela */
+   ao trocar o tema com uma tela aberta, entra uma faixa nova na cor do tema no mesmo instante em que a página troca de cor;
+   ela sai junto com a tela */
 function repaintTopBar(color) {
   const top = SCREENS[SCREENS.length - 1];
   if (!top || !isMobile() || !top.el.isConnected) return;
@@ -4798,7 +4799,6 @@ function openAppearance() {
       $$("[data-theme-k]", el).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
       const key = b.dataset.themeK, show = key === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : key;
       $(".ap-prev", el).dataset.show = show;
-      repaintTopBar(show === "light" ? "#FFFFFF" : "#000000"); // a barra de cima muda no toque
       setTimeout(() => { lsSet("ae.theme", key); saveProfile({ theme: key }); }, 380); // a pílula chega antes da troca de cores
     }),
     refresh: () => draw(s),
