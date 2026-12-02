@@ -1756,7 +1756,8 @@ const logoSVG = (size, label) => `<svg class="logo-svg" width="${size}" height="
 let SPLASH_T = setTimeout(() => hideSplash(), 12000); // segurança: nunca fica preso na abertura
 // a abertura fica pelo menos 2 segundos na tela toda vez que o app é aberto do zero
 // (voltar do segundo plano não recarrega a página, então ela não aparece de novo)
-const SPLASH_MIN = 2000;
+/* depois de uma atualização automática a abertura não espera de novo */
+const SPLASH_MIN = (() => { try { if (sessionStorage.getItem("app.upd")) { sessionStorage.removeItem("app.upd"); return 0; } } catch { } return 2000; })();
 let SPLASH_WAIT = false;
 function hideSplash() {
   const falta = SPLASH_MIN - performance.now();
@@ -5416,21 +5417,24 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
     const ocupado = () => visivel('[role="dialog"], [aria-modal="true"], .full-screen, .mail-ov, .crop, .qk, .ovl')
       || [...document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea')].some(i => i.value && i.getClientRects().length)
       || !!(document.activeElement && document.activeElement.matches && document.activeElement.matches("input, textarea, select, [contenteditable]"));
-    const aplica = () => { if (nova && !ocupado()) location.reload(); };
+    const aplica = () => { if (nova && !ocupado()) { try { sessionStorage.setItem("app.upd", "1"); } catch { } location.reload(); } };
+    /* abriu o app (ou voltou para ele) e ainda não tocou em nada: a versão nova entra na hora, sem precisar fechar e abrir de novo */
+    let mexeu = false;
+    ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { mexeu = true; }, { capture: true, passive: true }));
     sw.addEventListener("message", e => {
       const d = e.data || {}; if (d.tipo !== "versao") return;
       if (!minha) minha = d.minha || d.guardada;
-      if (d.nova && minha && d.nova !== minha) { nova = true; if (document.visibilityState === "hidden") aplica(); }
+      if (d.nova && minha && d.nova !== minha) { nova = true; if (document.visibilityState === "hidden" || !mexeu) aplica(); }
     });
     const checa = () => {
       if (navigator.onLine === false || !sw.controller) return;
       sw.controller.postMessage({ tipo: "versao" });
       sw.getRegistration().then(r => r && r.update()).catch(() => { });
     };
-    window.addEventListener("load", () => setTimeout(checa, 1500));
+    if (document.readyState === "complete") checa(); else window.addEventListener("load", checa);
     window.addEventListener("online", checa);
     sw.addEventListener("controllerchange", () => setTimeout(checa, 500));
-    document.addEventListener("visibilitychange", () => { if (nova) aplica(); else if (document.visibilityState === "visible") checa(); });
+    document.addEventListener("visibilitychange", () => { if (nova) aplica(); else if (document.visibilityState === "visible") { mexeu = false; checa(); } });
   })();
 }
 renderAll();
