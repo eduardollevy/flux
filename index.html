@@ -302,7 +302,9 @@ tr.blank .c-saldo{background:transparent}
 .hcard .cell,.hcard .c-saldo{min-width:104px}
 .hcard td.c-saldo{text-align:center}
 /* ---------- generic surfaces ---------- */
-.page{position:absolute;inset:0;overflow:auto;padding:24px}
+.page{position:absolute;inset:0;overflow:auto;padding:24px;overscroll-behavior:none}
+/* jeito de app: a tela não estica nem desce além do começo e do fim */
+html,body{overscroll-behavior:none}
 .page-inner{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
 .section-title{font-size:16px;font-weight:700;margin:0 0 12px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
