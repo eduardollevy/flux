@@ -5444,4 +5444,42 @@ document.addEventListener("focusin", e => {
   if (t && t.tagName === "INPUT" && !t.hasAttribute("autocomplete") && /^(text|number|search|tel|)$/.test(t.getAttribute("type") || "")) t.setAttribute("autocomplete", "off");
 }, true);
 </script>
+<script>
+/* rolagem estilo Mac no computador: no começo e no fim da tela ela estica um pouco e volta,
+   e a roda do mouse (que anda em degraus) desliza em vez de pular. No celular fica a rolagem do próprio aparelho. */
+(function(){
+var MOVE=".page";
+function scroller(t){
+ for(var e=t;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){
+  if(e.nodeType!==1)continue;var s=getComputedStyle(e);
+  if(/(auto|scroll)/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+2)return e;
+ }
+ var b=document.body;if(b&&/(auto|scroll)/.test(getComputedStyle(b).overflowY)&&b.scrollHeight>b.clientHeight+2)return b;
+ return document.scrollingElement;
+}
+var off=0,tm=null,tgt=null,raf=null,mv=null;
+function setOff(v){off=v;if(mv)mv.style.translate=v?("0 "+v.toFixed(1)+"px"):"";}
+function rel(){if(!mv)return;var m=mv;m.style.transition="translate .6s cubic-bezier(.22,1.35,.36,1)";setOff(0);setTimeout(function(){m.style.transition="";},620);}
+window.addEventListener("wheel",function(e){
+ if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ var sc=scroller(e.target);if(!sc)return;
+ var page=sc===document.scrollingElement||sc===document.body;
+ var max=sc.scrollHeight-sc.clientHeight,top=sc.scrollTop<=0,bot=sc.scrollTop>=max-1;
+ if((top&&e.deltaY<0)||(bot&&e.deltaY>0)||off){
+  if(!off)mv=page?(document.querySelector(MOVE)||document.body):sc;
+  e.preventDefault();mv.style.transition="";
+  var lim=120,dir=e.deltaY<0?1:-1;
+  setOff(Math.max(-lim,Math.min(lim,off+dir*Math.min(60,Math.abs(e.deltaY))*.4*(1-Math.abs(off)/lim))));
+  clearTimeout(tm);tm=setTimeout(rel,120);return;
+ }
+ if(e.deltaMode===1||(Math.abs(e.deltaY)>=50&&Number.isInteger(e.deltaY))){
+  e.preventDefault();var d=e.deltaMode===1?e.deltaY*40:e.deltaY;
+  if(raf&&tgt!=null&&sc!==raf.sc){cancelAnimationFrame(raf.id);raf=null;tgt=null;}
+  tgt=Math.max(0,Math.min(max,(tgt==null?sc.scrollTop:tgt)+d*1.1));
+  if(!raf){raf={sc:sc,id:0};var step=function(){var dd=tgt-sc.scrollTop;if(Math.abs(dd)<.8){sc.scrollTop=tgt;raf=null;tgt=null;return;}sc.scrollTop+=dd*.15;raf.id=requestAnimationFrame(step);};raf.id=requestAnimationFrame(step);}
+ }
+},{passive:false,capture:true});
+})();
+</script>
 </body></html>
