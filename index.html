@@ -1405,6 +1405,11 @@ body.stk-open .bottom-nav{z-index:76!important}
 @keyframes qkPop{from{opacity:.2;transform:scale(.7)}}
 .qk-ic.pop{animation:qkPop .28s cubic-bezier(.2,.8,.2,1)}
 .qk-d{font-size:14px;font-weight:600;opacity:.6}
+.qk-desc{width:100%;max-width:300px;height:44px;margin-top:6px;border:0;border-radius:14px;background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;font:inherit;font-size:16px;font-weight:600;text-align:center;outline:none;padding:0 14px;-webkit-appearance:none;appearance:none}
+.qk-desc::placeholder{color:inherit;opacity:.45;font-weight:500}
+.qk-desc:focus{background:color-mix(in srgb,currentColor 16%,transparent)}
+.qk-box.typing .qk-pad,.qk-box.typing .qk-ic,.qk-box.typing .qk-tabs{display:none}
+:root.light .qk-desc{background:rgba(255,255,255,.55)}:root.light .qk-desc:focus{background:#fff}
 .qk-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .qk-k{height:52px;border-radius:16px;font-size:22px;font-weight:600;display:grid;place-items:center;background:color-mix(in srgb,currentColor 8%,transparent);transition:transform .15s var(--spring),background-color .15s}
 .qk-k:active{transform:scale(.94);background:color-mix(in srgb,currentColor 16%,transparent)}
@@ -2813,6 +2818,7 @@ function openQuick({ date = TODAY, type = "diario" } = {}) {
         <div class="qk-tabs" role="tablist" aria-label="tipo">${TYPE_ORDER.map(tab).join("")}</div>
         <div class="qk-v num" aria-live="polite"></div>
         <div class="qk-ic" aria-hidden="true"></div>
+        <input class="qk-desc" placeholder="descrição" aria-label="descrição" autocomplete="off" enterkeyhint="done" maxlength="80">
         ${date !== TODAY ? `<div class="qk-d num">${bsDateTxt(date)}</div>` : ""}
       </div>
       <div class="qk-pad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "del"].map(k => `<button class="qk-k num" data-qk="${k}" aria-label="${k === "del" ? "apagar" : k}">${k === "del" ? QK_DEL : k}</button>`).join("")}</div>
@@ -2845,7 +2851,7 @@ function openQuick({ date = TODAY, type = "diario" } = {}) {
   const go = () => {
     const v = value();
     if (!(v > 0)) return shake();
-    const k = { type: t, value: v, desc: "", date };
+    const k = { type: t, value: v, desc: qkDesc(el), date };
     if (t === "cartao" && !(defCardId() && cardName(defCardId()))) { cardSheet("", id => save({ ...k, cardId: id })); return; }
     save({ ...k, cardId: t === "cartao" ? defCardId() : "" });
   };
@@ -2862,10 +2868,12 @@ function openQuick({ date = TODAY, type = "diario" } = {}) {
     const k = b.closest("[data-qk]"); if (k) { key(k.dataset.qk); return; }
     if (b.closest("[data-qgo]")) return go();
     if (b.closest("[data-qclose]") || b.closest(".qk-scrim")) return closeQuick();
-    if (b.closest("[data-qmore]")) { const pre = { value: value() }; closeQuick(); openForm({ type: t, date, pre }); }
+    if (b.closest("[data-qmore]")) { const pre = { value: value(), desc: qkDesc(el) }; closeQuick(); openForm({ type: t, date, pre }); }
   });
   const onKey = e => {
     if (!QK || document.querySelector(".overlay")) return;
+    /* digitando a descrição: as teclas são do campo; enter lança e esc só fecha o teclado */
+    if (e.target && e.target.classList && e.target.classList.contains("qk-desc")) { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); go(); } else if (e.key === "Escape") { e.preventDefault(); e.target.blur(); } return; }
     if (e.key === "Escape") { e.preventDefault(); closeQuick(); return; }
     if (/^[0-9]$/.test(e.key)) { e.preventDefault(); key(e.key); }
     else if (e.key === "," || e.key === ".") { e.preventDefault(); key(","); }
@@ -2877,6 +2885,18 @@ function openQuick({ date = TODAY, type = "diario" } = {}) {
   paint(true); show();
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));
 }
+const qkDesc = el => { const i = el && el.querySelector(".qk-desc"); return i ? i.value.replace(/\s+/g, " ").trim() : ""; };
+/* descrição do +: enquanto digita, o teclado de valor sai e o cartão fica logo acima do teclado do celular */
+function qkTyping() {
+  const box = document.querySelector(".qk .qk-box"); if (!box) return;
+  const vv = window.visualViewport, on = !!(document.activeElement && document.activeElement.classList.contains("qk-desc"));
+  box.classList.toggle("typing", on);
+  const kb = on && vv && isMobile() ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0;
+  box.style.bottom = kb > 40 ? (kb + 10) + "px" : "";
+}
+document.addEventListener("focusin", e => { if (e.target.classList && e.target.classList.contains("qk-desc")) qkTyping(); });
+document.addEventListener("focusout", e => { if (e.target.classList && e.target.classList.contains("qk-desc")) setTimeout(qkTyping, 80); });
+if (window.visualViewport) visualViewport.addEventListener("resize", qkTyping);
 const QK_DEL = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h10.5A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>';
 
 /* ===== escolher o tipo: pilha que sai do botão que foi tocado =====
