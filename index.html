@@ -1463,7 +1463,7 @@ body.stk-open .bottom-nav{z-index:76!important}
 .flip.out{opacity:0;transition:opacity .25s}
 /* menu */
 .mp-head{display:flex;align-items:center;gap:16px;border-bottom:0}
-.mp-head .mp-name{font-size:24px}.mp-head .mp-mail{margin-top:4px}
+.mp-head .mp-name{font-size:24px;overflow-wrap:anywhere;text-wrap:balance}.mp-head .mp-mail{margin-top:4px}
 .mp-who{min-width:0}
 .av{width:60px;height:60px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:23px;font-weight:700;color:#fff;background:linear-gradient(140deg,#9B4FF0,#5E1FB0);overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover}
@@ -2054,6 +2054,14 @@ async function initSupabase() {
   backend.setPassword = async pw => {
     if (!SB || !isOnline()) throw new Error("sem internet. conecte-se para trocar a senha");
     const { error } = await SB.auth.updateUser({ password: pw }); if (error) throw error;
+  };
+  // troca o e-mail da conta; devolve true se já mudou na hora ou false se depende da confirmação pelo link
+  backend.setEmail = async email => {
+    if (!SB || !isOnline()) throw new Error("sem internet. conecte-se para trocar o e-mail");
+    const { data, error } = await SB.auth.updateUser({ email }, { emailRedirectTo: location.href.split("#")[0] }); if (error) throw error;
+    const u = data && data.user;
+    if (u && String(u.email).toLowerCase() === email) { SB_USER = u; if (S.profile) S.profile.email = u.email; writeCache(); return true; }
+    return false;
   };
   backend.signOut = async () => {
     clearTimeout(saveT);
@@ -4334,6 +4342,7 @@ const SI = {
   grid: '<svg viewBox="0 0 24 24" fill="currentColor">' + [3.5, 9.2, 14.8, 20.5].flatMap(x => [6, 12, 18].map(y => `<rect x="${x - 1.8}" y="${y - 1.8}" width="3.6" height="3.6" rx=".7"/>`)).join("") + '</svg>',
   reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.5A8 8 0 1 1 4 13"/><path d="M4 4.5v5h5"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg>',
 };
 const SCREENS = [];
 let scrOv = null;
@@ -4449,7 +4458,7 @@ function menuHTML() {
   const p = prof();
   const row = (k, lbl, ic, val = "") => srow({ attr: `data-menu="${k}"`, ico: ic, main: lbl, val, chev: k !== "sair", cls: k === "sair" ? "is-danger" : "" });
   let h = `<div class="page menu-page"><div class="page-inner mp casc" style="max-width:720px">
-    <div class="mp-head">${avatarHTML()}<div class="mp-who"><div class="mp-name ellip">${esc(p.nome) || "você"}</div><div class="mp-mail ellip">${esc(p.email)}</div></div></div>`;
+    <div class="mp-head">${avatarHTML()}<div class="mp-who"><div class="mp-name">${esc([p.nome, p.sobrenome].filter(Boolean).join(" ")) || "você"}</div><div class="mp-mail ellip">${esc(p.email)}</div></div></div>`;
   if (NET.relogin && !NET.offline) h += `<div class="slist2">${srow({ attr: 'data-menu="relogin"', ico: SIGN_IN, main: "entrar de novo", chev: false, cls: "is-acc" })}</div>`;
   const ic = (k, c) => `<span class="mi-ic" style="color:${c}">${DI[k]}</span>`;
   h += `<h2 class="section-title">conta</h2><div class="slist2">${row("perfil", "editar perfil", ic("perfil", "#B98AF0"))}${row("cartoes", "cartões de crédito", ic("cartao", "var(--c-cartao)"))}</div>`;
@@ -4521,7 +4530,7 @@ function openProfile() {
       <input type="file" accept="image/*" hidden data-file>
       <div class="pf-name" data-name role="textbox" tabindex="0" aria-label="nome, toque para editar"><span class="pf-nt">${esc(full) || "seu nome"}</span><span class="pf-pen" aria-hidden="true">${DI.descricao}</span></div>
       <div class="pf-mail ellip">${esc(p.email)}</div><div class="ferr-slot" data-nerr></div></div>
-      <div class="slist2 casc">${srow({ attr: "data-pw", ico: DI.repete, main: "alterar senha" })}${p.photo ? srow({ attr: "data-rmpic", ico: DI.perfil, main: "remover foto", chev: false }) : ""}</div>
+      <div class="slist2 casc">${srow({ attr: "data-mail", ico: SI.mail, main: "alterar e-mail" })}${srow({ attr: "data-pw", ico: DI.repete, main: "alterar senha" })}${p.photo ? srow({ attr: "data-rmpic", ico: DI.perfil, main: "remover foto", chev: false }) : ""}</div>
       <h2 class="section-title">segure para confirmar</h2>${accountRowsHTML()}`);
     bindAccountHold(s.el);
   };
@@ -4530,6 +4539,7 @@ function openProfile() {
     onMount: (el, sc) => {
       el.addEventListener("click", async e => {
         if (e.target.closest("[data-pw]")) return openPassword();
+        if (e.target.closest("[data-mail]")) return openEmail();
         if (e.target.closest("[data-pic]")) return $("[data-file]", el).click();
         if (e.target.closest("[data-rmpic]")) { saveProfile({ photo: "" }); return; }
         const n = e.target.closest("[data-name]");
@@ -4555,6 +4565,28 @@ function openProfile() {
     refresh: () => draw(s),
   });
   draw(s);
+}
+function openEmail() {
+  openScreen({
+    title: "alterar e-mail",
+    body: `${lfield("em1", "novo e-mail", "", 'type="email" inputmode="email" autocapitalize="off" spellcheck="false"')}<div class="ferr-slot" data-merr></div><div class="sbtns"><button class="sbtn solid" data-savemail>salvar</button></div>`,
+    onMount: (el, s) => {
+      el.addEventListener("click", e => {
+        const btn = e.target.closest("[data-savemail]"); if (!btn) return;
+        const v = $("#em1", el).value.trim().toLowerCase();
+        if (!/^\S+@\S+\.\S+$/.test(v)) return fieldErr($("#em1", el), "confira o e-mail");
+        if (v === String(prof().email || "").toLowerCase()) return fieldErr($("#em1", el), "esse já é o seu e-mail");
+        if (!backend.setEmail) return fieldErr($("#em1", el), "a troca de e-mail só funciona com login");
+        let now = false, err = "";
+        busyBtn(btn, async () => { try { now = await backend.setEmail(v); } catch (x) { err = /already|registered|exists/i.test(String(x && x.message)) ? "esse e-mail já tem conta" : /internet/.test(String(x && x.message)) ? x.message : "não deu para trocar o e-mail. tente de novo"; throw x; } }, "pronto")
+          .then(ok => {
+            if (ok === false) return fieldErr($("#em1", el), err || "não deu para trocar o e-mail. tente de novo");
+            s.close(); refreshScreens(); if (UI.tab === "menu") render();
+            toast(now ? "e-mail salvo" : "enviamos um link para " + v + ". o e-mail muda quando você abrir o link");
+          });
+      });
+    },
+  });
 }
 function openPassword() {
   openScreen({
