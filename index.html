@@ -1739,12 +1739,16 @@ var R=document.documentElement;R.classList.add("tt");window.__tt=true;
 var touching=false,quiet=0,busy=false;
 function hold(ms){quiet=Math.max(quiet,Date.now()+ms);}
 addEventListener("touchstart",function(){touching=true;},{passive:true,capture:true});
-addEventListener("touchend",function(){touching=false;hold(400);},{passive:true,capture:true});
+addEventListener("touchend",function(){touching=false;hold(900);},{passive:true,capture:true});
 addEventListener("touchcancel",function(){touching=false;hold(400);},{passive:true,capture:true});
 addEventListener("focusout",function(){hold(900);},true);
 addEventListener("resize",function(){hold(900);setTimeout(park,950);});
 if(window.visualViewport)visualViewport.addEventListener("resize",function(){hold(900);});
-function park(){if(window.scrollY<1&&R.scrollHeight>innerHeight)window.scrollTo(0,1);}
+var lastInner=0;
+/* rolagem de qualquer área (com o dedo ou no embalo depois de soltar): nunca conta como toque na barra */
+document.addEventListener("scroll",function(e){if(e.target!==document)lastInner=Date.now();},{passive:true,capture:true});
+function idle(){return !touching&&Date.now()>=quiet&&Date.now()-lastInner>900;}
+function park(){if(!idle()){setTimeout(park,500);return;}if(window.scrollY<1&&R.scrollHeight>innerHeight)window.scrollTo(0,1);}
 document.addEventListener("DOMContentLoaded",park);
 addEventListener("load",function(){setTimeout(park,50);});
 addEventListener("pageshow",function(){setTimeout(park,50);});
@@ -1764,7 +1768,7 @@ function glide(el){
 }
 addEventListener("scroll",function(){
  if(window.scrollY>0||busy)return;
- if(touching||Date.now()<quiet){setTimeout(park,450);return;}
+ if(!idle()){setTimeout(park,500);return;}
  var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){setTimeout(park,450);return;}
  busy=true;var el=target();if(el)glide(el);
  setTimeout(function(){park();busy=false;},120);
