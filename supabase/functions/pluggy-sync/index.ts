@@ -205,7 +205,7 @@ Deno.serve(async (req) => {
       const item = String(corpo.itemId ?? "");
       const key = await pluggyKey();
       const it = await pget(key, `/items/${item}`).catch(() => null);
-      if (!it || (it.clientUserId && it.clientUserId !== uid)) return json({ erro: "conexao" }, 400);
+      if (!it || it.clientUserId !== uid) return json({ erro: "conexao" }, 400); // só liga conexão criada pela própria pessoa
       cfg = await ligar(sb, uid, item);
       const novos = await buscar(sb, uid, cfg);
       return json({ ...status(cfg), novos });
