@@ -931,7 +931,7 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .cmodal .cmodal .modal-body{padding:0 28px 22px}
 .cmodal .dialog-text{font-size:16px}
 .cmodal .modal-foot{flex-direction:column;gap:12px;border-top:0;padding:0 28px 22px}
-.dbtn{height:56px;width:100%;border-radius:999px;background:transparent;border:2px solid var(--line2);color:var(--text);font-size:16px;font-weight:700;transition:transform .2s var(--spring),background-color .2s}
+.dbtn{height:52px;width:100%;border-radius:999px;background:transparent;border:2px solid var(--line2);color:var(--text);font-size:16px;font-weight:700;transition:transform .2s var(--spring),background-color .2s}
 .dbtn.danger{color:var(--c-saida);border-color:color-mix(in srgb,var(--c-saida) 45%,transparent)}
 .dbtn:active{transform:scale(.97);background:var(--surface3)}
 .cmodal .btn-link{height:52px}
@@ -1479,16 +1479,61 @@ body.stk-open .bottom-nav{z-index:76!important}
 .of-i b{display:block;font-size:16px;font-weight:700;margin-bottom:4px}
 .of-i p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
 .scr .sheet-new{padding-bottom:8px}
+.sheet-new>.btn,.sheet-new>.dbtn{height:52px;width:100%;margin:0;font-size:16px;font-weight:700}
 .scr .bk-r{margin:0 20px;padding:10px 0}.scr .slist .bk-r:last-child{border-bottom:0}
-.in-steps{display:flex;flex-direction:column;padding:0 20px}
-.in-st{display:flex;align-items:flex-start;gap:14px;padding:16px 0;border-bottom:1px solid var(--line2);font-size:16px;font-weight:600;line-height:1.4}
-.in-st:last-child{border-bottom:0}
-.in-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);font-size:14px;font-weight:700}
-.in-st b{font-weight:800}
-.in-go{margin:6px 20px 0;width:calc(100% - 40px);height:52px}
+.in-steps{display:flex;flex-direction:column;gap:14px;padding:0 20px 28px;--dir:1}
+.in-steps.out .in-card{opacity:0;transform:translateX(calc(var(--dir) * -28px));transition:opacity .18s,transform .18s}
+.in-steps.in .in-card{animation:inIn .5s var(--spring) both;animation-delay:calc(var(--i) * 60ms)}
+@keyframes inIn{from{opacity:0;transform:translateX(calc(var(--dir) * 36px))}to{opacity:1;transform:none}}
+.in-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.in-ill{height:150px;background:var(--surface2);display:grid;place-items:center;overflow:hidden;position:relative}
+.in-txt{display:flex;gap:14px;align-items:flex-start;padding:16px 18px 18px}
+.in-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--c-entrada);color:#fff;font-size:14px;font-weight:800}
+.in-txt b{display:block;font-size:17px;font-weight:800;margin:2px 0 4px}
+.in-txt p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
+.in-go{margin:2px 0 0;height:52px;font-size:16px;font-weight:700}
+/* desenhos */
+.iv-ph{width:150px;height:170px;margin-top:24px;border:3px solid var(--line2);border-bottom:0;border-radius:26px 26px 0 0;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.iv-pc{width:250px;height:120px;margin-top:30px;border:3px solid var(--line2);border-bottom:0;border-radius:12px 12px 0 0;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.iv-url{display:flex;align-items:center;gap:6px;margin:12px 10px 0;height:26px;padding:0 4px 0 10px;border-radius:999px;background:var(--surface2);font-size:10px;color:var(--muted);justify-content:space-between}
+.iv-pc .iv-url{margin:8px;border-radius:8px}
+.iv-addr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iv-ub{width:20px;height:20px;display:grid;place-items:center;border-radius:50%;flex:none}.iv-ub svg{width:14px;height:14px}
+.iv-page{flex:1;margin:10px;border-radius:10px;background:linear-gradient(var(--surface2),var(--surface2)) 0 0/60% 10px no-repeat,linear-gradient(var(--surface2),var(--surface2)) 0 18px/90% 8px no-repeat,linear-gradient(var(--surface2),var(--surface2)) 0 32px/75% 8px no-repeat;opacity:.8}
+.iv-bar{display:flex;justify-content:space-around;align-items:center;height:44px;border-top:1px solid var(--line2);background:var(--surface)}
+.iv-bar span{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}.iv-bar svg{width:18px;height:18px}
+.iv-menu{margin:16px 10px;border-radius:14px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column}
+.iv-menu span{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:6px;padding:9px 10px;font-size:10px;border-bottom:1px solid var(--line2);color:var(--muted)}
+.iv-menu span:last-child{border-bottom:0}.iv-menu b{font-weight:600}.iv-menu svg{width:14px;height:14px}
+.iv-top{display:flex;justify-content:space-between;align-items:center;padding:14px 10px 10px;font-size:10px;color:var(--muted)}.iv-top b{color:var(--text);font-weight:700}
+.iv-dl-app{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:700}
+.iv-dl-app img{width:32px;height:32px;border-radius:8px}
+.iv-dl-app.big{margin-top:14px}.iv-dl-app.big img{width:46px;height:46px;border-radius:12px}
+.iv-dlg{margin:auto 12px;padding:12px;border-radius:14px;background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:8px}
+.iv-pc .iv-dlg{margin:14px auto;width:170px}
+.iv-dlg>b{font-size:11px}
+.iv-dl-f{display:flex;gap:8px;align-self:stretch;justify-content:flex-end;font-size:10px;color:var(--muted)}
+.iv-dl-f span{padding:5px 9px;border-radius:999px}
+.iv-home{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;padding:22px 16px}
+.iv-app{display:flex;flex-direction:column;align-items:center;gap:4px}
+.iv-app i{width:30px;height:30px;border-radius:9px;background:var(--surface2)}
+.iv-app em{width:22px;height:5px;border-radius:3px;background:var(--surface2)}
+.iv-app.on img{width:30px;height:30px;border-radius:9px}
+.iv-app.on em{width:auto;height:auto;background:none;font-style:normal;font-size:9px;font-weight:700}
+.iv-wt{display:flex;align-items:center;gap:6px;padding:7px 10px;font-size:10px;font-weight:700;border-bottom:1px solid var(--line2)}.iv-wt img{width:14px;height:14px;border-radius:4px}
+/* destaque: o ponto onde tocar */
+.iv-ph .on,.iv-pc .on{color:#fff!important;background:var(--c-entrada)!important;border-radius:999px;box-shadow:0 0 0 0 color-mix(in srgb,var(--c-entrada) 60%,transparent);animation:ivPulse 1.6s ease-out infinite}
+.iv-menu span.on{border-radius:0}
+.iv-app.on,.iv-dl-app.on{background:none!important;color:var(--text)!important}
+.iv-app.on img{box-shadow:0 0 0 3px var(--c-entrada);animation:ivPop 1.6s var(--spring) infinite}
+@keyframes ivPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c-entrada) 55%,transparent)}70%,100%{box-shadow:0 0 0 10px transparent}}
+@keyframes ivPop{0%,100%{transform:scale(1)}40%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.in-steps.in .in-card,.iv-ph .on,.iv-pc .on,.iv-app.on img{animation:none}}
 /* menu mais compacto: tudo cabe na tela do celular sem rolar */
-.menu-page .mp-head{padding-top:12px;padding-bottom:8px}
-.menu-page .section-title{padding-top:12px;padding-bottom:4px}
+body.tab-menu .topbar{display:none}
+.menu-page .mp-head{padding-top:12px;padding-bottom:16px}
+body.tab-menu .menu-page .mp-head{padding-top:calc(env(safe-area-inset-top,0px) + 24px)}
+.menu-page .mp-g{margin-top:16px}
 .menu-page .slist2 .srow{min-height:56px;padding-top:12px;padding-bottom:12px}
 .srow-val{color:var(--muted)}
 /* perfil */
@@ -3199,6 +3244,7 @@ function renderMobileChrome() {
   $("#top-left").innerHTML = hz ? `<button class="icon-btn bare" data-mback aria-label="voltar para saldos">${I.back}</button>`
     : mob && UI.tab !== "menu" && UI.tab !== "buscar" ? `<button class="m-cal" data-mtoday aria-label="ir para hoje, dia ${NOW.getDate()}"><span class="mc-body"><em>${["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][NOW.getMonth()]}</em><b class="num">${NOW.getDate()}</b></span></button>` : "";
   $(".topbar").hidden = mob && (UI.tab === "menu" || UI.tab === "buscar");
+  document.body.classList.toggle("tab-menu", mob && UI.tab === "menu");
   const bn = (tab, label, ic) => `<button class="bn ${UI.tab === tab || (tab === "saldos" && UI.tab === "horizonte") ? "active" : ""}" data-tab="${tab}" aria-label="${label}">${ic}<span>${label}</span></button>`;
   const nav = $("#bottom-nav");
   if (!mob) { nav.innerHTML = ""; delete nav.dataset.built; }
@@ -4500,8 +4546,8 @@ function menuHTML() {
     <div class="mp-head">${avatarHTML()}<div class="mp-who"><div class="mp-name">${esc([p.nome, p.sobrenome].filter(Boolean).join(" ")) || "você"}</div><div class="mp-mail ellip">${esc(p.email)}</div></div></div>`;
   if (NET.relogin && !NET.offline) h += `<div class="slist2">${srow({ attr: 'data-menu="relogin"', ico: SIGN_IN, main: "entrar de novo", chev: false, cls: "is-acc" })}</div>`;
   const ic = (k, c) => `<span class="mi-ic" style="color:${c}">${DI[k]}</span>`;
-  h += `<h2 class="section-title">conta</h2><div class="slist2">${row("perfil", "editar perfil", ic("perfil", "#B98AF0"))}${row("cartoes", "cartões de crédito", ic("cartao", "var(--c-cartao)"))}${S.mode === "supabase" ? row("banco", "open finance", ic("banco", "var(--c-entrada)"), BANK.on ? "ligado" : "") : ""}</div>`;
-  h += `<h2 class="section-title">app</h2><div class="slist2">${row("prev", "previsão de diário", ic("diario", "var(--c-diario)"))}${row("aparencia", "aparência", ic("aparencia", "var(--muted)"), themeLabel())}${row("ajuda", "como funciona", ic("ajuda", "var(--c-economia)"))}${row("instalar", "instalar o app", ic("instalar", "var(--c-entrada)"))}${row("contato", "fale conosco", ic("contato", "var(--c-cartao)"))}</div>`;
+  h += `<div class="slist2">${row("perfil", "editar perfil", ic("perfil", "#B98AF0"))}${row("cartoes", "cartões de crédito", ic("cartao", "var(--c-cartao)"))}${S.mode === "supabase" ? row("banco", "open finance", ic("banco", "var(--c-entrada)"), BANK.on ? "ligado" : "") : ""}</div>`;
+  h += `<div class="slist2 mp-g">${row("prev", "previsão de diário", ic("diario", "var(--c-diario)"))}${row("aparencia", "aparência", ic("aparencia", "var(--muted)"), themeLabel())}${row("ajuda", "como funciona", ic("ajuda", "var(--c-economia)"))}${row("instalar", "instalar o app", ic("instalar", "var(--c-entrada)"))}${row("contato", "fale conosco", ic("contato", "var(--c-cartao)"))}</div>`;
   h += `<div class="slist2 mp-out">${row("sair", "sair", ic("sair", "var(--c-saida)"))}</div>`;
   return h + `</div></div>`;
 }
@@ -4544,10 +4590,9 @@ async function bankWidget() {
   });
 }
 const OF_INFO = [
-  ["o que é", "o FLUX traz as movimentações do seu banco sozinho, sem você precisar lançar à mão. ele só lê, nunca faz pagamento."],
-  ["quando atualiza", "o banco atualiza uma vez por dia. o FLUX busca quando você abre o app e a cada 3 horas, mesmo fechado."],
-  ["o que entra", "só o que acontecer a partir do dia em que você conectou. débito vira diário, cartão vira cartão, aplicação vira economia e o que cai na conta vira entrada."],
-  ["do seu jeito", "mudou o nome ou o tipo de um lançamento que veio do banco? os próximos iguais já chegam assim."],
+  ["o que é", "suas compras e entradas do banco aparecem no FLUX sozinhas. você não precisa lançar nada à mão."],
+  ["é seguro?", "o FLUX só consegue ler as movimentações. ele nunca vê a senha do seu banco e não faz pagamento nenhum."],
+  ["como conectar", "antes, ligue seus bancos no meu pluggy. depois, toque em conectar banco, escolha meupluggy e entre com a mesma conta."],
 ];
 function openBank() {
   const quando = iso => { if (!iso) return "ainda não"; const d = new Date(iso); return `${ymd(d) === TODAY ? "hoje" : `${d.getDate()}/${String(d.getMonth() + 1).padStart(2, "0")}`}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
@@ -4586,31 +4631,70 @@ const isInstalled = () => !!((window.matchMedia && matchMedia("(display-mode: st
 let INSTALL_EV = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALL_EV = e; });
 addEventListener("appinstalled", () => { INSTALL_EV = null; if (UI.tab === "menu") render(); });
+// desenhos de cada passo: telas simples do aparelho, com o ponto certo em destaque
+const IV = {
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8v8M8 12h8"/></svg>',
+  dotsV: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+  dotsH: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>',
+  inst: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 7.5v6M9.5 11l2.5 2.5 2.5-2.5"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+};
+const ivUrl = (bar) => `<div class="iv-url"><span class="iv-addr">eduardollevy.github.io/flux</span>${bar || ""}</div>`;
+const ivHome = () => `<div class="iv-home">${[0, 1, 2, 3, 4, 5, 6].map(i => i === 5 ? `<span class="iv-app on"><img src="icons/icon-rounded-192.png" alt=""><em>FLUX</em></span>` : `<span class="iv-app"><i></i><em></em></span>`).join("")}</div>`;
+const ivMenu = (rows, hot) => `<div class="iv-menu">${rows.map((r, i) => `<span class="${i === hot ? "on" : ""}">${r[1] || ""}<b>${r[0]}</b></span>`).join("")}</div>`;
+const ivDlg = (title, ok) => `<div class="iv-dlg"><b>${title}</b><span class="iv-dl-app"><img src="icons/icon-rounded-192.png" alt="">FLUX</span><div class="iv-dl-f"><span>cancelar</span><span class="on">${ok}</span></div></div>`;
 const INSTALL = {
-  iphone: ["abra o FLUX no <b>safari</b>", "toque em <b>compartilhar</b>, o quadrado com a seta para cima", "escolha <b>adicionar à tela de início</b>", "toque em <b>adicionar</b>"],
-  android: ["abra o FLUX no <b>chrome</b>", "toque nos <b>três pontos</b> no canto de cima", "escolha <b>instalar app</b> ou <b>adicionar à tela inicial</b>", "confirme em <b>instalar</b>"],
-  pc: ["abra o FLUX no <b>chrome</b> ou no <b>edge</b>", "clique no ícone de <b>instalar</b> no fim da barra de endereço", "confirme em <b>instalar</b>", "pronto: o FLUX abre na própria janela, como um programa"],
+  iphone: [
+    ["abra no safari", "o iphone só instala pelo safari. se o FLUX estiver aberto em outro navegador, copie o endereço e cole no safari.", `<div class="iv-ph">${ivUrl()}<div class="iv-page"></div></div>`],
+    ["toque em compartilhar", "é o quadrado com uma seta para cima, na barra do safari. se ele não aparecer, toque antes nos três pontinhos.", `<div class="iv-ph"><div class="iv-page"></div><div class="iv-bar"><span>${IV.back}</span><span class="on">${IV.share}</span><span>${IV.dotsH}</span></div></div>`],
+    ["adicionar à tela de início", "role a lista de opções para baixo até achar essa e toque nela.", `<div class="iv-ph">${ivMenu([["copiar"], ["adicionar aos favoritos"], ["adicionar à tela de início", IV.plus], ["imprimir"]], 2)}</div>`],
+    ["toque em adicionar", "fica no canto de cima, à direita. o nome FLUX já vem preenchido.", `<div class="iv-ph"><div class="iv-top"><span>cancelar</span><b>tela de início</b><span class="on">adicionar</span></div><span class="iv-dl-app big"><img src="icons/icon-rounded-192.png" alt="">FLUX</span></div>`],
+    ["pronto", "o FLUX aparece na tela de início. abra sempre por ele: o app abre em tela cheia, sem a barra do safari.", `<div class="iv-ph">${ivHome()}</div>`],
+  ],
+  android: [
+    ["abra no chrome", "outros navegadores também instalam, mas os nomes das opções podem mudar um pouco.", `<div class="iv-ph">${ivUrl()}<div class="iv-page"></div></div>`],
+    ["toque nos três pontos", "ficam no canto de cima, à direita, do lado do endereço.", `<div class="iv-ph">${ivUrl(`<span class="iv-ub on">${IV.dotsV}</span>`)}<div class="iv-page"></div></div>`],
+    ["instalar app", "em alguns celulares a opção se chama adicionar à tela inicial. as duas servem.", `<div class="iv-ph">${ivMenu([["nova guia"], ["histórico"], ["instalar app", IV.inst], ["configurações"]], 2)}</div>`],
+    ["confirme em instalar", "o celular pergunta se você quer instalar. toque em instalar.", `<div class="iv-ph">${ivDlg("instalar app?", "instalar")}</div>`],
+    ["pronto", "o FLUX aparece junto com os seus apps. abra sempre por ele.", `<div class="iv-ph">${ivHome()}</div>`],
+  ],
+  pc: [
+    ["abra no chrome ou no edge", "esses dois instalam o FLUX como programa no computador.", `<div class="iv-pc">${ivUrl()}<div class="iv-page"></div></div>`],
+    ["clique em instalar", "é o ícone de uma tela com uma seta, no fim da barra de endereço. se não aparecer, procure instalar no menu dos três pontos.", `<div class="iv-pc">${ivUrl(`<span class="iv-ub on">${IV.inst}</span>`)}<div class="iv-page"></div></div>`],
+    ["confirme em instalar", "o navegador pergunta se você quer instalar. clique em instalar.", `<div class="iv-pc">${ivDlg("instalar app?", "instalar")}</div>`],
+    ["pronto", "o FLUX abre na própria janela, como um programa, e ganha um atalho para abrir direto.", `<div class="iv-pc win"><div class="iv-wt"><img src="icons/icon-rounded-192.png" alt="">FLUX</div><div class="iv-page"></div></div>`],
+  ],
 };
 function openInstall() {
   const ua = navigator.userAgent;
   let k = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? "iphone" : /android/i.test(ua) ? "android" : "pc";
   const keys = [["iphone", "iphone"], ["android", "android"], ["pc", "computador"]];
-  const draw = s => {
-    const i = keys.findIndex(x => x[0] === k);
-    s.setBody(`<div class="ap-seg" role="radiogroup" aria-label="aparelho"><i class="ap-lens" style="transform:translateX(${i * 100}%)"></i>${keys.map(([key, l]) =>
-      `<button role="radio" aria-checked="${k === key}" class="${k === key ? "on" : ""}" data-in-k="${key}"><span>${l}</span></button>`).join("")}</div>
-      <div class="in-steps">${INSTALL[k].map((t, j) => `<div class="in-st"><span class="in-n num">${j + 1}</span><span>${t}</span></div>`).join("")}</div>
-      ${INSTALL_EV && k !== "iphone" ? `<button class="btn block primary in-go" data-in-go>instalar agora</button>` : ""}`);
-  };
+  const steps = () => `${INSTALL[k].map(([t, d, ill], j) => `<div class="in-card" style="--i:${j}"><div class="in-ill">${ill}</div><div class="in-txt"><span class="in-n num">${j + 1}</span><div><b>${t}</b><p>${d}</p></div></div></div>`).join("")}
+      ${INSTALL_EV && k !== "iphone" ? `<button class="btn block primary in-go" data-in-go>instalar agora</button>` : ""}`;
   const s = openScreen({
     title: "instalar o app",
     onMount: el => el.addEventListener("click", async e => {
       const b = e.target.closest("[data-in-k]");
-      if (b && b.dataset.inK !== k) { k = b.dataset.inK; draw(s); return; }
-      if (e.target.closest("[data-in-go]") && INSTALL_EV) { const ev = INSTALL_EV; INSTALL_EV = null; ev.prompt(); await ev.userChoice.catch(() => null); draw(s); }
+      if (b && b.dataset.inK !== k) {
+        const from = keys.findIndex(x => x[0] === k), to = keys.findIndex(x => x[0] === b.dataset.inK);
+        k = b.dataset.inK;
+        $(".ap-lens", el).style.transform = `translateX(${to * 100}%)`;
+        $$("[data-in-k]", el).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
+        const box = $(".in-steps", el), dir = to > from ? 1 : -1;
+        box.style.setProperty("--dir", dir);
+        box.classList.remove("in"); box.classList.add("out");
+        setTimeout(() => { box.innerHTML = steps(); box.classList.remove("out"); void box.offsetWidth; box.classList.add("in"); }, 180);
+        return;
+      }
+      if (e.target.closest("[data-in-go]") && INSTALL_EV) { const ev = INSTALL_EV; INSTALL_EV = null; ev.prompt(); await ev.userChoice.catch(() => null); $(".in-go", el)?.remove(); }
     }),
   });
-  draw(s);
+  const i = keys.findIndex(x => x[0] === k);
+  s.setBody(`<div class="ap-seg" role="radiogroup" aria-label="aparelho"><i class="ap-lens" style="transform:translateX(${i * 100}%)"></i>${keys.map(([key, l]) =>
+    `<button role="radio" aria-checked="${k === key}" class="${k === key ? "on" : ""}" data-in-k="${key}"><span>${l}</span></button>`).join("")}</div>
+    <div class="in-steps in" style="--dir:1">${steps()}</div>`);
 }
 
 /* ===== editar perfil: toque no nome para escrever, toque na foto para trocar ===== */
@@ -5517,7 +5601,7 @@ const DI={
   diario:  DIARIO,
   previsao: DIARIO.replace('class="duo"','class="duo prevg"'),
   contato: DU(Lf(RR(2.5,5,19,14,3.5)), Ss("M6 9.5l6 4.2 6-4.2")),
-  instalar:DU(Lf(RR(5.5,2,13,20,3.5)), Ss("M12 7v7.5"), TS([[8.6,12.2],[15.4,12.2],[12,16.2]])),
+  instalar:DU(Lf(RR(3,3,18,18,5.5)), Ss("M12 8v8M8 12h8",2.8)),
   banco:   DU(Lf("M3 9.5L12 4l9 5.5z"), Sf(RR(4.5,11,3,7,1.2)), Sf(RR(10.5,11,3,7,1.2)), Sf(RR(16.5,11,3,7,1.2)), Lf(RR(3,19,18,2.5,1.25))),
   cartao:  DU(Lf(RR(2.5,5,19,14,4)), Sf("M21.5 9.5h-4.25a2.75 2.75 0 0 0 0 5.5h4.25z"), Ss("M6.5 9h3.5",2.2)),
   economia:DU(Lf("M3 13.5h18v3A3.5 3.5 0 0 1 17.5 20h-11A3.5 3.5 0 0 1 3 16.5z"), Ss("M12 3.5v5.5"), TS([[8.4,9],[15.6,9],[12,13.4]])),
