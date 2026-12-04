@@ -1532,9 +1532,9 @@ body.stk-open .bottom-nav{z-index:76!important}
 /* menu mais compacto: tudo cabe na tela do celular sem rolar */
 body.tab-menu .topbar{display:none}
 .menu-page .mp-head{padding-top:12px;padding-bottom:16px}
-body.tab-menu .menu-page .mp-head{padding-top:calc(env(safe-area-inset-top,0px) + 24px)}
-.menu-page .mp-g{margin-top:16px}
-.menu-page .slist2 .srow{min-height:56px;padding-top:12px;padding-bottom:12px}
+body.tab-menu .menu-page .mp-head{padding-top:calc(env(safe-area-inset-top,0px) + 48px);padding-bottom:24px}
+.menu-page .mp-g{margin-top:0}.menu-page .slist2:has(+ .mp-g) .srow:last-child{background-image:linear-gradient(var(--line),var(--line))}
+.menu-page .slist2 .srow{min-height:60px;padding-top:14px;padding-bottom:14px}
 .srow-val{color:var(--muted)}
 /* perfil */
 .pf-top{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 20px 18px}
