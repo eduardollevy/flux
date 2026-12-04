@@ -2136,7 +2136,7 @@ async function initSupabase() {
   // troca o e-mail da conta; devolve true se já mudou na hora ou false se depende da confirmação pelo link
   backend.setEmail = async email => {
     if (!SB || !isOnline()) throw new Error("sem internet. conecte-se para trocar o e-mail");
-    const { data, error } = await SB.auth.updateUser({ email }, { emailRedirectTo: location.href.split("#")[0] }); if (error) throw error;
+    const { data, error } = await SB.auth.updateUser({ email }, { emailRedirectTo: new URL("confirmado.html", location.href.split("#")[0].split("?")[0]).href }); if (error) throw error;
     const u = data && data.user;
     if (u && String(u.email).toLowerCase() === email) { SB_USER = u; if (S.profile) S.profile.email = u.email; writeCache(); return true; }
     return false;
@@ -5400,7 +5400,7 @@ function bindAuth(el) {
     try {
       if (mode === "login") { const { error } = await SB.auth.signInWithPassword({ email, password: pass }); if (error) throw error; }
       if (mode === "signup") {
-        const { data, error } = await SB.auth.signUp({ email, password: pass, options: { data: { nome: ($("#au-n", el).value || "").trim() }, emailRedirectTo: location.href.split("#")[0].split("?")[0] } });
+        const { data, error } = await SB.auth.signUp({ email, password: pass, options: { data: { nome: ($("#au-n", el).value || "").trim() }, emailRedirectTo: new URL("confirmado.html", location.href.split("#")[0].split("?")[0]).href } });
         if (error) throw error;
         if (!data.session) { showAuthKeepMsg("login", "pronto. confirme a conta pelo link que enviamos para o seu e-mail e depois entre aqui."); showMailSent(email); }
       }

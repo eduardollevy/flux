@@ -80,6 +80,7 @@ self.addEventListener("fetch", e => {
     return;
   }
 
+  if (req.mode === "navigate" && new URL(req.url).pathname.endsWith("/confirmado.html")) return; // página de e-mail confirmado: sempre direto da internet
   if (req.mode === "navigate") { abrePagina(e, e.preloadResponse); return; }
   // demais arquivos (biblioteca, fonte, ícones): usa a cópia e atualiza por trás
   const isAsset = url.origin === location.origin || url.hostname === "cdn.jsdelivr.net" || url.hostname.endsWith("fonts.googleapis.com") || url.hostname.endsWith("fonts.gstatic.com");
