@@ -1474,6 +1474,12 @@ body.stk-open .bottom-nav{z-index:76!important}
 .menu-page .section-title{padding-top:20px}
 .menu-page .slist2 .srow .sico .duo{width:22px;height:22px}.mi-ic{display:grid;place-items:center}
 .mp-out{margin-top:4px}
+.in-steps{display:flex;flex-direction:column;padding:0 20px}
+.in-st{display:flex;align-items:flex-start;gap:14px;padding:16px 0;border-bottom:1px solid var(--line2);font-size:16px;font-weight:600;line-height:1.4}
+.in-st:last-child{border-bottom:0}
+.in-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);font-size:14px;font-weight:700}
+.in-st b{font-weight:800}
+.in-go{margin:6px 20px 0;width:calc(100% - 40px);height:52px}
 /* menu mais compacto: tudo cabe na tela do celular sem rolar */
 .menu-page .mp-head{padding-top:12px;padding-bottom:8px}
 .menu-page .section-title{padding-top:12px;padding-bottom:4px}
@@ -4489,13 +4495,13 @@ function menuHTML() {
   if (NET.relogin && !NET.offline) h += `<div class="slist2">${srow({ attr: 'data-menu="relogin"', ico: SIGN_IN, main: "entrar de novo", chev: false, cls: "is-acc" })}</div>`;
   const ic = (k, c) => `<span class="mi-ic" style="color:${c}">${DI[k]}</span>`;
   h += `<h2 class="section-title">conta</h2><div class="slist2">${row("perfil", "editar perfil", ic("perfil", "#B98AF0"))}${row("cartoes", "cartões de crédito", ic("cartao", "var(--c-cartao)"))}${S.mode === "supabase" ? row("banco", "open finance", ic("banco", "var(--c-entrada)"), BANK.on ? "ligado" : "") : ""}</div>`;
-  h += `<h2 class="section-title">app</h2><div class="slist2">${row("prev", "previsão de diário", ic("diario", "var(--c-diario)"))}${row("aparencia", "aparência", ic("aparencia", "var(--muted)"), themeLabel())}${row("ajuda", "como funciona", ic("ajuda", "var(--c-economia)"))}</div>`;
+  h += `<h2 class="section-title">app</h2><div class="slist2">${row("prev", "previsão de diário", ic("diario", "var(--c-diario)"))}${row("aparencia", "aparência", ic("aparencia", "var(--muted)"), themeLabel())}${row("ajuda", "como funciona", ic("ajuda", "var(--c-economia)"))}${isInstalled() ? "" : row("instalar", "instalar o app", ic("instalar", "var(--c-entrada)"))}${row("contato", "fale conosco", ic("contato", "var(--c-cartao)"))}</div>`;
   h += `<div class="slist2 mp-out">${row("sair", "sair", ic("sair", "var(--c-saida)"))}</div>`;
   return h + `</div></div>`;
 }
 $("#view").addEventListener("click", e => {
   const b = e.target.closest("[data-menu]"); if (!b) return;
-  ({ relogin: () => window.fluxRelogin && window.fluxRelogin(), perfil: openProfile, prev: openPrevScreen, cartoes: openCards, banco: openBank, aparencia: openAppearance, ajuda: () => openTutorial(false), sair: signOut })[b.dataset.menu]();
+  ({ relogin: () => window.fluxRelogin && window.fluxRelogin(), perfil: openProfile, prev: openPrevScreen, cartoes: openCards, banco: openBank, aparencia: openAppearance, ajuda: () => openTutorial(false), instalar: openInstall, contato: () => { location.href = "mailto:eduardolevy.it@gmail.com?subject=" + encodeURIComponent("FLUX: fale conosco"); }, sair: signOut })[b.dataset.menu]();
 });
 
 /* ===== banco: cada pessoa liga a própria conta do Meu Pluggy; as compras entram sozinhas ===== */
@@ -4560,6 +4566,38 @@ function openBank() {
     toast(r.novos ? `banco conectado. ${r.novos} ${r.novos === 1 ? "movimentação entrou" : "movimentações entraram"}` : "banco conectado");
     if (r.novos && window.fluxPull) window.fluxPull();
   });
+}
+
+/* ===== instalar o app: passo a passo para iphone, android e computador ===== */
+const isInstalled = () => !!((window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone);
+let INSTALL_EV = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALL_EV = e; });
+addEventListener("appinstalled", () => { INSTALL_EV = null; if (UI.tab === "menu") render(); });
+const INSTALL = {
+  iphone: ["abra o FLUX no <b>safari</b>", "toque em <b>compartilhar</b>, o quadrado com a seta para cima", "escolha <b>adicionar à tela de início</b>", "toque em <b>adicionar</b>"],
+  android: ["abra o FLUX no <b>chrome</b>", "toque nos <b>três pontos</b> no canto de cima", "escolha <b>instalar app</b> ou <b>adicionar à tela inicial</b>", "confirme em <b>instalar</b>"],
+  pc: ["abra o FLUX no <b>chrome</b> ou no <b>edge</b>", "clique no ícone de <b>instalar</b> no fim da barra de endereço", "confirme em <b>instalar</b>", "pronto: o FLUX abre na própria janela, como um programa"],
+};
+function openInstall() {
+  const ua = navigator.userAgent;
+  let k = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? "iphone" : /android/i.test(ua) ? "android" : "pc";
+  const keys = [["iphone", "iphone"], ["android", "android"], ["pc", "computador"]];
+  const draw = s => {
+    const i = keys.findIndex(x => x[0] === k);
+    s.setBody(`<div class="ap-seg" role="radiogroup" aria-label="aparelho"><i class="ap-lens" style="transform:translateX(${i * 100}%)"></i>${keys.map(([key, l]) =>
+      `<button role="radio" aria-checked="${k === key}" class="${k === key ? "on" : ""}" data-in-k="${key}"><span>${l}</span></button>`).join("")}</div>
+      <div class="in-steps">${INSTALL[k].map((t, j) => `<div class="in-st"><span class="in-n num">${j + 1}</span><span>${t}</span></div>`).join("")}</div>
+      ${INSTALL_EV && k !== "iphone" ? `<button class="btn block primary in-go" data-in-go>instalar agora</button>` : ""}`);
+  };
+  const s = openScreen({
+    title: "instalar o app",
+    onMount: el => el.addEventListener("click", async e => {
+      const b = e.target.closest("[data-in-k]");
+      if (b && b.dataset.inK !== k) { k = b.dataset.inK; draw(s); return; }
+      if (e.target.closest("[data-in-go]") && INSTALL_EV) { const ev = INSTALL_EV; INSTALL_EV = null; ev.prompt(); await ev.userChoice.catch(() => null); draw(s); }
+    }),
+  });
+  draw(s);
 }
 
 /* ===== editar perfil: toque no nome para escrever, toque na foto para trocar ===== */
@@ -5465,6 +5503,8 @@ const DI={
   saida:   DU(TL([[5,18],[19,18],[12,12]]), Ss("M6.03 12.11L12 7.0 17.97 12.11",2.8)),
   diario:  DIARIO,
   previsao: DIARIO.replace('class="duo"','class="duo prevg"'),
+  contato: DU(Lf(RR(2.5,5,19,14,3.5)), Ss("M6 9.5l6 4.2 6-4.2")),
+  instalar:DU(Lf(RR(5.5,2,13,20,3.5)), Ss("M12 7v7.5"), TS([[8.6,12.2],[15.4,12.2],[12,16.2]])),
   banco:   DU(Lf("M3 9.5L12 4l9 5.5z"), Sf(RR(4.5,11,3,7,1.2)), Sf(RR(10.5,11,3,7,1.2)), Sf(RR(16.5,11,3,7,1.2)), Lf(RR(3,19,18,2.5,1.25))),
   cartao:  DU(Lf(RR(2.5,5,19,14,4)), Sf("M21.5 9.5h-4.25a2.75 2.75 0 0 0 0 5.5h4.25z"), Ss("M6.5 9h3.5",2.2)),
   economia:DU(Lf("M3 13.5h18v3A3.5 3.5 0 0 1 17.5 20h-11A3.5 3.5 0 0 1 3 16.5z"), Ss("M12 3.5v5.5"), TS([[8.4,9],[15.6,9],[12,13.4]])),
