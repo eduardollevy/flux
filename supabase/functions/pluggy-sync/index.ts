@@ -93,7 +93,8 @@ async function buscar(sb: SupabaseClient, uid: string, cfg: Cfg) {
           const orig = String(t.description || "compra").slice(0, 80);
           // aplicação vira economia; resgate vira resgate de economia
           let tipo = credito ? (cartao ? "cartao" : "diario") : t.type === "CREDIT" ? "entrada" : "diario";
-          let resg = false, descricao = orig;
+          // "Compra no débito|STADIUM CAFE" vira só "STADIUM CAFE"
+          let resg = false, descricao = orig.includes("|") ? orig.split("|").pop()!.trim() || orig : orig;
           if (!credito && /aplica[cç][aã]o/i.test(orig)) tipo = "economia";
           if (!credito && /resgate/i.test(orig)) { tipo = "economia"; resg = true; }
           const ja = aprendido.get(orig);
