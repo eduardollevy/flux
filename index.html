@@ -594,6 +594,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pager[data-anim] .m-strip{transition:transform var(--pg-dur,480ms) cubic-bezier(.2,.85,.25,1)}
 .pager:not(.dragging):not([data-anim]) .m-nb{visibility:hidden}
 @keyframes rise{from{opacity:0;transform:translateY(22px) scale(.97)}}
+@keyframes tabIn{from{opacity:0}}
+#view.tab-in{animation:tabIn .22s ease-out}
+@media (prefers-reduced-motion:reduce){#view.tab-in{animation:none}}
 .rise{animation:rise .62s var(--ease-out) both;animation-delay:calc(var(--i,0) * 38ms)}
 .mcard.rise{animation-name:riseX;animation-duration:.7s}
 @keyframes hzEnter{from{opacity:0;transform:scale(.965)}}
@@ -2778,7 +2781,11 @@ function goTab(tab) {
     v.classList.add(tab === "horizonte" ? "hz-enter" : "hz-leave");
     v.addEventListener("animationend", function done(e) { if (e.target === v) { v.classList.remove("hz-enter", "hz-leave"); v.removeEventListener("animationend", done); } });
     stagger($$(tab === "horizonte" ? ".hzh-m" : isMobile() ? ".pane.cur .m-day" : ".mcard", v), 30, 14);
-  } else if (from !== tab) requestAnimationFrame(() => requestAnimationFrame(() => enterAnim($("#view")))); // toda aba entra igual: os blocos sobem em sequência, depois de desenhada
+  } else if (from !== tab) {
+    // toda aba entra igual: a tela aparece num esmaecer rápido, sem nada se mexendo
+    const v = $("#view"); v.classList.remove("tab-in"); void v.offsetWidth; v.classList.add("tab-in");
+    v.addEventListener("animationend", function done(e) { if (e.target === v) { v.classList.remove("tab-in"); v.removeEventListener("animationend", done); } });
+  }
 }
 function goToday() {
   UI.tab = "saldos"; UI.tMonth = CUR; resetBoard(); $("#view").dataset.tab = "";
