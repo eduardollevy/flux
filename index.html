@@ -1474,6 +1474,12 @@ body.stk-open .bottom-nav{z-index:76!important}
 .menu-page .section-title{padding-top:20px}
 .menu-page .slist2 .srow .sico .duo{width:22px;height:22px}.mi-ic{display:grid;place-items:center}
 .mp-out{margin-top:4px}
+.of-info{display:flex;flex-direction:column;padding:0 20px 24px}
+.of-i{padding:14px 0;border-bottom:1px solid var(--line2)}.of-i:last-child{border-bottom:0}
+.of-i b{display:block;font-size:16px;font-weight:700;margin-bottom:4px}
+.of-i p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
+.scr .sheet-new{padding-bottom:8px}
+.scr .bk-r{margin:0 20px;padding:10px 0}.scr .slist .bk-r:last-child{border-bottom:0}
 .in-steps{display:flex;flex-direction:column;padding:0 20px}
 .in-st{display:flex;align-items:flex-start;gap:14px;padding:16px 0;border-bottom:1px solid var(--line2);font-size:16px;font-weight:600;line-height:1.4}
 .in-st:last-child{border-bottom:0}
@@ -4537,12 +4543,19 @@ async function bankWidget() {
     w.init();
   });
 }
+const OF_INFO = [
+  ["o que é", "o FLUX traz as movimentações do seu banco sozinho, sem você precisar lançar à mão. ele só lê, nunca faz pagamento."],
+  ["quando atualiza", "o banco atualiza uma vez por dia. o FLUX busca quando você abre o app e a cada 3 horas, mesmo fechado."],
+  ["o que entra", "só o que acontecer a partir do dia em que você conectou. débito vira diário, cartão vira cartão, aplicação vira economia e o que cai na conta vira entrada."],
+  ["do seu jeito", "mudou o nome ou o tipo de um lançamento que veio do banco? os próximos iguais já chegam assim."],
+];
 function openBank() {
   const quando = iso => { if (!iso) return "ainda não"; const d = new Date(iso); return `${ymd(d) === TODAY ? "hoje" : `${d.getDate()}/${String(d.getMonth() + 1).padStart(2, "0")}`}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
-  const ligado = st => `<div class="slist"><div class="bk-r">última busca<span class="num">${quando(st.ultima)}</span></div>${st.banco ? `<div class="bk-r">banco atualizou<span class="num">${quando(st.banco)}</span></div>` : ""}<div class="bk-r">bancos<span class="num">${st.conexoes}</span></div>${st.erro ? `<div class="bk-r is-danger">autorização vencida, conecte de novo</div>` : ""}</div>
-    <div class="sheet-new">${st.conexoes < 5 || st.erro ? `<button class="btn block primary" data-bk-on>${st.erro ? "conectar de novo" : "adicionar banco"}</button>` : ""}<button class="dbtn danger" data-bk-off>desconectar</button></div>`;
-  const vazio = () => `<div class="sheet-new"><button class="btn block primary" data-bk-on>conectar banco</button></div>`;
-  const s = openSheet({ title: "open finance", body: `<div class="slist"><div class="bk-r"><span>carregando...</span></div></div>` });
+  const info = `<h2 class="section-title">como funciona</h2><div class="of-info">${OF_INFO.map(([t, d]) => `<div class="of-i"><b>${t}</b><p>${d}</p></div>`).join("")}</div>`;
+  const ligado = st => `<h2 class="section-title">sua conexão</h2><div class="slist"><div class="bk-r">última busca<span class="num">${quando(st.ultima)}</span></div>${st.banco ? `<div class="bk-r">banco atualizou<span class="num">${quando(st.banco)}</span></div>` : ""}<div class="bk-r">bancos<span class="num">${st.conexoes}</span></div>${st.erro ? `<div class="bk-r is-danger">autorização vencida, conecte de novo</div>` : ""}</div>
+    <div class="sheet-new">${st.conexoes < 5 || st.erro ? `<button class="btn block primary" data-bk-on>${st.erro ? "conectar de novo" : "adicionar banco"}</button>` : ""}<button class="dbtn danger" data-bk-off>desconectar</button></div>${info}`;
+  const vazio = () => `<div class="sheet-new"><button class="btn block primary" data-bk-on>conectar banco</button></div>${info}`;
+  const s = openScreen({ title: "open finance", body: `<div class="slist"><div class="bk-r"><span>carregando...</span></div></div>` });
   const show = st => { bankSet(st); s.setBody(st.conectado ? ligado(st) : vazio()); };
   bankCall("status").then(st => show(st.erro ? { conectado: false } : st));
   s.el.addEventListener("click", async e => {
