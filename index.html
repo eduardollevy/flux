@@ -1456,7 +1456,6 @@ body.stk-open .bottom-nav{z-index:76!important}
 .ferr.on{max-height:60px;opacity:1;margin:8px 20px 14px}
 .ferr-slot .ferr{margin:0}.ferr-slot .ferr.on{margin:8px 0 0}
 .form-modal .ferr{margin-left:0;margin-right:0;text-align:center}
-.bk-r{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding:10px 20px;border-bottom:1px solid var(--line2);font-size:16px;font-weight:700}.bk-r span{color:var(--muted);font-weight:600}.bk-r.is-danger{color:var(--c-saida)}
 /* botão que mostra o que está acontecendo */
 .sbtn.busy,#f-submit.busy{transition:width .35s var(--spring),background-color .3s;margin-left:auto;margin-right:auto;width:54px!important;padding:0;display:grid;place-items:center;flex:none}
 .bspin{width:20px;height:20px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;opacity:.7}
@@ -1483,26 +1482,8 @@ button.mp-head:active{transform:scale(.98)}
 .scr .section-title{margin:0;padding:24px 20px 8px;color:var(--muted);font-size:14px;font-weight:600}
 .menu-page .slist2 .srow .sico .duo{width:22px;height:22px}.mi-ic{display:grid;place-items:center}
 .mp-out{margin-top:4px}
-.of-steps{display:flex;flex-direction:column;gap:12px;padding:12px 20px 4px}
-.of-step{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--surface);opacity:.55;transition:opacity .3s,border-color .3s}
-.of-step.cur{opacity:1;border-color:color-mix(in srgb,var(--c-entrada) 55%,transparent)}
-.of-step.ok{opacity:1}
-.of-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);font-size:14px;font-weight:800}
-.of-step.cur .of-n{background:var(--c-entrada);color:#fff}
-.of-step.ok .of-n{background:var(--c-entrada);color:#fff}.of-step.ok .of-n svg{width:16px;height:16px}
-.of-b{flex:1;min-width:0}.of-b b{display:block;font-size:16px;font-weight:800;margin:3px 0 4px}
-.of-b p{margin:0 0 12px;font-size:14px;line-height:1.4;color:var(--muted)}
-.of-b .btn{height:46px;font-size:15px;font-weight:700}
-.of-2b{display:flex;flex-direction:column;gap:8px}
-.of-info{display:flex;flex-direction:column;padding:0 20px 16px}
-.of-i{padding:10px 0;border-bottom:1px solid var(--line2)}.of-i:last-child{border-bottom:0}
-.of-i b{display:block;font-size:16px;font-weight:700;margin-bottom:4px}
-.of-i p{margin:0;font-size:14px;line-height:1.4;color:var(--muted)}
 .scr .sheet-new{padding-top:12px;padding-bottom:4px;gap:10px}
 .sheet-new>.btn,.sheet-new>.dbtn{height:52px;width:100%;margin:0;font-size:16px;font-weight:700}
-.scr .bk-r{margin:0 20px;padding:8px 0;min-height:54px}
-.bk-card{width:calc(100% - 40px);background:none;border:0;border-bottom:1px solid var(--line2);color:inherit;font:inherit;font-weight:700;cursor:pointer;text-align:left}
-.bk-card .num{display:flex;align-items:center;gap:4px;color:var(--muted);flex:none}.bk-card svg{width:18px;height:18px}.bk-cn{min-width:0}.of-st{margin-top:8px}.scr .slist .bk-r:last-child{border-bottom:0}
 .in-steps{display:flex;flex-direction:column;gap:14px;padding:0 20px 28px;--dir:1}
 .in-steps.out .in-card{opacity:0;transform:translateX(calc(var(--dir) * -28px));transition:opacity .18s,transform .18s}
 .in-steps.in .in-card{animation:inIn .5s var(--spring) both;animation-delay:calc(var(--i) * 60ms)}
@@ -2237,7 +2218,7 @@ async function initSupabase() {
       if (!same && cache && cache.uid !== session.user.id) { lsSet(CACHE_KEY, null); cache = null; for (const k of Object.keys(OPS)) delete OPS[k]; saveOps(); }
       SB_USER = session.user; synced = true; setNet({ relogin: false });
       if (!same) { UI.autoToday = true; UI.tab = "saldos"; UI.tMonth = CUR; }
-      hideAuth(); await load(); await reconcileBank(); pluggy();
+      hideAuth(); await load();
     } else {
       // sessão perdida (sem internet, internet fraca ou login vencido): continua no último login com a cópia do aparelho
       if (cache && !lsGet(CACHE_KEY, null)) cache = null; // saiu ou apagou a conta de propósito
@@ -2287,19 +2268,6 @@ async function initSupabase() {
     const before = JSON.stringify(snapshotData());
     applyServer(d); S.profile && (S.profile.email = SB_USER.email);
     if (JSON.stringify(snapshotData()) !== before) { writeCache(); dataChanged(); }
-    await reconcileBank();
-  };
-  window.fluxPull = refresh;
-  // compras do banco (Meu Pluggy): ao abrir o app, no máximo a cada 10 minutos
-  const PLUGGY_KEY = "flux.pluggy";
-  const pluggy = async () => {
-    if (!SB_USER || !isOnline() || NET.relogin || Date.now() - lsGet(PLUGGY_KEY, 0) < 6e5) return;
-    lsSet(PLUGGY_KEY, Date.now());
-    try {
-      const { data, error } = await SB.functions.invoke("pluggy-sync", { body: {} });
-      if (!error && data && "conectado" in data) bankSet(data);
-      if (!error && data && data.novos > 0 && !saving && !pendingN()) await refresh();
-    } catch { }
   };
   // voltou para o app: busca o que mudou em outro aparelho
   document.addEventListener("visibilitychange", async () => {
@@ -2307,7 +2275,6 @@ async function initSupabase() {
     if (NET.relogin || !synced) { await tryRecover(); return; }
     if (pendingN()) { await push(); return; }
     await refresh();
-    pluggy();
   });
 }
 
@@ -4179,8 +4146,6 @@ function openForm({ type = "saida", date = TODAY, tx = null, occ = null, pre = {
     if (!recurring) {
       const data = { ...base, value: r2(f.value), date: fDate, createdAt: edit ? tx.createdAt || Date.now() : Date.now() };
       if (f.rep === "none") { data.mday = "same"; data.nth = data.aday = data.bdate = null; }
-      // veio do banco: guarda de onde veio para o FLUX lembrar o nome e o tipo da próxima vez
-      if (edit && tx.origem) Object.assign(data, { origem: tx.origem, conf: tx.conf || true, ...(tx.orig ? { orig: tx.orig } : {}) });
       const id = edit ? tx.id : uid("t");
       if (!(await busyBtn($("#f-submit", el), () => saveTx(id, data), edit ? "salvo" : "lançado"))) return;
       m.close(); pxTrail(fDate, f.type); if (PANEL.open) renderPanel(); return;
@@ -4573,137 +4538,15 @@ function menuHTML() {
     <button class="mp-head" data-menu="perfil" aria-label="editar perfil">${avatarHTML()}<span class="mp-who"><span class="mp-name">${esc([p.nome, p.sobrenome].filter(Boolean).join(" ")) || "você"}</span><span class="mp-mail ellip">${esc(p.email)}</span></span><span class="mp-pen" aria-hidden="true">${DI.descricao}</span></button>`;
   if (NET.relogin && !NET.offline) h += `<div class="slist2">${srow({ attr: 'data-menu="relogin"', ico: SIGN_IN, main: "entrar de novo", chev: false, cls: "is-acc" })}</div>`;
   const ic = (k, c) => `<span class="mi-ic" style="color:${c}">${DI[k]}</span>`;
-  h += `<div class="slist2">${row("prev", "previsão de diário", ic("diario", "var(--c-diario)"))}${row("cartoes", "cartões de crédito", ic("cartao", "var(--c-cartao)"))}${S.mode === "supabase" ? row("banco", "open finance", ic("banco", "var(--c-entrada)"), BANK.on ? "ligado" : "") : ""}</div>`;
+  h += `<div class="slist2">${row("prev", "previsão de diário", ic("diario", "var(--c-diario)"))}${row("cartoes", "cartões de crédito", ic("cartao", "var(--c-cartao)"))}</div>`;
   h += `<div class="slist2 mp-g">${row("aparencia", "aparência", ic("aparencia", "var(--muted)"), themeLabel())}${row("ajuda", "como funciona", ic("ajuda", "var(--c-economia)"))}${row("instalar", "instalar o app", ic("instalar", "var(--c-entrada)"))}${row("contato", "fale conosco", ic("contato", "var(--c-cartao)"))}</div>`;
   h += `<div class="slist2 mp-out">${row("sair", "sair", ic("sair", "var(--c-saida)"))}</div>`;
   return h + `</div></div>`;
 }
 $("#view").addEventListener("click", e => {
   const b = e.target.closest("[data-menu]"); if (!b) return;
-  ({ relogin: () => window.fluxRelogin && window.fluxRelogin(), perfil: openProfile, prev: openPrevScreen, cartoes: openCards, banco: openBank, aparencia: openAppearance, ajuda: () => openTutorial(false), instalar: openInstall, contato: () => { location.href = "mailto:eduardolevy.it@gmail.com?subject=" + encodeURIComponent("FLUX: fale conosco"); }, sair: signOut })[b.dataset.menu]();
+  ({ relogin: () => window.fluxRelogin && window.fluxRelogin(), perfil: openProfile, prev: openPrevScreen, cartoes: openCards, aparencia: openAppearance, ajuda: () => openTutorial(false), instalar: openInstall, contato: () => { location.href = "mailto:eduardolevy.it@gmail.com?subject=" + encodeURIComponent("FLUX: fale conosco"); }, sair: signOut })[b.dataset.menu]();
 });
-
-/* ===== open finance confirma a previsão =====
-   o que chega do banco procura uma previsão parecida (mesmo tipo, valor até 3% diferente, até 3 dias antes ou depois).
-   achou: aquela previsão sai só daquela data e o lançamento do banco fica no lugar, com o nome, o tipo e o cartão dela.
-   os próximos meses da repetição continuam previstos. não achou: fica como veio do banco. */
-let RECON = false;
-const reconGrp = t => t.type === "entrada" ? "e" : t.type === "economia" ? "c" + (t.resg ? 1 : 0) : "s";
-async function reconcileBank() {
-  if (RECON || S.mode !== "supabase" || !S.loaded) return;
-  const novos = S.txs.filter(t => t.origem === "pluggy" && !t.conf);
-  if (!novos.length) return;
-  RECON = true;
-  try {
-    for (const t of novos) {
-      const g = reconGrp(t), lo = ymd(addDays(parse(t.date), -3)), hi = ymd(addDays(parse(t.date), 3));
-      let best = null;
-      for (const o of occs(lo, hi)) {
-        const p = o.tx;
-        if (p.origem === "pluggy" || reconGrp(p) !== g) continue;
-        const v = Math.abs(o.value); if (!v || Math.abs(v - t.value) > v * 0.03) continue;
-        const sc = Math.abs(parse(o.date) - parse(t.date)) / 864e5 + Math.abs(v - t.value) / v;
-        if (!best || sc < best.sc) best = { o, sc };
-      }
-      const upd = { ...stripId(t), conf: true };
-      if (best) {
-        const p = best.o.tx;
-        Object.assign(upd, { desc: p.desc, type: p.type, resg: !!p.resg, cardId: p.type === "cartao" ? p.cardId || t.cardId : "", tags: p.tags || [], conf: { prev: p.id, dia: best.o.date } });
-        if ((p.rep || "none") === "none") await delTx(p.id); else await saveTx(p.id, { ...stripId(p), skip: [...(p.skip || []), best.o.date] });
-      }
-      await saveTx(t.id, upd);
-    }
-  } finally { RECON = false; }
-}
-
-/* ===== banco: cada pessoa liga a própria conta do Meu Pluggy; as compras entram sozinhas ===== */
-const BANK = { on: lsGet("flux.banco", false) };
-async function bankCall(acao, extra = {}) {
-  const { data, error } = await SB.functions.invoke("pluggy-sync", { body: { acao, ...extra } });
-  if (error) { let b = null; try { b = await error.context.json(); } catch { } return b || { erro: "falha" }; }
-  return data || {};
-}
-function bankSet(st) {
-  const on = !!(st && st.conectado); if (on === BANK.on) return;
-  BANK.on = on; lsSet("flux.banco", on);
-  // muda só o "ligado" da linha do menu, sem redesenhar a tela de fundo
-  const r = $('[data-menu="banco"]'); if (!r) return;
-  let v = $(".srow-val", r);
-  if (on && !v) { v = document.createElement("span"); v.className = "srow-val num"; $(".grow", r).after(v); }
-  if (v) { if (on) v.textContent = "ligado"; else v.remove(); }
-}
-// abre a janela de conexão da própria Pluggy dentro do FLUX
-const PLUGGY_JS = "https://cdn.pluggy.ai/pluggy-connect/v2.3.1/pluggy-connect.js";
-let BANK_ERR = false, LAST_BANK = null;
-async function bankWidget() {
-  const t = await bankCall("token");
-  if (!t.token) throw new Error("token");
-  if (!window.PluggyConnect) await loadScript(PLUGGY_JS);
-  return new Promise(res => {
-    let ok = false;
-    const w = new window.PluggyConnect({
-      connectToken: t.token,
-      onSuccess: d => { ok = true; res((d && (d.item && d.item.id || d.id)) || ""); },
-      onError: () => { BANK_ERR = true; },
-      onClose: () => { if (!ok) res(""); },
-    });
-    w.init();
-  });
-}
-const OF_INFO = [
-  ["o que é", "suas compras e entradas do banco aparecem no FLUX sozinhas. você não precisa lançar nada à mão."],
-  ["é seguro?", "o FLUX só consegue ler as movimentações. ele nunca vê a senha do seu banco e não faz pagamento nenhum."],
-];
-function openBank() {
-  const quando = iso => { if (!iso) return "ainda não"; const d = new Date(iso); return `${ymd(d) === TODAY ? "hoje" : `${d.getDate()}/${String(d.getMonth() + 1).padStart(2, "0")}`}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
-  const info = `<h2 class="section-title">como funciona</h2><div class="of-info">${OF_INFO.map(([t, d]) => `<div class="of-i"><b>${t}</b><p>${d}</p></div>`).join("")}</div>`;
-  const ligado = st => `<div class="slist of-st"><div class="bk-r">atualizado em<span class="num">${quando(st.banco || st.ultima)}</span></div><div class="bk-r">bancos<span class="num">${st.conexoes}</span></div>${st.erro ? `<div class="bk-r is-danger">autorização vencida, conecte de novo</div>` : ""}</div>
-    ${Object.keys(st.contas || {}).length && S.cards.length > 1 ? `<h2 class="section-title">cartões do banco</h2><div class="slist">${Object.entries(st.contas).map(([id, nome]) => `<button class="bk-r bk-card" data-bk-card="${esc(id)}"><span class="bk-cn ellip">${esc(nome)}</span><span class="num">${esc(cardName((st.cartoes || {})[id]) || cardName(defCardId()) || "escolher")}${I.chev}</span></button>`).join("")}</div>` : ""}
-    <div class="sheet-new">${st.conexoes < 5 || st.erro ? `<button class="btn block primary" data-bk-on>${st.erro ? "conectar de novo" : "adicionar banco"}</button>` : ""}<button class="dbtn danger" data-bk-off>desconectar</button></div>${info}`;
-  // quem ainda não conectou: dois passos guiados, um de cada vez
-  const vazio = () => {
-    const p1 = lsGet("flux.of.p1", false);
-    return `<div class="of-steps">
-      <div class="of-step ${p1 ? "ok" : "cur"}"><span class="of-n num">${p1 ? SI.check : "1"}</span><div class="of-b"><b>conecte um banco no meu pluggy</b><p>${p1 ? "feito. se quiser, você pode ligar mais bancos lá." : "crie sua conta lá e, dentro dela, conecte pelo menos um banco. sem isso, o passo&nbsp;2 não funciona."}</p>
-        ${p1 ? `<button class="btn block" data-of-open>abrir meu pluggy</button>` : `<div class="of-2b"><button class="btn block primary" data-of-open>abrir meu pluggy</button><button class="btn block" data-of-p1>já conectei um banco</button></div>`}</div></div>
-      <div class="of-step ${p1 ? "cur" : ""}"><span class="of-n num">2</span><div class="of-b"><b>traga para o FLUX</b><p>toque em conectar banco, escolha meupluggy na lista e entre com o e-mail e a senha do meu pluggy.</p>
-        <button class="btn block ${p1 ? "primary" : ""}" data-bk-on>conectar banco</button></div></div>
-    </div>${info}`;
-  };
-  const s = openScreen({ title: "open finance", body: `<div class="slist"><div class="bk-r"><span>carregando...</span></div></div>` });
-  const show = st => { LAST_BANK = st; bankSet(st); s.setBody(st.conectado ? ligado(st) : vazio()); };
-  bankCall("status").then(st => show(st.erro ? { conectado: false } : st));
-  s.el.addEventListener("click", async e => {
-    const bc = e.target.closest("[data-bk-card]");
-    if (bc) {
-      const conta = bc.dataset.bkCard, st0 = LAST_BANK || {};
-      cardSheet((st0.cartoes || {})[conta] || defCardId(), async id => { const r = await bankCall("cartao", { conta, cartao: id }); if (!r.erro) show(r); });
-      return;
-    }
-    if (e.target.closest("[data-of-open]")) { window.open("https://meu.pluggy.ai/", "_blank", "noopener"); return; }
-    // a pessoa confirma que já ligou um banco lá: o passo 2 passa a ficar em destaque
-    if (e.target.closest("[data-of-p1]")) { lsSet("flux.of.p1", true); s.setBody(vazio()); return; }
-    if (e.target.closest("[data-bk-off]")) {
-      if (!(await confirmBox({ title: "desconectar open finance", text: "as compras param de entrar sozinhas. o que já entrou continua no app.", ok: "desconectar" }))) return;
-      show(await bankCall("desconectar"));
-      return;
-    }
-    const b = e.target.closest("[data-bk-on]"); if (!b || b.disabled) return;
-    const txt = b.textContent;
-    b.disabled = true; b.textContent = "abrindo...";
-    let item = "";
-    try { item = await bankWidget(); } catch { toast("não deu para abrir agora. tente de novo em instantes", true); }
-    b.disabled = false; b.textContent = txt;
-    if (!item) { if (BANK_ERR) { BANK_ERR = false; lsSet("flux.of.p1", false); s.setBody(vazio()); toast("conecte um banco no meu pluggy primeiro e tente de novo", true); } return; }
-    b.disabled = true; b.textContent = "conectando...";
-    const r = await bankCall("salvar", { itemId: item });
-    b.disabled = false; b.textContent = txt;
-    if (r.erro) { toast("não deu para conectar agora. tente de novo em instantes", true); return; }
-    show(r);
-    toast(r.novos ? `banco conectado. ${r.novos} ${r.novos === 1 ? "movimentação entrou" : "movimentações entraram"}` : "banco conectado");
-    if (r.novos && window.fluxPull) window.fluxPull();
-  });
-}
 
 /* ===== instalar o app: passo a passo para iphone, android e computador ===== */
 const isInstalled = () => !!((window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone);
@@ -5681,7 +5524,6 @@ const DI={
   previsao: DIARIO.replace('class="duo"','class="duo prevg"'),
   contato: DU(Lf(RR(2.5,5,19,14,3.5)), Ss("M6 9.5l6 4.2 6-4.2")),
   instalar:DU(Lf(RR(3,3,18,18,5.5)), Ss("M12 8v8M8 12h8",2.8)),
-  banco:   DU(Lf("M3 9.5L12 4l9 5.5z"), Sf(RR(4.5,11,3,7,1.2)), Sf(RR(10.5,11,3,7,1.2)), Sf(RR(16.5,11,3,7,1.2)), Lf(RR(3,19,18,2.5,1.25))),
   cartao:  DU(Lf(RR(2.5,5,19,14,4)), Sf("M21.5 9.5h-4.25a2.75 2.75 0 0 0 0 5.5h4.25z"), Ss("M6.5 9h3.5",2.2)),
   economia:DU(Lf("M3 13.5h18v3A3.5 3.5 0 0 1 17.5 20h-11A3.5 3.5 0 0 1 3 16.5z"), Ss("M12 3.5v5.5"), TS([[8.4,9],[15.6,9],[12,13.4]])),
   saldos:  DU(...[4,10,16].map(y=>Sf(RR(3,y,4.5,4.5,1.6))), ...[4,10,16].map(y=>Lf(RR(9.5,y,11.5,4.5,2.25)))),
