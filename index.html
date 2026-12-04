@@ -1474,13 +1474,13 @@ body.stk-open .bottom-nav{z-index:76!important}
 .menu-page .section-title{padding-top:20px}
 .menu-page .slist2 .srow .sico .duo{width:22px;height:22px}.mi-ic{display:grid;place-items:center}
 .mp-out{margin-top:4px}
-.of-info{display:flex;flex-direction:column;padding:0 20px 24px}
-.of-i{padding:14px 0;border-bottom:1px solid var(--line2)}.of-i:last-child{border-bottom:0}
+.of-info{display:flex;flex-direction:column;padding:0 20px 16px}
+.of-i{padding:10px 0;border-bottom:1px solid var(--line2)}.of-i:last-child{border-bottom:0}
 .of-i b{display:block;font-size:16px;font-weight:700;margin-bottom:4px}
-.of-i p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
-.scr .sheet-new{padding-bottom:8px}
+.of-i p{margin:0;font-size:14px;line-height:1.4;color:var(--muted)}
+.scr .sheet-new{padding-top:12px;padding-bottom:4px;gap:10px}
 .sheet-new>.btn,.sheet-new>.dbtn{height:52px;width:100%;margin:0;font-size:16px;font-weight:700}
-.scr .bk-r{margin:0 20px;padding:10px 0}.scr .slist .bk-r:last-child{border-bottom:0}
+.scr .bk-r{margin:0 20px;padding:8px 0;min-height:54px}.of-st{margin-top:8px}.scr .slist .bk-r:last-child{border-bottom:0}
 .in-steps{display:flex;flex-direction:column;gap:14px;padding:0 20px 28px;--dir:1}
 .in-steps.out .in-card{opacity:0;transform:translateX(calc(var(--dir) * -28px));transition:opacity .18s,transform .18s}
 .in-steps.in .in-card{animation:inIn .5s var(--spring) both;animation-delay:calc(var(--i) * 60ms)}
@@ -4597,7 +4597,7 @@ const OF_INFO = [
 function openBank() {
   const quando = iso => { if (!iso) return "ainda não"; const d = new Date(iso); return `${ymd(d) === TODAY ? "hoje" : `${d.getDate()}/${String(d.getMonth() + 1).padStart(2, "0")}`}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
   const info = `<h2 class="section-title">como funciona</h2><div class="of-info">${OF_INFO.map(([t, d]) => `<div class="of-i"><b>${t}</b><p>${d}</p></div>`).join("")}</div>`;
-  const ligado = st => `<h2 class="section-title">sua conexão</h2><div class="slist"><div class="bk-r">atualizado em<span class="num">${quando(st.banco || st.ultima)}</span></div><div class="bk-r">bancos<span class="num">${st.conexoes}</span></div>${st.erro ? `<div class="bk-r is-danger">autorização vencida, conecte de novo</div>` : ""}</div>
+  const ligado = st => `<div class="slist of-st"><div class="bk-r">atualizado em<span class="num">${quando(st.banco || st.ultima)}</span></div><div class="bk-r">bancos<span class="num">${st.conexoes}</span></div>${st.erro ? `<div class="bk-r is-danger">autorização vencida, conecte de novo</div>` : ""}</div>
     <div class="sheet-new">${st.conexoes < 5 || st.erro ? `<button class="btn block primary" data-bk-on>${st.erro ? "conectar de novo" : "adicionar banco"}</button>` : ""}<button class="dbtn danger" data-bk-off>desconectar</button></div>${info}`;
   const vazio = () => `<div class="sheet-new"><button class="btn block primary" data-bk-on>conectar banco</button></div>${info}`;
   const s = openScreen({ title: "open finance", body: `<div class="slist"><div class="bk-r"><span>carregando...</span></div></div>` });
