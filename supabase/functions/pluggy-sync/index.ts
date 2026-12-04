@@ -14,7 +14,7 @@ const cors = {
 };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
-type Cfg = { itens: string[]; inicio: string; ids: string[]; ultima?: string; erro?: string };
+type Cfg = { itens: string[]; inicio: string; ids: string[]; ultima?: string; banco?: string; erro?: string };
 
 // data do dia no horário de Brasília (a Pluggy manda em UTC)
 const diaBR = (iso: string | Date) => new Date(new Date(iso).getTime() - 3 * 3600e3).toISOString().slice(0, 10);
@@ -42,7 +42,7 @@ async function gravarCfg(sb: SupabaseClient, uid: string, cfg: Cfg) {
   const { error } = await sb.storage.from(BUCKET).upload(caminho(uid), new Blob([JSON.stringify(cfg)], { type: "application/json" }), { upsert: true });
   if (error) throw error;
 }
-const status = (cfg: Cfg | null) => (cfg ? { conectado: true, conexoes: cfg.itens.length, ultima: cfg.ultima ?? null, erro: cfg.erro ?? null } : { conectado: false });
+const status = (cfg: Cfg | null) => (cfg ? { conectado: true, conexoes: cfg.itens.length, ultima: cfg.ultima ?? null, banco: cfg.banco ?? null, erro: cfg.erro ?? null } : { conectado: false });
 
 // ===== busca as compras novas de uma pessoa =====
 async function buscar(sb: SupabaseClient, uid: string, cfg: Cfg) {
@@ -62,11 +62,18 @@ async function buscar(sb: SupabaseClient, uid: string, cfg: Cfg) {
   const { data: cartoes } = await sb.from("flux_cartoes").select("id").eq("user_id", uid);
   const cartao = perf?.cartao_padrao && cartoes?.some((c) => c.id === perf.cartao_padrao) ? perf.cartao_padrao : cartoes?.length === 1 ? cartoes[0].id : "";
 
+  // o que a pessoa já corrigiu: mesmo texto do banco volta com o nome e o tipo que ela escolheu
+  const { data: corrigidos } = await sb.from("flux_lancamentos").select("tipo,descricao,regras,criado_em").eq("user_id", uid).eq("regras->>origem", "pluggy").order("criado_em");
+  const aprendido = new Map<string, { descricao: string; tipo: string; resg: boolean }>();
+  for (const c of corrigidos ?? []) if (c.regras?.orig) aprendido.set(c.regras.orig, { descricao: c.descricao, tipo: c.tipo, resg: !!c.regras.resg });
+
   const linhas: Record<string, unknown>[] = [];
   let erro = "";
+  let banco = "";
   for (const item of cfg.itens) {
     const it = await pget(key, `/items/${item}`).catch(() => null);
     if (!it || it.status === "LOGIN_ERROR") { erro = "autorizacao"; continue; }
+    if (it.lastUpdatedAt && it.lastUpdatedAt > banco) banco = it.lastUpdatedAt;
     const contas = (await pget(key, `/accounts?itemId=${item}`)).results ?? [];
     for (const conta of contas) {
       const credito = conta.type === "CREDIT";
@@ -83,22 +90,29 @@ async function buscar(sb: SupabaseClient, uid: string, cfg: Cfg) {
           if (dia < desde || dia > hoje) continue;
           const valor = r2(Math.abs(+t.amount || 0));
           if (!valor) continue;
-          const tipo = credito ? (cartao ? "cartao" : "diario") : t.type === "CREDIT" ? "entrada" : "diario";
+          const orig = String(t.description || "compra").slice(0, 80);
+          // aplicação vira economia; resgate vira resgate de economia
+          let tipo = credito ? (cartao ? "cartao" : "diario") : t.type === "CREDIT" ? "entrada" : "diario";
+          let resg = false, descricao = orig;
+          if (!credito && /aplica[cç][aã]o/i.test(orig)) tipo = "economia";
+          if (!credito && /resgate/i.test(orig)) { tipo = "economia"; resg = true; }
+          const ja = aprendido.get(orig);
+          if (ja) { descricao = ja.descricao; tipo = ja.tipo; resg = ja.resg; }
           vistos.add(t.id);
           // já lançado à mão no mesmo dia e com o mesmo valor: fica o lançamento da pessoa
-          const grupo = tipo === "entrada" ? ["entrada"] : ["diario", "saida", "cartao"];
+          const grupo = tipo === "entrada" ? ["entrada"] : tipo === "economia" ? ["economia"] : ["diario", "saida", "cartao"];
           const igual = manuais.find((m) => !usados.has(m.id) && m.data === dia && grupo.includes(m.tipo) && r2(+m.valor) === valor);
           if (igual) { usados.add(igual.id); continue; }
           linhas.push({
             user_id: uid,
             id: "tpg" + t.id.replace(/-/g, ""),
             tipo,
-            descricao: (t.description || "compra").slice(0, 80),
+            descricao,
             valor,
             data: dia,
             cartao_id: tipo === "cartao" ? cartao : null,
             repeticao: "none",
-            regras: { origem: "pluggy", resg: false, until: "forever", count: 2, installments: 2, tags: [], skip: [], endBefore: null, mday: "same", nth: null, aday: null },
+            regras: { origem: "pluggy", orig, resg, until: "forever", count: 2, installments: 2, tags: [], skip: [], endBefore: null, mday: "same", nth: null, aday: null },
             criado_em: new Date().toISOString(),
           });
         }
@@ -113,6 +127,7 @@ async function buscar(sb: SupabaseClient, uid: string, cfg: Cfg) {
   cfg.ids = [...vistos].slice(-5000);
   cfg.ultima = new Date().toISOString();
   cfg.erro = erro || undefined;
+  if (banco) cfg.banco = banco;
   await gravarCfg(sb, uid, cfg);
   return linhas.length;
 }

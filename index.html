@@ -4090,6 +4090,8 @@ function openForm({ type = "saida", date = TODAY, tx = null, occ = null, pre = {
     if (!recurring) {
       const data = { ...base, value: r2(f.value), date: fDate, createdAt: edit ? tx.createdAt || Date.now() : Date.now() };
       if (f.rep === "none") { data.mday = "same"; data.nth = data.aday = data.bdate = null; }
+      // veio do banco: guarda de onde veio para o FLUX lembrar o nome e o tipo da próxima vez
+      if (edit && tx.origem) Object.assign(data, { origem: tx.origem, ...(tx.orig ? { orig: tx.orig } : {}) });
       const id = edit ? tx.id : uid("t");
       if (!(await busyBtn($("#f-submit", el), () => saveTx(id, data), edit ? "salvo" : "lançado"))) return;
       m.close(); pxTrail(fDate, f.type); if (PANEL.open) renderPanel(); return;
@@ -4527,7 +4529,7 @@ async function bankWidget() {
 }
 function openBank() {
   const quando = iso => { if (!iso) return "ainda não"; const d = new Date(iso); return `${ymd(d) === TODAY ? "hoje" : `${d.getDate()}/${String(d.getMonth() + 1).padStart(2, "0")}`}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
-  const ligado = st => `<div class="slist"><div class="bk-r">última busca<span class="num">${quando(st.ultima)}</span></div><div class="bk-r">bancos<span class="num">${st.conexoes}</span></div>${st.erro ? `<div class="bk-r is-danger">autorização vencida, conecte de novo</div>` : ""}</div>
+  const ligado = st => `<div class="slist"><div class="bk-r">última busca<span class="num">${quando(st.ultima)}</span></div>${st.banco ? `<div class="bk-r">banco atualizou<span class="num">${quando(st.banco)}</span></div>` : ""}<div class="bk-r">bancos<span class="num">${st.conexoes}</span></div>${st.erro ? `<div class="bk-r is-danger">autorização vencida, conecte de novo</div>` : ""}</div>
     <div class="sheet-new">${st.conexoes < 5 || st.erro ? `<button class="btn block primary" data-bk-on>${st.erro ? "conectar de novo" : "adicionar banco"}</button>` : ""}<button class="dbtn danger" data-bk-off>desconectar</button></div>`;
   const vazio = () => `<div class="sheet-new"><button class="btn block primary" data-bk-on>conectar banco</button></div>`;
   const s = openSheet({ title: "open finance", body: `<div class="slist"><div class="bk-r"><span>carregando...</span></div></div>` });
