@@ -1477,6 +1477,16 @@ body.stk-open .bottom-nav{z-index:76!important}
 .menu-page .section-title{padding-top:20px}
 .menu-page .slist2 .srow .sico .duo{width:22px;height:22px}.mi-ic{display:grid;place-items:center}
 .mp-out{margin-top:4px}
+.of-steps{display:flex;flex-direction:column;gap:12px;padding:12px 20px 4px}
+.of-step{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--surface);opacity:.55;transition:opacity .3s,border-color .3s}
+.of-step.cur{opacity:1;border-color:color-mix(in srgb,var(--c-entrada) 55%,transparent)}
+.of-step.ok{opacity:1}
+.of-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);font-size:14px;font-weight:800}
+.of-step.cur .of-n{background:var(--c-entrada);color:#fff}
+.of-step.ok .of-n{background:var(--c-entrada);color:#fff}.of-step.ok .of-n svg{width:16px;height:16px}
+.of-b{flex:1;min-width:0}.of-b b{display:block;font-size:16px;font-weight:800;margin:3px 0 4px}
+.of-b p{margin:0 0 12px;font-size:14px;line-height:1.4;color:var(--muted)}
+.of-b .btn{height:46px;font-size:15px;font-weight:700}
 .of-info{display:flex;flex-direction:column;padding:0 20px 16px}
 .of-i{padding:10px 0;border-bottom:1px solid var(--line2)}.of-i:last-child{border-bottom:0}
 .of-i b{display:block;font-size:16px;font-weight:700;margin-bottom:4px}
@@ -4581,6 +4591,7 @@ function bankSet(st) {
 }
 // abre a janela de conexão da própria Pluggy dentro do FLUX
 const PLUGGY_JS = "https://cdn.pluggy.ai/pluggy-connect/v2.3.1/pluggy-connect.js";
+let BANK_ERR = false;
 async function bankWidget() {
   const t = await bankCall("token");
   if (!t.token) throw new Error("token");
@@ -4590,7 +4601,7 @@ async function bankWidget() {
     const w = new window.PluggyConnect({
       connectToken: t.token,
       onSuccess: d => { ok = true; res((d && (d.item && d.item.id || d.id)) || ""); },
-      onError: () => { if (!ok) res(""); },
+      onError: () => { BANK_ERR = true; },
       onClose: () => { if (!ok) res(""); },
     });
     w.init();
@@ -4599,18 +4610,32 @@ async function bankWidget() {
 const OF_INFO = [
   ["o que é", "suas compras e entradas do banco aparecem no FLUX sozinhas. você não precisa lançar nada à mão."],
   ["é seguro?", "o FLUX só consegue ler as movimentações. ele nunca vê a senha do seu banco e não faz pagamento nenhum."],
-  ["como conectar", "antes, ligue seus bancos no meu pluggy. depois, toque em conectar banco, escolha meupluggy e entre com a mesma conta."],
 ];
 function openBank() {
   const quando = iso => { if (!iso) return "ainda não"; const d = new Date(iso); return `${ymd(d) === TODAY ? "hoje" : `${d.getDate()}/${String(d.getMonth() + 1).padStart(2, "0")}`}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
   const info = `<h2 class="section-title">como funciona</h2><div class="of-info">${OF_INFO.map(([t, d]) => `<div class="of-i"><b>${t}</b><p>${d}</p></div>`).join("")}</div>`;
   const ligado = st => `<div class="slist of-st"><div class="bk-r">atualizado em<span class="num">${quando(st.banco || st.ultima)}</span></div><div class="bk-r">bancos<span class="num">${st.conexoes}</span></div>${st.erro ? `<div class="bk-r is-danger">autorização vencida, conecte de novo</div>` : ""}</div>
     <div class="sheet-new">${st.conexoes < 5 || st.erro ? `<button class="btn block primary" data-bk-on>${st.erro ? "conectar de novo" : "adicionar banco"}</button>` : ""}<button class="dbtn danger" data-bk-off>desconectar</button></div>${info}`;
-  const vazio = () => `<div class="sheet-new"><button class="btn block primary" data-bk-on>conectar banco</button></div>${info}`;
+  // quem ainda não conectou: dois passos guiados, um de cada vez
+  const vazio = () => {
+    const p1 = lsGet("flux.of.p1", false);
+    return `<div class="of-steps">
+      <div class="of-step ${p1 ? "ok" : "cur"}"><span class="of-n num">${p1 ? SI.check : "1"}</span><div class="of-b"><b>ligue seus bancos no meu pluggy</b><p>crie sua conta lá e conecte os bancos que você usa. é uma vez só.</p>
+        <button class="btn block ${p1 ? "" : "primary"}" data-of-p1>${p1 ? "abrir de novo" : "abrir meu pluggy"}</button></div></div>
+      <div class="of-step ${p1 ? "cur" : ""}"><span class="of-n num">2</span><div class="of-b"><b>traga para o FLUX</b><p>escolha meupluggy e entre com a mesma conta. pronto: suas compras passam a entrar sozinhas.</p>
+        <button class="btn block ${p1 ? "primary" : ""}" data-bk-on>conectar banco</button></div></div>
+    </div>${info}`;
+  };
   const s = openScreen({ title: "open finance", body: `<div class="slist"><div class="bk-r"><span>carregando...</span></div></div>` });
   const show = st => { bankSet(st); s.setBody(st.conectado ? ligado(st) : vazio()); };
   bankCall("status").then(st => show(st.erro ? { conectado: false } : st));
   s.el.addEventListener("click", async e => {
+    if (e.target.closest("[data-of-p1]")) {
+      window.open("https://meu.pluggy.ai/", "_blank", "noopener");
+      // ao voltar para o FLUX, o passo 2 já fica em destaque
+      if (!lsGet("flux.of.p1", false)) { lsSet("flux.of.p1", true); setTimeout(() => s.setBody(vazio()), 600); }
+      return;
+    }
     if (e.target.closest("[data-bk-off]")) {
       if (!(await confirmBox({ title: "desconectar open finance", text: "as compras param de entrar sozinhas. o que já entrou continua no app.", ok: "desconectar" }))) return;
       show(await bankCall("desconectar"));
@@ -4622,7 +4647,7 @@ function openBank() {
     let item = "";
     try { item = await bankWidget(); } catch { toast("não deu para abrir agora. tente de novo em instantes", true); }
     b.disabled = false; b.textContent = txt;
-    if (!item) return;
+    if (!item) { if (BANK_ERR) { BANK_ERR = false; lsSet("flux.of.p1", false); s.setBody(vazio()); toast("conecte um banco no meu pluggy primeiro e tente de novo", true); } return; }
     b.disabled = true; b.textContent = "conectando...";
     const r = await bankCall("salvar", { itemId: item });
     b.disabled = false; b.textContent = txt;
