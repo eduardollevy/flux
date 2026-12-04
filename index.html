@@ -1535,7 +1535,10 @@ button.mp-head:active{transform:scale(.98)}
 /* menu mais compacto: tudo cabe na tela do celular sem rolar */
 body.tab-menu .topbar{display:none}
 .menu-page .mp-head{padding-top:12px;padding-bottom:16px}
-body.tab-menu .menu-page .mp-head{padding-top:calc(env(safe-area-inset-top,0px) + 48px);padding-bottom:24px}
+/* menu no celular: tudo centralizado na altura, com a mesma folga em cima (abaixo da barra do iphone) e embaixo (acima da barra de abas) */
+body.tab-menu .menu-page .mp{min-height:calc(var(--menu-h, 100dvh) - env(safe-area-inset-top,0px));margin-top:env(safe-area-inset-top,0px);display:flex;flex-direction:column;justify-content:center;padding-top:0!important;padding-bottom:0!important}
+body.tab-menu .menu-page .mp-head{padding-top:0;padding-bottom:28px}
+body.tab-menu .menu-page .mp-head .av{width:76px;height:76px;font-size:30px}
 .menu-page .mp-g{margin-top:0}.menu-page .slist2:has(+ .mp-g) .srow:last-child{background-image:linear-gradient(var(--line),var(--line))}
 .menu-page .slist2 .srow{min-height:66px;padding-top:17px;padding-bottom:17px}
 .srow-val{color:var(--muted)}
@@ -3239,6 +3242,8 @@ function renderMobileChrome() {
     : mob && UI.tab !== "menu" && UI.tab !== "buscar" ? `<button class="m-cal" data-mtoday aria-label="ir para hoje, dia ${NOW.getDate()}"><span class="mc-body"><em>${["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][NOW.getMonth()]}</em><b class="num">${NOW.getDate()}</b></span></button>` : "";
   $(".topbar").hidden = mob && (UI.tab === "menu" || UI.tab === "buscar");
   document.body.classList.toggle("tab-menu", mob && UI.tab === "menu");
+  // altura útil do menu: do topo até onde começa a barra de abas
+  if (mob && UI.tab === "menu") requestAnimationFrame(() => { const n = $("#bottom-nav"); if (n) document.documentElement.style.setProperty("--menu-h", Math.round(n.getBoundingClientRect().top) + "px"); });
   const bn = (tab, label, ic) => `<button class="bn ${UI.tab === tab || (tab === "saldos" && UI.tab === "horizonte") ? "active" : ""}" data-tab="${tab}" aria-label="${label}">${ic}<span>${label}</span></button>`;
   const nav = $("#bottom-nav");
   if (!mob) { nav.innerHTML = ""; delete nav.dataset.built; }
