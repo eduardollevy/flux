@@ -1470,7 +1470,11 @@ body.stk-open .bottom-nav{z-index:76!important}
 /* menu */
 .mp-head{display:flex;align-items:center;gap:16px;border-bottom:0}
 .mp-head .mp-name{font-size:24px;overflow-wrap:anywhere;text-wrap:balance}.mp-head .mp-mail{margin-top:4px}
-.mp-who{min-width:0}
+.mp-who{min-width:0;flex:1;display:flex;flex-direction:column;text-align:left}
+button.mp-head{width:100%;background:none;border:0;color:inherit;font:inherit;cursor:pointer;transition:transform .22s var(--spring)}
+button.mp-head:active{transform:scale(.98)}
+.mp-pen{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);color:var(--text)}
+.mp-pen svg{width:20px;height:20px}
 .av{width:60px;height:60px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:23px;font-weight:700;color:#fff;background:linear-gradient(140deg,#9B4FF0,#5E1FB0);overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover}
 .av.lg{width:96px;height:96px;font-size:36px}
@@ -1550,7 +1554,7 @@ body.tab-menu .topbar{display:none}
 .menu-page .mp-head{padding-top:12px;padding-bottom:16px}
 body.tab-menu .menu-page .mp-head{padding-top:calc(env(safe-area-inset-top,0px) + 48px);padding-bottom:24px}
 .menu-page .mp-g{margin-top:0}.menu-page .slist2:has(+ .mp-g) .srow:last-child{background-image:linear-gradient(var(--line),var(--line))}
-.menu-page .slist2 .srow{min-height:60px;padding-top:14px;padding-bottom:14px}
+.menu-page .slist2 .srow{min-height:66px;padding-top:17px;padding-bottom:17px}
 .srow-val{color:var(--muted)}
 /* perfil */
 .pf-top{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 20px 18px}
@@ -4563,10 +4567,10 @@ function menuHTML() {
   const p = prof();
   const row = (k, lbl, ic, val = "") => srow({ attr: `data-menu="${k}"`, ico: ic, main: lbl, val, chev: k !== "sair", cls: k === "sair" ? "is-danger" : "" });
   let h = `<div class="page menu-page"><div class="page-inner mp" style="max-width:720px">
-    <div class="mp-head">${avatarHTML()}<div class="mp-who"><div class="mp-name">${esc([p.nome, p.sobrenome].filter(Boolean).join(" ")) || "você"}</div><div class="mp-mail ellip">${esc(p.email)}</div></div></div>`;
+    <button class="mp-head" data-menu="perfil" aria-label="editar perfil">${avatarHTML()}<span class="mp-who"><span class="mp-name">${esc([p.nome, p.sobrenome].filter(Boolean).join(" ")) || "você"}</span><span class="mp-mail ellip">${esc(p.email)}</span></span><span class="mp-pen" aria-hidden="true">${DI.descricao}</span></button>`;
   if (NET.relogin && !NET.offline) h += `<div class="slist2">${srow({ attr: 'data-menu="relogin"', ico: SIGN_IN, main: "entrar de novo", chev: false, cls: "is-acc" })}</div>`;
   const ic = (k, c) => `<span class="mi-ic" style="color:${c}">${DI[k]}</span>`;
-  h += `<div class="slist2">${row("perfil", "editar perfil", ic("perfil", "#B98AF0"))}${row("cartoes", "cartões de crédito", ic("cartao", "var(--c-cartao)"))}${S.mode === "supabase" ? row("banco", "open finance", ic("banco", "var(--c-entrada)"), BANK.on ? "ligado" : "") : ""}</div>`;
+  h += `<div class="slist2">${row("cartoes", "cartões de crédito", ic("cartao", "var(--c-cartao)"))}${S.mode === "supabase" ? row("banco", "open finance", ic("banco", "var(--c-entrada)"), BANK.on ? "ligado" : "") : ""}</div>`;
   h += `<div class="slist2 mp-g">${row("prev", "previsão de diário", ic("diario", "var(--c-diario)"))}${row("aparencia", "aparência", ic("aparencia", "var(--muted)"), themeLabel())}${row("ajuda", "como funciona", ic("ajuda", "var(--c-economia)"))}${row("instalar", "instalar o app", ic("instalar", "var(--c-entrada)"))}${row("contato", "fale conosco", ic("contato", "var(--c-cartao)"))}</div>`;
   h += `<div class="slist2 mp-out">${row("sair", "sair", ic("sair", "var(--c-saida)"))}</div>`;
   return h + `</div></div>`;
