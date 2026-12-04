@@ -4482,7 +4482,7 @@ function menuHTML() {
     <div class="mp-head">${avatarHTML()}<div class="mp-who"><div class="mp-name">${esc([p.nome, p.sobrenome].filter(Boolean).join(" ")) || "você"}</div><div class="mp-mail ellip">${esc(p.email)}</div></div></div>`;
   if (NET.relogin && !NET.offline) h += `<div class="slist2">${srow({ attr: 'data-menu="relogin"', ico: SIGN_IN, main: "entrar de novo", chev: false, cls: "is-acc" })}</div>`;
   const ic = (k, c) => `<span class="mi-ic" style="color:${c}">${DI[k]}</span>`;
-  h += `<h2 class="section-title">conta</h2><div class="slist2">${row("perfil", "editar perfil", ic("perfil", "#B98AF0"))}${row("cartoes", "cartões de crédito", ic("cartao", "var(--c-cartao)"))}${S.mode === "supabase" ? row("banco", "banco", ic("banco", "var(--c-entrada)"), BANK.on ? "ligado" : "") : ""}</div>`;
+  h += `<h2 class="section-title">conta</h2><div class="slist2">${row("perfil", "editar perfil", ic("perfil", "#B98AF0"))}${row("cartoes", "cartões de crédito", ic("cartao", "var(--c-cartao)"))}${S.mode === "supabase" ? row("banco", "open finance", ic("banco", "var(--c-entrada)"), BANK.on ? "ligado" : "") : ""}</div>`;
   h += `<h2 class="section-title">app</h2><div class="slist2">${row("prev", "previsão de diário", ic("diario", "var(--c-diario)"))}${row("aparencia", "aparência", ic("aparencia", "var(--muted)"), themeLabel())}${row("ajuda", "como funciona", ic("ajuda", "var(--c-economia)"))}</div>`;
   h += `<div class="slist2 mp-out">${row("sair", "sair", ic("sair", "var(--c-saida)"))}</div>`;
   return h + `</div></div>`;
@@ -4499,7 +4499,15 @@ async function bankCall(acao, extra = {}) {
   if (error) { let b = null; try { b = await error.context.json(); } catch { } return b || { erro: "falha" }; }
   return data || {};
 }
-function bankSet(st) { BANK.on = !!(st && st.conectado); lsSet("flux.banco", BANK.on); if (UI.tab === "menu") render(); }
+function bankSet(st) {
+  const on = !!(st && st.conectado); if (on === BANK.on) return;
+  BANK.on = on; lsSet("flux.banco", on);
+  // muda só o "ligado" da linha do menu, sem redesenhar a tela de fundo
+  const r = $('[data-menu="banco"]'); if (!r) return;
+  let v = $(".srow-val", r);
+  if (on && !v) { v = document.createElement("span"); v.className = "srow-val num"; $(".grow", r).after(v); }
+  if (v) { if (on) v.textContent = "ligado"; else v.remove(); }
+}
 // abre a janela de conexão da própria Pluggy dentro do FLUX
 const PLUGGY_JS = "https://cdn.pluggy.ai/pluggy-connect/v2.3.1/pluggy-connect.js";
 async function bankWidget() {
@@ -4522,12 +4530,12 @@ function openBank() {
   const ligado = st => `<div class="slist"><div class="bk-r">última busca<span class="num">${quando(st.ultima)}</span></div><div class="bk-r">bancos<span class="num">${st.conexoes}</span></div>${st.erro ? `<div class="bk-r is-danger">autorização vencida, conecte de novo</div>` : ""}</div>
     <div class="sheet-new">${st.conexoes < 5 || st.erro ? `<button class="btn block primary" data-bk-on>${st.erro ? "conectar de novo" : "adicionar banco"}</button>` : ""}<button class="dbtn danger" data-bk-off>desconectar</button></div>`;
   const vazio = () => `<div class="sheet-new"><button class="btn block primary" data-bk-on>conectar banco</button></div>`;
-  const s = openSheet({ title: "banco", body: `<div class="slist"><div class="bk-r"><span>carregando...</span></div></div>` });
+  const s = openSheet({ title: "open finance", body: `<div class="slist"><div class="bk-r"><span>carregando...</span></div></div>` });
   const show = st => { bankSet(st); s.setBody(st.conectado ? ligado(st) : vazio()); };
   bankCall("status").then(st => show(st.erro ? { conectado: false } : st));
   s.el.addEventListener("click", async e => {
     if (e.target.closest("[data-bk-off]")) {
-      if (!(await confirmBox({ title: "desconectar banco", text: "as compras param de entrar sozinhas. o que já entrou continua no app.", ok: "desconectar" }))) return;
+      if (!(await confirmBox({ title: "desconectar open finance", text: "as compras param de entrar sozinhas. o que já entrou continua no app.", ok: "desconectar" }))) return;
       show(await bankCall("desconectar"));
       return;
     }
