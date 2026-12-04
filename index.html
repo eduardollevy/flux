@@ -2778,7 +2778,7 @@ function goTab(tab) {
     v.classList.add(tab === "horizonte" ? "hz-enter" : "hz-leave");
     v.addEventListener("animationend", function done(e) { if (e.target === v) { v.classList.remove("hz-enter", "hz-leave"); v.removeEventListener("animationend", done); } });
     stagger($$(tab === "horizonte" ? ".hzh-m" : isMobile() ? ".pane.cur .m-day" : ".mcard", v), 30, 14);
-  }
+  } else if (from !== tab) requestAnimationFrame(() => requestAnimationFrame(() => enterAnim($("#view")))); // toda aba entra igual: os blocos sobem em sequência, depois de desenhada
 }
 function goToday() {
   UI.tab = "saldos"; UI.tMonth = CUR; resetBoard(); $("#view").dataset.tab = "";
@@ -3404,7 +3404,7 @@ function stagger(els, step = 38, max = 18) {
 }
 function enterAnim(v) {
   const sel = UI.tab === "totais" ? ".pane.cur .section-title, .pane.cur .calc, .pane.cur .list .row, .page > .page-inner .section-title, .page > .page-inner .calc, .page > .page-inner .list .row"
-    : UI.tab === "menu" ? ".mp-head, .menu-page .section-title, .slist2 .srow"
+    : UI.tab === "menu" ? ".mp-head, .slist2 .srow"
     : UI.tab === "buscar" ? ".bs-bar, .bs-msg, #bs-res .lrow, .bs-line"
     : UI.tab === "horizonte" ? ".hzh-m" : isMobile() ? ".pane.cur .m-day" : ".mcard";
   stagger($$(sel, v));
@@ -4542,7 +4542,7 @@ const themeLabel = () => ({ light: "claro", dark: "escuro", system: "sistema" })
 function menuHTML() {
   const p = prof();
   const row = (k, lbl, ic, val = "") => srow({ attr: `data-menu="${k}"`, ico: ic, main: lbl, val, chev: k !== "sair", cls: k === "sair" ? "is-danger" : "" });
-  let h = `<div class="page menu-page"><div class="page-inner mp casc" style="max-width:720px">
+  let h = `<div class="page menu-page"><div class="page-inner mp" style="max-width:720px">
     <div class="mp-head">${avatarHTML()}<div class="mp-who"><div class="mp-name">${esc([p.nome, p.sobrenome].filter(Boolean).join(" ")) || "você"}</div><div class="mp-mail ellip">${esc(p.email)}</div></div></div>`;
   if (NET.relogin && !NET.offline) h += `<div class="slist2">${srow({ attr: 'data-menu="relogin"', ico: SIGN_IN, main: "entrar de novo", chev: false, cls: "is-acc" })}</div>`;
   const ic = (k, c) => `<span class="mi-ic" style="color:${c}">${DI[k]}</span>`;
