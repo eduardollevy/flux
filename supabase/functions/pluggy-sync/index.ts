@@ -14,7 +14,7 @@ const cors = {
 };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
-type Cfg = { itens: string[]; inicio: string; ids: string[]; ultima?: string; banco?: string; erro?: string };
+type Cfg = { itens: string[]; inicio: string; ids: string[]; ultima?: string; banco?: string; erro?: string; contas?: Record<string, string>; cartoes?: Record<string, string> };
 
 // data do dia no horário de Brasília (a Pluggy manda em UTC)
 const diaBR = (iso: string | Date) => new Date(new Date(iso).getTime() - 3 * 3600e3).toISOString().slice(0, 10);
@@ -42,7 +42,8 @@ async function gravarCfg(sb: SupabaseClient, uid: string, cfg: Cfg) {
   const { error } = await sb.storage.from(BUCKET).upload(caminho(uid), new Blob([JSON.stringify(cfg)], { type: "application/json" }), { upsert: true });
   if (error) throw error;
 }
-const status = (cfg: Cfg | null) => (cfg ? { conectado: true, conexoes: cfg.itens.length, ultima: cfg.ultima ?? null, banco: cfg.banco ?? null, erro: cfg.erro ?? null } : { conectado: false });
+// contas: cartões de crédito vindos do banco (id > nome); cartoes: cartão do banco > cartão do FLUX que a pessoa escolheu
+const status = (cfg: Cfg | null) => (cfg ? { conectado: true, conexoes: cfg.itens.length, ultima: cfg.ultima ?? null, banco: cfg.banco ?? null, erro: cfg.erro ?? null, contas: cfg.contas ?? {}, cartoes: cfg.cartoes ?? {} } : { conectado: false });
 
 // ===== busca as compras novas de uma pessoa =====
 async function buscar(sb: SupabaseClient, uid: string, cfg: Cfg) {
@@ -68,6 +69,7 @@ async function buscar(sb: SupabaseClient, uid: string, cfg: Cfg) {
   for (const c of corrigidos ?? []) if (c.regras?.orig) aprendido.set(c.regras.orig, { descricao: c.descricao, tipo: c.tipo, resg: !!c.regras.resg });
 
   const linhas: Record<string, unknown>[] = [];
+  const estornos: { valor: number; conta: string }[] = [];
   let erro = "";
   let banco = "";
   for (const item of cfg.itens) {
@@ -77,6 +79,8 @@ async function buscar(sb: SupabaseClient, uid: string, cfg: Cfg) {
     const contas = (await pget(key, `/accounts?itemId=${item}`)).results ?? [];
     for (const conta of contas) {
       const credito = conta.type === "CREDIT";
+      if (credito) cfg.contas = { ...(cfg.contas ?? {}), [conta.id]: [conta.marketingName || conta.name || "cartão", conta.number ? `final ${String(conta.number).slice(-4)}` : ""].filter(Boolean).join(" ") };
+      const cartaoConta = (credito && cfg.cartoes?.[conta.id] && cartoes?.some((c) => c.id === cfg.cartoes![conta.id])) ? cfg.cartoes[conta.id] : cartao;
       let q: string | null = `?accountId=${conta.id}&dateFrom=${desde}&dateTo=${hoje}`;
       while (q) {
         const pg = await pget(key, `/v2/transactions${q}`);
@@ -85,14 +89,21 @@ async function buscar(sb: SupabaseClient, uid: string, cfg: Cfg) {
           // conta corrente: só o que já aconteceu (pendente lá é agendamento ou bloqueio)
           if (!credito && t.status === "PENDING") continue;
           // cartão: valor negativo é pagamento da fatura, que não vira lançamento
-          if (credito && t.amount < 0) { vistos.add(t.id); continue; }
+          // cartão: valor negativo é pagamento da fatura (some) ou estorno (abate a compra devolvida)
+          if (credito && t.amount < 0) {
+            vistos.add(t.id);
+            if (!/pagamento|pgto|pag fatura/i.test(String(t.description))) estornos.push({ valor: r2(Math.abs(+t.amount || 0)), conta: conta.id });
+            continue;
+          }
+          // conta corrente: pagamento da fatura do cartão não entra, porque cada compra já entrou pelo cartão
+          if (!credito && t.type === "DEBIT" && /fatura|pagamento.*cart[aã]o|pgto.*cart/i.test(String(t.description))) { vistos.add(t.id); continue; }
           const dia = diaBR(t.date);
           if (dia < desde || dia > hoje) continue;
           const valor = r2(Math.abs(+t.amount || 0));
           if (!valor) continue;
           const orig = String(t.description || "compra").slice(0, 80);
           // aplicação vira economia; resgate vira resgate de economia
-          let tipo = credito ? (cartao ? "cartao" : "diario") : t.type === "CREDIT" ? "entrada" : "diario";
+          let tipo = credito ? (cartaoConta ? "cartao" : "diario") : t.type === "CREDIT" ? "entrada" : "diario";
           // "Compra no débito|STADIUM CAFE" vira só "STADIUM CAFE"
           let resg = false, descricao = orig.includes("|") ? orig.split("|").pop()!.trim() || orig : orig;
           if (!credito && /aplica[cç][aã]o/i.test(orig)) tipo = "economia";
@@ -111,7 +122,8 @@ async function buscar(sb: SupabaseClient, uid: string, cfg: Cfg) {
             descricao,
             valor,
             data: dia,
-            cartao_id: tipo === "cartao" ? cartao : null,
+            cartao_id: tipo === "cartao" ? cartaoConta : null,
+            _transf: !credito && /transf|pix|ted|doc/i.test(orig) ? conta.id : "",
             repeticao: "none",
             regras: { origem: "pluggy", orig, resg, until: "forever", count: 2, installments: 2, tags: [], skip: [], endBefore: null, mday: "same", nth: null, aday: null },
             criado_em: new Date().toISOString(),
@@ -120,6 +132,21 @@ async function buscar(sb: SupabaseClient, uid: string, cfg: Cfg) {
         q = pg.next ?? null;
       }
     }
+  }
+  // transferência entre contas suas (sai de um banco e entra no outro no mesmo dia e valor): nenhuma das duas entra
+  const fora = new Set<Record<string, unknown>>();
+  for (const a of linhas) {
+    if (!a._transf || fora.has(a) || a.tipo === "entrada") continue;
+    const b = linhas.find((x) => !fora.has(x) && x !== a && x._transf && x._transf !== a._transf && x.tipo === "entrada" && x.data === a.data && x.valor === a.valor);
+    if (b) { fora.add(a); fora.add(b); }
+  }
+  for (let i = linhas.length - 1; i >= 0; i--) { if (fora.has(linhas[i])) linhas.splice(i, 1); else delete linhas[i]._transf; }
+  // estorno: apaga uma compra de cartão do banco com o mesmo valor (dos últimos 90 dias)
+  for (const e of estornos) {
+    const i = linhas.findIndex((x) => x.tipo === "cartao" && x.valor === e.valor);
+    if (i >= 0) { linhas.splice(i, 1); continue; }
+    const { data: compra } = await sb.from("flux_lancamentos").select("id").eq("user_id", uid).eq("regras->>origem", "pluggy").eq("valor", e.valor).gte("data", diaBR(new Date(Date.now() - 90 * 864e5))).limit(1);
+    if (compra?.[0]) await sb.from("flux_lancamentos").delete().eq("user_id", uid).eq("id", compra[0].id);
   }
   if (linhas.length) {
     const { error } = await sb.from("flux_lancamentos").upsert(linhas, { onConflict: "user_id,id", ignoreDuplicates: true });
@@ -209,6 +236,13 @@ Deno.serve(async (req) => {
       cfg = await ligar(sb, uid, item);
       const novos = await buscar(sb, uid, cfg);
       return json({ ...status(cfg), novos });
+    }
+
+    // liga um cartão do banco a um cartão do FLUX
+    if (acao === "cartao" && cfg) {
+      cfg.cartoes = { ...(cfg.cartoes ?? {}), [String(corpo.conta)]: String(corpo.cartao) };
+      await gravarCfg(sb, uid, cfg);
+      return json(status(cfg));
     }
 
     if (acao === "desconectar") {

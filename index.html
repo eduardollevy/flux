@@ -1500,7 +1500,9 @@ button.mp-head:active{transform:scale(.98)}
 .of-i p{margin:0;font-size:14px;line-height:1.4;color:var(--muted)}
 .scr .sheet-new{padding-top:12px;padding-bottom:4px;gap:10px}
 .sheet-new>.btn,.sheet-new>.dbtn{height:52px;width:100%;margin:0;font-size:16px;font-weight:700}
-.scr .bk-r{margin:0 20px;padding:8px 0;min-height:54px}.of-st{margin-top:8px}.scr .slist .bk-r:last-child{border-bottom:0}
+.scr .bk-r{margin:0 20px;padding:8px 0;min-height:54px}
+.bk-card{width:calc(100% - 40px);background:none;border:0;border-bottom:1px solid var(--line2);color:inherit;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.bk-card .num{display:flex;align-items:center;gap:4px;color:var(--muted);flex:none}.bk-card svg{width:18px;height:18px}.bk-cn{min-width:0}.of-st{margin-top:8px}.scr .slist .bk-r:last-child{border-bottom:0}
 .in-steps{display:flex;flex-direction:column;gap:14px;padding:0 20px 28px;--dir:1}
 .in-steps.out .in-card{opacity:0;transform:translateX(calc(var(--dir) * -28px));transition:opacity .18s,transform .18s}
 .in-steps.in .in-card{animation:inIn .5s var(--spring) both;animation-delay:calc(var(--i) * 60ms)}
@@ -2235,7 +2237,7 @@ async function initSupabase() {
       if (!same && cache && cache.uid !== session.user.id) { lsSet(CACHE_KEY, null); cache = null; for (const k of Object.keys(OPS)) delete OPS[k]; saveOps(); }
       SB_USER = session.user; synced = true; setNet({ relogin: false });
       if (!same) { UI.autoToday = true; UI.tab = "saldos"; UI.tMonth = CUR; }
-      hideAuth(); await load(); pluggy();
+      hideAuth(); await load(); await reconcileBank(); pluggy();
     } else {
       // sessão perdida (sem internet, internet fraca ou login vencido): continua no último login com a cópia do aparelho
       if (cache && !lsGet(CACHE_KEY, null)) cache = null; // saiu ou apagou a conta de propósito
@@ -2285,6 +2287,7 @@ async function initSupabase() {
     const before = JSON.stringify(snapshotData());
     applyServer(d); S.profile && (S.profile.email = SB_USER.email);
     if (JSON.stringify(snapshotData()) !== before) { writeCache(); dataChanged(); }
+    await reconcileBank();
   };
   window.fluxPull = refresh;
   // compras do banco (Meu Pluggy): ao abrir o app, no máximo a cada 10 minutos
@@ -4177,7 +4180,7 @@ function openForm({ type = "saida", date = TODAY, tx = null, occ = null, pre = {
       const data = { ...base, value: r2(f.value), date: fDate, createdAt: edit ? tx.createdAt || Date.now() : Date.now() };
       if (f.rep === "none") { data.mday = "same"; data.nth = data.aday = data.bdate = null; }
       // veio do banco: guarda de onde veio para o FLUX lembrar o nome e o tipo da próxima vez
-      if (edit && tx.origem) Object.assign(data, { origem: tx.origem, ...(tx.orig ? { orig: tx.orig } : {}) });
+      if (edit && tx.origem) Object.assign(data, { origem: tx.origem, conf: tx.conf || true, ...(tx.orig ? { orig: tx.orig } : {}) });
       const id = edit ? tx.id : uid("t");
       if (!(await busyBtn($("#f-submit", el), () => saveTx(id, data), edit ? "salvo" : "lançado"))) return;
       m.close(); pxTrail(fDate, f.type); if (PANEL.open) renderPanel(); return;
@@ -4580,6 +4583,39 @@ $("#view").addEventListener("click", e => {
   ({ relogin: () => window.fluxRelogin && window.fluxRelogin(), perfil: openProfile, prev: openPrevScreen, cartoes: openCards, banco: openBank, aparencia: openAppearance, ajuda: () => openTutorial(false), instalar: openInstall, contato: () => { location.href = "mailto:eduardolevy.it@gmail.com?subject=" + encodeURIComponent("FLUX: fale conosco"); }, sair: signOut })[b.dataset.menu]();
 });
 
+/* ===== open finance confirma a previsão =====
+   o que chega do banco procura uma previsão parecida (mesmo tipo, valor até 3% diferente, até 3 dias antes ou depois).
+   achou: aquela previsão sai só daquela data e o lançamento do banco fica no lugar, com o nome, o tipo e o cartão dela.
+   os próximos meses da repetição continuam previstos. não achou: fica como veio do banco. */
+let RECON = false;
+const reconGrp = t => t.type === "entrada" ? "e" : t.type === "economia" ? "c" + (t.resg ? 1 : 0) : "s";
+async function reconcileBank() {
+  if (RECON || S.mode !== "supabase" || !S.loaded) return;
+  const novos = S.txs.filter(t => t.origem === "pluggy" && !t.conf);
+  if (!novos.length) return;
+  RECON = true;
+  try {
+    for (const t of novos) {
+      const g = reconGrp(t), lo = ymd(addDays(parse(t.date), -3)), hi = ymd(addDays(parse(t.date), 3));
+      let best = null;
+      for (const o of occs(lo, hi)) {
+        const p = o.tx;
+        if (p.origem === "pluggy" || reconGrp(p) !== g) continue;
+        const v = Math.abs(o.value); if (!v || Math.abs(v - t.value) > v * 0.03) continue;
+        const sc = Math.abs(parse(o.date) - parse(t.date)) / 864e5 + Math.abs(v - t.value) / v;
+        if (!best || sc < best.sc) best = { o, sc };
+      }
+      const upd = { ...stripId(t), conf: true };
+      if (best) {
+        const p = best.o.tx;
+        Object.assign(upd, { desc: p.desc, type: p.type, resg: !!p.resg, cardId: p.type === "cartao" ? p.cardId || t.cardId : "", tags: p.tags || [], conf: { prev: p.id, dia: best.o.date } });
+        if ((p.rep || "none") === "none") await delTx(p.id); else await saveTx(p.id, { ...stripId(p), skip: [...(p.skip || []), best.o.date] });
+      }
+      await saveTx(t.id, upd);
+    }
+  } finally { RECON = false; }
+}
+
 /* ===== banco: cada pessoa liga a própria conta do Meu Pluggy; as compras entram sozinhas ===== */
 const BANK = { on: lsGet("flux.banco", false) };
 async function bankCall(acao, extra = {}) {
@@ -4598,7 +4634,7 @@ function bankSet(st) {
 }
 // abre a janela de conexão da própria Pluggy dentro do FLUX
 const PLUGGY_JS = "https://cdn.pluggy.ai/pluggy-connect/v2.3.1/pluggy-connect.js";
-let BANK_ERR = false;
+let BANK_ERR = false, LAST_BANK = null;
 async function bankWidget() {
   const t = await bankCall("token");
   if (!t.token) throw new Error("token");
@@ -4622,6 +4658,7 @@ function openBank() {
   const quando = iso => { if (!iso) return "ainda não"; const d = new Date(iso); return `${ymd(d) === TODAY ? "hoje" : `${d.getDate()}/${String(d.getMonth() + 1).padStart(2, "0")}`}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
   const info = `<h2 class="section-title">como funciona</h2><div class="of-info">${OF_INFO.map(([t, d]) => `<div class="of-i"><b>${t}</b><p>${d}</p></div>`).join("")}</div>`;
   const ligado = st => `<div class="slist of-st"><div class="bk-r">atualizado em<span class="num">${quando(st.banco || st.ultima)}</span></div><div class="bk-r">bancos<span class="num">${st.conexoes}</span></div>${st.erro ? `<div class="bk-r is-danger">autorização vencida, conecte de novo</div>` : ""}</div>
+    ${Object.keys(st.contas || {}).length && S.cards.length > 1 ? `<h2 class="section-title">cartões do banco</h2><div class="slist">${Object.entries(st.contas).map(([id, nome]) => `<button class="bk-r bk-card" data-bk-card="${esc(id)}"><span class="bk-cn ellip">${esc(nome)}</span><span class="num">${esc(cardName((st.cartoes || {})[id]) || cardName(defCardId()) || "escolher")}${I.chev}</span></button>`).join("")}</div>` : ""}
     <div class="sheet-new">${st.conexoes < 5 || st.erro ? `<button class="btn block primary" data-bk-on>${st.erro ? "conectar de novo" : "adicionar banco"}</button>` : ""}<button class="dbtn danger" data-bk-off>desconectar</button></div>${info}`;
   // quem ainda não conectou: dois passos guiados, um de cada vez
   const vazio = () => {
@@ -4634,9 +4671,15 @@ function openBank() {
     </div>${info}`;
   };
   const s = openScreen({ title: "open finance", body: `<div class="slist"><div class="bk-r"><span>carregando...</span></div></div>` });
-  const show = st => { bankSet(st); s.setBody(st.conectado ? ligado(st) : vazio()); };
+  const show = st => { LAST_BANK = st; bankSet(st); s.setBody(st.conectado ? ligado(st) : vazio()); };
   bankCall("status").then(st => show(st.erro ? { conectado: false } : st));
   s.el.addEventListener("click", async e => {
+    const bc = e.target.closest("[data-bk-card]");
+    if (bc) {
+      const conta = bc.dataset.bkCard, st0 = LAST_BANK || {};
+      cardSheet((st0.cartoes || {})[conta] || defCardId(), async id => { const r = await bankCall("cartao", { conta, cartao: id }); if (!r.erro) show(r); });
+      return;
+    }
     if (e.target.closest("[data-of-open]")) { window.open("https://meu.pluggy.ai/", "_blank", "noopener"); return; }
     // a pessoa confirma que já ligou um banco lá: o passo 2 passa a ficar em destaque
     if (e.target.closest("[data-of-p1]")) { lsSet("flux.of.p1", true); s.setBody(vazio()); return; }
