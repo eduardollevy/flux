@@ -4501,7 +4501,7 @@ function menuHTML() {
   if (NET.relogin && !NET.offline) h += `<div class="slist2">${srow({ attr: 'data-menu="relogin"', ico: SIGN_IN, main: "entrar de novo", chev: false, cls: "is-acc" })}</div>`;
   const ic = (k, c) => `<span class="mi-ic" style="color:${c}">${DI[k]}</span>`;
   h += `<h2 class="section-title">conta</h2><div class="slist2">${row("perfil", "editar perfil", ic("perfil", "#B98AF0"))}${row("cartoes", "cartões de crédito", ic("cartao", "var(--c-cartao)"))}${S.mode === "supabase" ? row("banco", "open finance", ic("banco", "var(--c-entrada)"), BANK.on ? "ligado" : "") : ""}</div>`;
-  h += `<h2 class="section-title">app</h2><div class="slist2">${row("prev", "previsão de diário", ic("diario", "var(--c-diario)"))}${row("aparencia", "aparência", ic("aparencia", "var(--muted)"), themeLabel())}${row("ajuda", "como funciona", ic("ajuda", "var(--c-economia)"))}${isInstalled() ? "" : row("instalar", "instalar o app", ic("instalar", "var(--c-entrada)"))}${row("contato", "fale conosco", ic("contato", "var(--c-cartao)"))}</div>`;
+  h += `<h2 class="section-title">app</h2><div class="slist2">${row("prev", "previsão de diário", ic("diario", "var(--c-diario)"))}${row("aparencia", "aparência", ic("aparencia", "var(--muted)"), themeLabel())}${row("ajuda", "como funciona", ic("ajuda", "var(--c-economia)"))}${row("instalar", "instalar o app", ic("instalar", "var(--c-entrada)"))}${row("contato", "fale conosco", ic("contato", "var(--c-cartao)"))}</div>`;
   h += `<div class="slist2 mp-out">${row("sair", "sair", ic("sair", "var(--c-saida)"))}</div>`;
   return h + `</div></div>`;
 }
