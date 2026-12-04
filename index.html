@@ -4570,8 +4570,8 @@ function menuHTML() {
     <button class="mp-head" data-menu="perfil" aria-label="editar perfil">${avatarHTML()}<span class="mp-who"><span class="mp-name">${esc([p.nome, p.sobrenome].filter(Boolean).join(" ")) || "você"}</span><span class="mp-mail ellip">${esc(p.email)}</span></span><span class="mp-pen" aria-hidden="true">${DI.descricao}</span></button>`;
   if (NET.relogin && !NET.offline) h += `<div class="slist2">${srow({ attr: 'data-menu="relogin"', ico: SIGN_IN, main: "entrar de novo", chev: false, cls: "is-acc" })}</div>`;
   const ic = (k, c) => `<span class="mi-ic" style="color:${c}">${DI[k]}</span>`;
-  h += `<div class="slist2">${row("cartoes", "cartões de crédito", ic("cartao", "var(--c-cartao)"))}${S.mode === "supabase" ? row("banco", "open finance", ic("banco", "var(--c-entrada)"), BANK.on ? "ligado" : "") : ""}</div>`;
-  h += `<div class="slist2 mp-g">${row("prev", "previsão de diário", ic("diario", "var(--c-diario)"))}${row("aparencia", "aparência", ic("aparencia", "var(--muted)"), themeLabel())}${row("ajuda", "como funciona", ic("ajuda", "var(--c-economia)"))}${row("instalar", "instalar o app", ic("instalar", "var(--c-entrada)"))}${row("contato", "fale conosco", ic("contato", "var(--c-cartao)"))}</div>`;
+  h += `<div class="slist2">${row("prev", "previsão de diário", ic("diario", "var(--c-diario)"))}${row("cartoes", "cartões de crédito", ic("cartao", "var(--c-cartao)"))}${S.mode === "supabase" ? row("banco", "open finance", ic("banco", "var(--c-entrada)"), BANK.on ? "ligado" : "") : ""}</div>`;
+  h += `<div class="slist2 mp-g">${row("aparencia", "aparência", ic("aparencia", "var(--muted)"), themeLabel())}${row("ajuda", "como funciona", ic("ajuda", "var(--c-economia)"))}${row("instalar", "instalar o app", ic("instalar", "var(--c-entrada)"))}${row("contato", "fale conosco", ic("contato", "var(--c-cartao)"))}</div>`;
   h += `<div class="slist2 mp-out">${row("sair", "sair", ic("sair", "var(--c-saida)"))}</div>`;
   return h + `</div></div>`;
 }
