@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>FLUX</title>
+<link rel="icon" href="icons/icon-rounded-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--text:#EDEDEE;--muted:#9C9AA6;--card:#141414;--accent:#8A3FD9;--neg:#EF4B4F;--font:"DM Sans",system-ui,-apple-system,sans-serif}
+@media (prefers-color-scheme:light){:root{--bg:#F7F7F9;--text:#1D1F23;--muted:#6B6A75;--card:#fff}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 32px) 28px calc(env(safe-area-inset-bottom,0px) + 32px)}
+.ic{position:relative;width:96px;height:96px;margin-bottom:28px;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+.ic img{width:96px;height:96px;border-radius:24px;display:block}
+.ok{position:absolute;right:-8px;bottom:-8px;width:36px;height:36px;border-radius:50%;background:var(--accent);border:4px solid var(--bg);display:grid;place-items:center;animation:pop .5s .25s cubic-bezier(.2,1.4,.4,1) both}
+.ok svg{width:18px;height:18px}
+.bad .ok{background:var(--neg)}
+h1{font-size:28px;font-weight:700;margin:0 0 10px;letter-spacing:-.01em;animation:up .5s .1s ease-out both}
+p{font-size:17px;line-height:1.45;color:var(--muted);margin:0;max-width:320px;animation:up .5s .18s ease-out both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main id="m">
+  <div class="ic"><img src="icons/icon-rounded-192.png" alt="FLUX"><span class="ok" id="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+  <h1 id="t">e-mail confirmado</h1>
+  <p id="d">tudo certo! pode voltar para o FLUX e entrar com seu e-mail e senha.</p>
+</main>
+<script>
+// o link do e-mail chega com dados do login no endereço: lê só se deu erro e limpa o endereço
+(function () {
+  var h = new URLSearchParams((location.hash || "").slice(1)), q = new URLSearchParams(location.search);
+  var erro = h.get("error_description") || q.get("error_description");
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  if (erro) {
+    document.getElementById("m").className = "bad";
+    document.getElementById("mk").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+    document.getElementById("t").textContent = "esse link venceu";
+    document.getElementById("d").textContent = "volte para o FLUX e peça um novo e-mail de confirmação.";
+  }
+})();
+</script>
+</body>
+</html>
