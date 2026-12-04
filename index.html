@@ -1453,6 +1453,7 @@ body.stk-open .bottom-nav{z-index:76!important}
 .ferr.on{max-height:60px;opacity:1;margin:8px 20px 14px}
 .ferr-slot .ferr{margin:0}.ferr-slot .ferr.on{margin:8px 0 0}
 .form-modal .ferr{margin-left:0;margin-right:0;text-align:center}
+.bk-r{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding:10px 20px;border-bottom:1px solid var(--line2);font-size:16px;font-weight:700}.bk-r span{color:var(--muted);font-weight:600}.bk-r.is-danger{color:var(--c-saida)}
 /* botão que mostra o que está acontecendo */
 .sbtn.busy,#f-submit.busy{transition:width .35s var(--spring),background-color .3s;margin-left:auto;margin-right:auto;width:54px!important;padding:0;display:grid;place-items:center;flex:none}
 .bspin{width:20px;height:20px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;opacity:.7}
@@ -2153,7 +2154,7 @@ async function initSupabase() {
       if (!same && cache && cache.uid !== session.user.id) { lsSet(CACHE_KEY, null); cache = null; for (const k of Object.keys(OPS)) delete OPS[k]; saveOps(); }
       SB_USER = session.user; synced = true; setNet({ relogin: false });
       if (!same) { UI.autoToday = true; UI.tab = "saldos"; UI.tMonth = CUR; }
-      hideAuth(); await load();
+      hideAuth(); await load(); pluggy();
     } else {
       // sessão perdida (sem internet, internet fraca ou login vencido): continua no último login com a cópia do aparelho
       if (cache && !lsGet(CACHE_KEY, null)) cache = null; // saiu ou apagou a conta de propósito
@@ -2195,17 +2196,34 @@ async function initSupabase() {
     try { await SB.auth.getSession(); } catch { }
     if (pendingN()) await push(); else await load();
   });
-  // voltou para o app: busca o que mudou em outro aparelho
-  document.addEventListener("visibilitychange", async () => {
-    if (document.visibilityState !== "visible" || !SB_USER || saving || !isOnline()) return;
-    if (NET.relogin || !synced) { await tryRecover(); return; }
-    if (pendingN()) { await push(); return; }
+  // busca o que mudou no banco (outro aparelho ou compras vindas do banco)
+  const refresh = async () => {
     let d;
     try { d = await fetchAll(SB_USER.id); } catch { return; }
     if (saving || pendingN() || (!d.perf && !d.tx.length)) return;
     const before = JSON.stringify(snapshotData());
     applyServer(d); S.profile && (S.profile.email = SB_USER.email);
     if (JSON.stringify(snapshotData()) !== before) { writeCache(); dataChanged(); }
+  };
+  window.fluxPull = refresh;
+  // compras do banco (Meu Pluggy): ao abrir o app, no máximo a cada 10 minutos
+  const PLUGGY_KEY = "flux.pluggy";
+  const pluggy = async () => {
+    if (!SB_USER || !isOnline() || NET.relogin || Date.now() - lsGet(PLUGGY_KEY, 0) < 6e5) return;
+    lsSet(PLUGGY_KEY, Date.now());
+    try {
+      const { data, error } = await SB.functions.invoke("pluggy-sync", { body: {} });
+      if (!error && data && "conectado" in data) bankSet(data);
+      if (!error && data && data.novos > 0 && !saving && !pendingN()) await refresh();
+    } catch { }
+  };
+  // voltou para o app: busca o que mudou em outro aparelho
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState !== "visible" || !SB_USER || saving || !isOnline()) return;
+    if (NET.relogin || !synced) { await tryRecover(); return; }
+    if (pendingN()) { await push(); return; }
+    await refresh();
+    pluggy();
   });
 }
 
@@ -4464,15 +4482,71 @@ function menuHTML() {
     <div class="mp-head">${avatarHTML()}<div class="mp-who"><div class="mp-name">${esc([p.nome, p.sobrenome].filter(Boolean).join(" ")) || "você"}</div><div class="mp-mail ellip">${esc(p.email)}</div></div></div>`;
   if (NET.relogin && !NET.offline) h += `<div class="slist2">${srow({ attr: 'data-menu="relogin"', ico: SIGN_IN, main: "entrar de novo", chev: false, cls: "is-acc" })}</div>`;
   const ic = (k, c) => `<span class="mi-ic" style="color:${c}">${DI[k]}</span>`;
-  h += `<h2 class="section-title">conta</h2><div class="slist2">${row("perfil", "editar perfil", ic("perfil", "#B98AF0"))}${row("cartoes", "cartões de crédito", ic("cartao", "var(--c-cartao)"))}</div>`;
+  h += `<h2 class="section-title">conta</h2><div class="slist2">${row("perfil", "editar perfil", ic("perfil", "#B98AF0"))}${row("cartoes", "cartões de crédito", ic("cartao", "var(--c-cartao)"))}${S.mode === "supabase" ? row("banco", "banco", ic("banco", "var(--c-entrada)"), BANK.on ? "ligado" : "") : ""}</div>`;
   h += `<h2 class="section-title">app</h2><div class="slist2">${row("prev", "previsão de diário", ic("diario", "var(--c-diario)"))}${row("aparencia", "aparência", ic("aparencia", "var(--muted)"), themeLabel())}${row("ajuda", "como funciona", ic("ajuda", "var(--c-economia)"))}</div>`;
   h += `<div class="slist2 mp-out">${row("sair", "sair", ic("sair", "var(--c-saida)"))}</div>`;
   return h + `</div></div>`;
 }
 $("#view").addEventListener("click", e => {
   const b = e.target.closest("[data-menu]"); if (!b) return;
-  ({ relogin: () => window.fluxRelogin && window.fluxRelogin(), perfil: openProfile, prev: openPrevScreen, cartoes: openCards, aparencia: openAppearance, ajuda: () => openTutorial(false), sair: signOut })[b.dataset.menu]();
+  ({ relogin: () => window.fluxRelogin && window.fluxRelogin(), perfil: openProfile, prev: openPrevScreen, cartoes: openCards, banco: openBank, aparencia: openAppearance, ajuda: () => openTutorial(false), sair: signOut })[b.dataset.menu]();
 });
+
+/* ===== banco: cada pessoa liga a própria conta do Meu Pluggy; as compras entram sozinhas ===== */
+const BANK = { on: lsGet("flux.banco", false) };
+async function bankCall(acao, extra = {}) {
+  const { data, error } = await SB.functions.invoke("pluggy-sync", { body: { acao, ...extra } });
+  if (error) { let b = null; try { b = await error.context.json(); } catch { } return b || { erro: "falha" }; }
+  return data || {};
+}
+function bankSet(st) { BANK.on = !!(st && st.conectado); lsSet("flux.banco", BANK.on); if (UI.tab === "menu") render(); }
+// abre a janela de conexão da própria Pluggy dentro do FLUX
+const PLUGGY_JS = "https://cdn.pluggy.ai/pluggy-connect/v2.3.1/pluggy-connect.js";
+async function bankWidget() {
+  const t = await bankCall("token");
+  if (!t.token) throw new Error("token");
+  if (!window.PluggyConnect) await loadScript(PLUGGY_JS);
+  return new Promise(res => {
+    let ok = false;
+    const w = new window.PluggyConnect({
+      connectToken: t.token,
+      onSuccess: d => { ok = true; res((d && (d.item && d.item.id || d.id)) || ""); },
+      onError: () => { if (!ok) res(""); },
+      onClose: () => { if (!ok) res(""); },
+    });
+    w.init();
+  });
+}
+function openBank() {
+  const quando = iso => { if (!iso) return "ainda não"; const d = new Date(iso); return `${ymd(d) === TODAY ? "hoje" : `${d.getDate()}/${String(d.getMonth() + 1).padStart(2, "0")}`}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+  const ligado = st => `<div class="slist"><div class="bk-r">última busca<span class="num">${quando(st.ultima)}</span></div><div class="bk-r">bancos<span class="num">${st.conexoes}</span></div>${st.erro ? `<div class="bk-r is-danger">autorização vencida, conecte de novo</div>` : ""}</div>
+    <div class="sheet-new">${st.conexoes < 5 || st.erro ? `<button class="btn block primary" data-bk-on>${st.erro ? "conectar de novo" : "adicionar banco"}</button>` : ""}<button class="dbtn danger" data-bk-off>desconectar</button></div>`;
+  const vazio = () => `<div class="sheet-new"><button class="btn block primary" data-bk-on>conectar banco</button></div>`;
+  const s = openSheet({ title: "banco", body: `<div class="slist"><div class="bk-r"><span>carregando...</span></div></div>` });
+  const show = st => { bankSet(st); s.setBody(st.conectado ? ligado(st) : vazio()); };
+  bankCall("status").then(st => show(st.erro ? { conectado: false } : st));
+  s.el.addEventListener("click", async e => {
+    if (e.target.closest("[data-bk-off]")) {
+      if (!(await confirmBox({ title: "desconectar banco", text: "as compras param de entrar sozinhas. o que já entrou continua no app.", ok: "desconectar" }))) return;
+      show(await bankCall("desconectar"));
+      return;
+    }
+    const b = e.target.closest("[data-bk-on]"); if (!b || b.disabled) return;
+    const txt = b.textContent;
+    b.disabled = true; b.textContent = "abrindo...";
+    let item = "";
+    try { item = await bankWidget(); } catch { toast("não deu para abrir agora. tente de novo em instantes", true); }
+    b.disabled = false; b.textContent = txt;
+    if (!item) return;
+    b.disabled = true; b.textContent = "conectando...";
+    const r = await bankCall("salvar", { itemId: item });
+    b.disabled = false; b.textContent = txt;
+    if (r.erro) { toast("não deu para conectar agora. tente de novo em instantes", true); return; }
+    show(r);
+    toast(r.novos ? `banco conectado. ${r.novos} ${r.novos === 1 ? "movimentação entrou" : "movimentações entraram"}` : "banco conectado");
+    if (r.novos && window.fluxPull) window.fluxPull();
+  });
+}
 
 /* ===== editar perfil: toque no nome para escrever, toque na foto para trocar ===== */
 const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/></svg>';
@@ -5377,6 +5451,7 @@ const DI={
   saida:   DU(TL([[5,18],[19,18],[12,12]]), Ss("M6.03 12.11L12 7.0 17.97 12.11",2.8)),
   diario:  DIARIO,
   previsao: DIARIO.replace('class="duo"','class="duo prevg"'),
+  banco:   DU(Lf("M3 9.5L12 4l9 5.5z"), Sf(RR(4.5,11,3,7,1.2)), Sf(RR(10.5,11,3,7,1.2)), Sf(RR(16.5,11,3,7,1.2)), Lf(RR(3,19,18,2.5,1.25))),
   cartao:  DU(Lf(RR(2.5,5,19,14,4)), Sf("M21.5 9.5h-4.25a2.75 2.75 0 0 0 0 5.5h4.25z"), Ss("M6.5 9h3.5",2.2)),
   economia:DU(Lf("M3 13.5h18v3A3.5 3.5 0 0 1 17.5 20h-11A3.5 3.5 0 0 1 3 16.5z"), Ss("M12 3.5v5.5"), TS([[8.4,9],[15.6,9],[12,13.4]])),
   saldos:  DU(...[4,10,16].map(y=>Sf(RR(3,y,4.5,4.5,1.6))), ...[4,10,16].map(y=>Lf(RR(9.5,y,11.5,4.5,2.25)))),
