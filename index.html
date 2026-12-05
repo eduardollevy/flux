@@ -1490,15 +1490,15 @@ button.mp-head:active{transform:scale(.98)}
 .in-steps.in .in-card{animation:inIn .5s var(--spring) both;animation-delay:calc(var(--i) * 60ms)}
 @keyframes inIn{from{opacity:0;transform:translateX(calc(var(--dir) * 36px))}to{opacity:1;transform:none}}
 .in-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden}
-.in-ill{height:150px;background:var(--surface2);display:grid;place-items:center;overflow:hidden;position:relative}
+.in-ill{height:150px;background:var(--surface2);display:grid;place-items:end center;overflow:hidden;position:relative}
 .in-txt{display:flex;gap:14px;align-items:flex-start;padding:16px 18px 18px}
 .in-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--c-entrada);color:#fff;font-size:14px;font-weight:800}
 .in-txt b{display:block;font-size:17px;font-weight:800;margin:2px 0 4px}
 .in-txt p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
 .in-go{margin:2px 0 0;height:52px;font-size:16px;font-weight:700}
 /* desenhos */
-.iv-ph{width:150px;height:170px;margin-top:24px;border:3px solid var(--line2);border-bottom:0;border-radius:26px 26px 0 0;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}
-.iv-pc{width:250px;height:120px;margin-top:30px;border:3px solid var(--line2);border-bottom:0;border-radius:12px 12px 0 0;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.iv-ph{width:150px;height:126px;border:3px solid var(--line2);border-bottom:0;border-radius:26px 26px 0 0;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.iv-pc{width:250px;height:120px;border:3px solid var(--line2);border-bottom:0;border-radius:12px 12px 0 0;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative}
 .iv-url{display:flex;align-items:center;gap:6px;margin:12px 10px 0;height:26px;padding:0 4px 0 10px;border-radius:999px;background:var(--surface2);font-size:10px;color:var(--muted);justify-content:space-between}
 .iv-pc .iv-url{margin:8px;border-radius:8px}
 .iv-addr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1506,16 +1506,17 @@ button.mp-head:active{transform:scale(.98)}
 .iv-page{flex:1;margin:10px;border-radius:10px;background:linear-gradient(var(--surface2),var(--surface2)) 0 0/60% 10px no-repeat,linear-gradient(var(--surface2),var(--surface2)) 0 18px/90% 8px no-repeat,linear-gradient(var(--surface2),var(--surface2)) 0 32px/75% 8px no-repeat;opacity:.8}
 .iv-bar{display:flex;justify-content:space-around;align-items:center;height:44px;border-top:1px solid var(--line2);background:var(--surface)}
 .iv-bar span{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}.iv-bar svg{width:18px;height:18px}
-.iv-menu{margin:16px 10px;border-radius:14px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column}
-.iv-menu span{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:6px;padding:9px 10px;font-size:10px;border-bottom:1px solid var(--line2);color:var(--muted)}
-.iv-menu span:last-child{border-bottom:0}.iv-menu b{font-weight:600}.iv-menu svg{width:14px;height:14px}
-.iv-top{display:flex;justify-content:space-between;align-items:center;padding:14px 10px 10px;font-size:10px;color:var(--muted)}.iv-top b{color:var(--text);font-weight:700}
+.iv-menu{margin:14px 10px;border-radius:14px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column}
+.iv-menu span{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:6px;padding:8px 10px;font-size:10px;line-height:1.25;border-bottom:1px solid var(--line2);color:var(--muted)}
+.iv-menu span:last-child{border-bottom:0}.iv-menu b{font-weight:600}.iv-menu svg{width:14px;height:14px;flex:none}
+.iv-top{display:flex;justify-content:space-between;align-items:center;padding:12px 6px 6px;font-size:9px;color:var(--muted)}.iv-top span{padding:4px 8px}.iv-top b{color:var(--text);font-weight:700}
 .iv-dl-app{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:700}
 .iv-dl-app img{width:32px;height:32px;border-radius:8px}
-.iv-dl-app.big{margin-top:14px}.iv-dl-app.big img{width:46px;height:46px;border-radius:12px}
-.iv-dlg{margin:auto 12px;padding:12px;border-radius:14px;background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:8px}
-.iv-pc .iv-dlg{margin:14px auto;width:170px}
+.iv-dl-app.big{margin-top:12px;font-size:9px}.iv-dl-app.big img{width:42px;height:42px;border-radius:11px}
+.iv-dlg{margin:auto 10px;padding:10px;border-radius:14px;background:var(--surface);display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.iv-pc .iv-dlg{margin:12px auto;width:170px}
 .iv-dlg>b{font-size:11px}
+.iv-dlg .iv-dl-app{flex-direction:row;gap:8px}.iv-dlg .iv-dl-app img{width:26px;height:26px;border-radius:7px}
 .iv-dl-f{display:flex;gap:8px;align-self:stretch;justify-content:flex-end;font-size:10px;color:var(--muted)}
 .iv-dl-f span{padding:5px 9px;border-radius:999px}
 .iv-home{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;padding:22px 16px}
@@ -4577,14 +4578,14 @@ const INSTALL = {
   iphone: [
     ["abra no safari", "o iphone só instala pelo safari. se o FLUX estiver aberto em outro navegador, copie o endereço e cole no safari.", `<div class="iv-ph">${ivUrl()}<div class="iv-page"></div></div>`],
     ["toque em compartilhar", "é o quadrado com uma seta para cima, na barra do safari. se ele não aparecer, toque antes nos três pontinhos.", `<div class="iv-ph"><div class="iv-page"></div><div class="iv-bar"><span>${IV.back}</span><span class="on">${IV.share}</span><span>${IV.dotsH}</span></div></div>`],
-    ["adicionar à tela de início", "role a lista de opções para baixo até achar essa e toque nela.", `<div class="iv-ph">${ivMenu([["copiar"], ["adicionar aos favoritos"], ["adicionar à tela de início", IV.plus], ["imprimir"]], 2)}</div>`],
+    ["adicionar à tela de início", "role a lista de opções para baixo até achar essa e toque nela.", `<div class="iv-ph">${ivMenu([["adicionar aos favoritos"], ["adicionar à tela de início", IV.plus], ["imprimir"]], 1)}</div>`],
     ["toque em adicionar", "fica no canto de cima, à direita. o nome FLUX já vem preenchido.", `<div class="iv-ph"><div class="iv-top"><span>cancelar</span><span class="on">adicionar</span></div><span class="iv-dl-app big"><img src="icons/icon-rounded-192.png" alt="">FLUX</span></div>`],
     ["pronto", "o FLUX aparece na tela de início. abra sempre por ele: o app abre em tela cheia, sem a barra do safari.", `<div class="iv-ph">${ivHome()}</div>`],
   ],
   android: [
     ["abra no chrome", "outros navegadores também instalam, mas os nomes das opções podem mudar um pouco.", `<div class="iv-ph">${ivUrl()}<div class="iv-page"></div></div>`],
     ["toque nos três pontos", "ficam no canto de cima, à direita, do lado do endereço.", `<div class="iv-ph">${ivUrl(`<span class="iv-ub on">${IV.dotsV}</span>`)}<div class="iv-page"></div></div>`],
-    ["instalar app", "em alguns celulares a opção se chama adicionar à tela inicial. as duas servem.", `<div class="iv-ph">${ivMenu([["nova guia"], ["histórico"], ["instalar app", IV.inst], ["configurações"]], 2)}</div>`],
+    ["instalar app", "em alguns celulares a opção se chama adicionar à tela inicial. as duas servem.", `<div class="iv-ph">${ivMenu([["histórico"], ["instalar app", IV.inst], ["configurações"]], 1)}</div>`],
     ["confirme em instalar", "o celular pergunta se você quer instalar. toque em instalar.", `<div class="iv-ph">${ivDlg("instalar app?", "instalar")}</div>`],
     ["pronto", "o FLUX aparece junto com os seus apps. abra sempre por ele.", `<div class="iv-ph">${ivHome()}</div>`],
   ],
