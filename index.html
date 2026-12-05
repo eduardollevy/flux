@@ -42,7 +42,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* ---------- layout ---------- */
 .app{display:flex;height:100%}
-.sidebar{width:196px;flex:none;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;padding-block:0 12px;transition:width .38s cubic-bezier(.16,1,.3,1),margin .38s cubic-bezier(.16,1,.3,1),box-shadow .3s;overflow:hidden}
+.sidebar{width:196px;flex:none;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;padding-block:0 12px;transition:width .4s cubic-bezier(.32,.72,0,1),margin .4s cubic-bezier(.32,.72,0,1),box-shadow .3s,background-color .35s ease,color .35s ease,border-color .35s ease;overflow:hidden}
 .sidebar.collapsed{width:72px}
 .logo{display:flex;align-items:center;gap:10px;height:56px;margin-bottom:12px;padding:0 10px 0 20px;color:var(--accent);font-weight:700;font-size:18px;white-space:nowrap}
 .nav{display:flex;flex-direction:column;gap:2px}
@@ -645,8 +645,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @keyframes checkPop{0%{transform:scale(0) rotate(-30deg)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
 .check.pop{animation:checkPop .5s var(--spring);transform-origin:top right}
 .bar i{transition:width 1.2s var(--spring)!important}
-/* troca de tema suave */
-body,.sidebar,.topbar,.card,.list,.mbox,.bottom-nav,.drawer,.modal{transition:background-color .35s ease,color .35s ease,border-color .35s ease}
+/* troca de tema suave (a barra lateral leva a dela junto com a animação de abrir e recolher, lá em cima) */
+body,.topbar,.card,.list,.mbox,.bottom-nav,.drawer,.modal{transition:background-color .35s ease,color .35s ease,border-color .35s ease}
 /* login */
 .auth-card>*{animation:rise .6s var(--ease-out) both}
 .auth-card>*:nth-child(2){animation-delay:.05s}.auth-card>*:nth-child(3){animation-delay:.1s}.auth-card>*:nth-child(4){animation-delay:.15s}.auth-card>*:nth-child(5){animation-delay:.2s}.auth-card>*:nth-child(6){animation-delay:.25s}.auth-card>*:nth-child(7){animation-delay:.3s}
@@ -1217,6 +1217,11 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
   .sidebar.collapsed:not(.peek) .logo-mark:hover .side-ex{opacity:1;transform:none}
   .sidebar.collapsed:not(.peek) .logo-mark:hover .logo-tile{opacity:0;transform:scale(.85)}
 }
+/* abrir pelo botão: os nomes das abas surgem suaves enquanto a barra cresce */
+.sidebar.sb-open .nav-btn span.t{animation:fade .25s .1s both}
+/* a largura das colunas dos saldos acompanha a barra enquanto ela abre e recolhe */
+@property --sbw{syntax:"<length>";inherits:true;initial-value:196px}
+@media (min-width:701px) and (max-width:1499px){:root{transition:--sbw .4s cubic-bezier(.32,.72,0,1)}}
 /* recolhida: abre por cima da tela enquanto o mouse estiver nela, sem empurrar os saldos */
 @media (min-width:701px){:root .sidebar.collapsed.peek{width:196px;margin-right:-124px;z-index:40;box-shadow:var(--peek-shadow)}}
 .stip{position:fixed;z-index:150;display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:9px;background:var(--stip-bg);color:var(--stip-fg);font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transform:translateX(-4px);transition:opacity .14s,transform .2s cubic-bezier(.16,1,.3,1);box-shadow:0 6px 20px rgba(0,0,0,.25)}
@@ -2698,12 +2703,15 @@ $("#sidebar").addEventListener("click", e => {
   if (e.target.closest("#btn-collapse") || (e.target.closest("#side-open") && UI.sideCollapsed && !$("#sidebar").classList.contains("peek"))) toggleSide();
 });
 /* abrir e recolher: com a barra aberta por cima (mouse), o botão do topo deixa ela aberta de vez */
-let SIDE_NOPEEK = false, SIDE_PT = 0;
+let SIDE_NOPEEK = false, SIDE_PT = 0, SIDE_AT = 0;
 function toggleSide() {
   const sb = $("#sidebar");
   if (sb.classList.contains("peek")) { sb.classList.remove("peek"); UI.sideCollapsed = false; }
   else { UI.sideCollapsed = !UI.sideCollapsed; if (UI.sideCollapsed) SIDE_NOPEEK = sb.matches(":hover"); }
-  lsSet("ae.side", UI.sideCollapsed); hideSideTip(); render();
+  lsSet("ae.side", UI.sideCollapsed); hideSideTip();
+  clearTimeout(SIDE_AT); sb.classList.toggle("sb-open", !UI.sideCollapsed);
+  if (!UI.sideCollapsed) SIDE_AT = setTimeout(() => sb.classList.remove("sb-open"), 450);
+  render();
 }
 $("#sidebar").addEventListener("mouseenter", () => {
   if (!UI.sideCollapsed || SIDE_NOPEEK || isMobile() || !matchMedia("(hover: hover)").matches) return;
