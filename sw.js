@@ -1,5 +1,5 @@
 /* FLUX: guarda uma cópia do app no aparelho para abrir sem internet */
-const VERSION = "flux-v12";
+const VERSION = "flux-v13";
 const CACHE_PG = VERSION;
 const SHELL = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-rounded-192.png", "./icons/icon-rounded-512.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"];

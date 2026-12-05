@@ -568,8 +568,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .mail-box .mail-to{display:block;margin:4px 0;color:var(--text);font-weight:700;overflow-wrap:anywhere}
 .mail-box .mail-tip{font-size:13px}
 .mail-box .btn{margin-top:8px}
+.mail-box .mail-alt{color:var(--accent);font-weight:600;padding:8px 0 2px;margin-top:-4px}
 .mail-box>*:not(.mail-ic){animation:rise .6s var(--ease-out) both}
-.mail-box>h2{animation-delay:.12s}.mail-box>p{animation-delay:.18s}.mail-box>p.mail-tip{animation-delay:.24s}.mail-box>.btn{animation-delay:.3s}
+.mail-box>h2{animation-delay:.12s}.mail-box>p{animation-delay:.18s}.mail-box>p.mail-tip{animation-delay:.24s}.mail-box>.btn{animation-delay:.3s}.mail-box>.mail-alt{animation-delay:.36s}
 .m-foot .m-dia{font-size:13px;color:var(--muted);font-weight:500}
 .m-foot .m-cell{font-weight:700}
 .m-foot .m-cell.z{font-weight:500}
@@ -5307,6 +5308,8 @@ function bindAuth(el) {
       if (mode === "signup") {
         const { data, error } = await SB.auth.signUp({ email, password: pass, options: { data: { nome: ($("#au-n", el).value || "").trim() }, emailRedirectTo: new URL("confirmado.html", location.href.split("#")[0].split("?")[0]).href } });
         if (error) throw error;
+        // e-mail que já tem conta: o Supabase não manda e-mail nenhum e devolve a conta sem login
+        if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { showHasAccount(email); return; }
         if (!data.session) { showAuthKeepMsg("login", "pronto. confirme a conta pelo link que enviamos para o seu e-mail e depois entre aqui."); showMailSent(email); }
       }
       if (mode === "forgot") { const { error } = await SB.auth.resetPasswordForEmail(email, { redirectTo: location.href.split("#")[0] }); if (error) throw error; msg("se esse e-mail tiver conta, o link já está a caminho."); }
@@ -5336,6 +5339,33 @@ function showMailSent(email) {
   $("[data-mail-ok]", ov).onclick = close;
   setTimeout(() => $("[data-mail-ok]", ov)?.focus(), 60);
   const e = $("#au-e"); if (e) e.value = email;
+}
+function showHasAccount(email) {
+  const old = $(".mail-ov"); if (old) old.remove();
+  const ov = document.createElement("div");
+  ov.className = "mail-ov";
+  ov.innerHTML = `<div class="mail-box" role="dialog" aria-modal="true" aria-labelledby="has-t">
+    <div class="mail-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></div>
+    <h2 id="has-t">esse e-mail já tem conta</h2>
+    <p>já existe uma conta com<span class="mail-to">${esc(email)}</span>entre com a sua senha para continuar.</p>
+    <button class="btn primary block" type="button" data-has="login">entrar</button>
+    <button class="mail-alt" type="button" data-has="forgot">esqueci minha senha</button>
+  </div>`;
+  document.body.appendChild(ov);
+  const close = then => {
+    if (ov.classList.contains("out")) return;
+    ov.classList.add("out"); document.removeEventListener("keydown", onKey, true);
+    setTimeout(() => {
+      ov.remove();
+      if (then === "login") showAuth("login", { email });
+      else if (then === "forgot") { showAuth("forgot"); const e = $("#au-e"); if (e) { e.value = email; e.focus(); } }
+      else { const e = $("#au-e"); if (e) e.focus(); }
+    }, 200);
+  };
+  const onKey = e => { if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); close(e.key === "Enter" ? "login" : null); } };
+  document.addEventListener("keydown", onKey, true);
+  ov.addEventListener("click", e => { const b = e.target.closest("[data-has]"); if (b) close(b.dataset.has); });
+  setTimeout(() => $('[data-has="login"]', ov)?.focus(), 60);
 }
 function showAuthKeepMsg(mode, text) { showAuth(mode); const m = $("#au-msg"); if (m) m.textContent = text; }
 function renderSignedOut() {
