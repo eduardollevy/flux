@@ -2,8 +2,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
-<style>
-:root{
+<style data-src="style.css">:root{
   color-scheme: dark;
   --bg:#000000; --surface:#000000; --surface2:#141414; --surface3:#1F1F1F;
   --line:rgba(237,237,238,.11); --line2:rgba(237,237,238,.18);
@@ -16,7 +15,7 @@
   --overlay:rgba(5,4,8,.65);
   --logo-a:#FFFFFF; --logo-b:#FFFFFF;
   --r-lg:20px; --r-md:14px; --r-sm:10px;
-  --screen:#000000; /* fundo das telas cheias: preto no escuro, branco no claro */
+  --screen:#000000;
   --font:"DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 :root.light{
@@ -40,7 +39,6 @@ button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 .num{font-variant-numeric:proportional-nums}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-/* ---------- layout ---------- */
 .app{display:flex;height:100%}
 .sidebar{width:196px;flex:none;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;padding-block:0 12px;transition:width .4s cubic-bezier(.32,.72,0,1),margin .4s cubic-bezier(.32,.72,0,1),box-shadow .3s,background-color .35s ease,color .35s ease,border-color .35s ease;overflow:hidden}
 .sidebar.collapsed{width:72px}
@@ -58,7 +56,6 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .logo-tile{display:inline-flex;flex:none}
 .logo .t{letter-spacing:.06em;color:var(--logo-a)}
 .drawer-head .dt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-/* tela do dia / do mês */
 .drawer.screen{width:min(480px,100%);background:var(--screen)}
 @media (max-width:700px){ #drawer-root .drawer{border-left:0} }
 .ph{display:grid!important;grid-template-columns:48px 1fr auto;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:0}
@@ -93,7 +90,6 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .lrow-rep{white-space:nowrap;text-align:right}
 .pb .skel{margin:12px 16px}
 .form-err{margin:0;padding:10px 14px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--c-saida) 14%,transparent);color:var(--c-saida);font-weight:600;font-size:13px}
-/* formulário no estilo lista */
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .form-modal .modal-body{padding:0 0 12px;gap:0}
 .f-money{display:flex;align-items:baseline;gap:8px;padding:8px 20px 18px}
@@ -127,7 +123,6 @@ button{cursor:pointer;background:none;border:0;padding:0}
   .form-modal .modal-foot{padding-top:24px}
   .form-modal .modal-foot{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));border-top:0}
 }
-/* folhas que sobem de baixo */
 .overlay.ov-sheet{place-items:end center;padding:0}
 .modal.sheet{width:min(560px,100%);border-radius:28px 28px 0 0;border-bottom:0;max-height:88vh}
 .sheet .modal-head{padding:22px 20px 16px;border-bottom:1px solid var(--line2)}
@@ -154,10 +149,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .cal2-grid button.out{color:var(--zero)}
 .cal2-grid button.tdy{box-shadow:inset 0 0 0 1.5px var(--line2)}
 .cal2-grid button.sel{background:var(--accent);color:#fff;font-weight:700}
-/* quadro no estilo da referência */
 .mcard{background:transparent!important;border:0!important;overflow:visible!important;border-radius:0!important}
 .mhead{font-size:17px;font-weight:700;padding:4px 2px 12px}
-/* PC: só os dias rolam; mês, título das colunas e totais ficam parados (totais colados no último dia) */
 @media (min-width:701px){
   .board{overflow-x:auto;overflow-y:hidden}
   .board .board-row{height:100%;padding-top:0;padding-bottom:16px;align-items:flex-start}
@@ -170,7 +163,6 @@ button{cursor:pointer;background:none;border:0;padding:0}
   .board .mbox .mtable thead{position:sticky;top:0}
   .board .mbox .mtable tfoot{position:sticky;bottom:0;z-index:2}
   .hcard .mhead{padding:0;height:8px}
-  /* horizonte no PC mais compacto */
   .d-hz .board .board-row{gap:8px}
   .hcard .mtable td{height:33px}
   .hcard .mtable td.c-saldo{text-align:right!important;padding-right:14px!important;padding-left:8px!important}}
@@ -219,7 +211,6 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .icon-btn svg{width:18px;height:18px}
 .period-label{min-width:150px;text-align:center;font-weight:600}
 .view{flex:1;min-height:0;position:relative}
-/* ---------- type icons ---------- */
 .ti{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;flex:none;line-height:1}
 .ti svg{display:block;width:100%;height:100%;overflow:visible}
 .ti-entrada{color:var(--c-entrada);background:color-mix(in srgb,var(--c-entrada) 18%,transparent)} .ti-saida{color:var(--c-saida);background:color-mix(in srgb,var(--c-saida) 18%,transparent)}
@@ -231,7 +222,6 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .ti-prev{color:var(--c-diario);border:1.5px dashed var(--c-diario)}
 .ti{font-style:normal}
 .ti.lg{width:16px;height:16px;border-radius:50%}
-/* ---------- cards de totais clicáveis + telas de cálculo ---------- */
 .card.calc{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 @media (min-width:701px){ @media (hover:hover){.card.calc:hover{border-color:var(--line2)}} }
 .ph-mid.start{justify-content:flex-start;padding-left:4px}
@@ -258,7 +248,6 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .crow-top .crow-v{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .crow-sub{color:var(--muted);font-size:14px;white-space:nowrap}
 .crow .neg{color:var(--c-saida)}
-/* ---------- saldos board ---------- */
 .board{position:absolute;inset:0;overflow:auto;padding:0 24px}
 .board-row{display:flex;gap:32px;width:max-content;padding-block:16px}
 .mcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:clip;flex:none}
@@ -292,18 +281,14 @@ tr.blank .c-saldo{background:transparent}
 .mtable tfoot td.c-dia{color:var(--muted);font-weight:500;font-size:12px;cursor:default}
 .check{position:absolute;top:0;right:0;width:15px;height:15px;background:var(--c-entrada);clip-path:polygon(0 0,100% 0,100% 100%)}
 .check svg{position:absolute;right:1px;top:1px;width:7px;height:7px}
-/* collapsed columns */
 .mtable .col-min{min-width:0;width:34px;padding:0 6px}
 .mtable .col-min .v,.mtable th.col-min .lbl{display:none}
 .mtable td.col-min .ti{display:inline-grid}
 .mtable td.col-min .in,.mtable th.col-min .h{justify-content:center}
 .mtable td.col-min .in{justify-content:center}
-/* horizonte */
 .hcard .cell,.hcard .c-saldo{min-width:104px}
 .hcard td.c-saldo{text-align:center}
-/* ---------- generic surfaces ---------- */
 .page{position:absolute;inset:0;overflow:auto;padding:24px;overscroll-behavior:none}
-/* jeito de app: a tela não estica nem desce além do começo e do fim */
 html,body{overscroll-behavior:none}
 .page-inner{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
 .section-title{font-size:16px;font-weight:700;margin:0 0 12px}
@@ -317,7 +302,6 @@ html,body{overscroll-behavior:none}
 .status.good{background:color-mix(in srgb,var(--c-entrada) 16%,transparent);color:var(--c-entrada)}
 .status.pv{display:inline-flex;align-items:center;gap:6px}
 .status.bad{background:color-mix(in srgb,var(--c-saida) 16%,transparent);color:var(--c-saida)}
-/* barra de progresso padrão: contorno no tom escuro, fina margem do fundo, preenchimento no tom claro */
 .bar{--bar-line:var(--c-entrada);--bar-fill:var(--c-economia);box-sizing:border-box;height:14px;padding:2px;border:2px solid var(--bar-line);border-radius:99px;background:transparent;overflow:hidden}
 .bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--bar-fill);transition:width .9s cubic-bezier(.2,.8,.2,1)}
 .formula.ecbar{gap:8px}
@@ -334,7 +318,6 @@ html,body{overscroll-behavior:none}
 .chev{color:var(--muted);width:16px;height:16px;flex:none}
 .ellip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .muted{color:var(--muted)}
-/* padrões únicos: ação perigosa em vermelho, item escolhido em roxo, texto de apoio */
 .is-danger{color:var(--c-saida)!important}
 .pop-item.on{color:var(--accent)}
 .row-link{color:var(--accent);font-weight:600}
@@ -342,7 +325,6 @@ html,body{overscroll-behavior:none}
 .sheet-hint{margin:12px 20px 0;line-height:1.5}
 .sheet .modal-body>.slist+.btn,.sheet .modal-body>.sheet-hint+.btn{margin-top:14px}
 .icon-btn.bare{background:none}
-/* buttons & inputs */
 .btn{height:44px;padding:0 22px;border-radius:999px;font-weight:600;background:var(--surface2);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 @media (hover:hover){.btn:hover{background:var(--surface3)}}
 .btn.primary{background:var(--accent);border-color:transparent;color:#fff}
@@ -366,7 +348,6 @@ textarea.input{height:auto;min-height:120px;padding:12px 14px;resize:vertical}
 .input-wrap .eye{position:absolute;right:6px;top:5px;width:36px;height:36px;display:grid;place-items:center;color:var(--muted)}
 .stepper{display:flex;align-items:center;gap:12px}
 .stepper b{min-width:40px;text-align:center;font-size:18px}
-/* ---------- overlays ---------- */
 .overlay{position:fixed;inset:0;background:var(--overlay);z-index:50;display:grid;place-items:center;padding:16px;animation:fade .15s ease}
 @keyframes fade{from{opacity:0}}
 .modal{background:var(--surface);border-radius:24px;width:min(480px,100%);max-height:min(88vh,860px);display:flex;flex-direction:column;box-shadow:var(--shadow);border:1px solid var(--line);animation:pop .18s ease}
@@ -394,7 +375,6 @@ textarea.input{height:auto;min-height:120px;padding:12px 14px;resize:vertical}
 @media (hover:hover){.pop-item:hover{background:var(--surface2)}}
 .pop-item.red{color:var(--c-saida)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-/* padrão das janelas do menu (o mesmo do editar perfil): grupos com cara de campo e seções com título */
 .msec{display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:18px}
 .msec>h3{margin:0;font-size:15px}
 .mintro{margin:0;color:var(--muted);line-height:1.55}
@@ -411,7 +391,6 @@ label.mrow{cursor:pointer}
 .mrow input[type=radio]{accent-color:var(--accent);width:18px;height:18px;margin:0;flex:none}
 @media (hover:hover){button.mrow:hover,label.mrow:hover{background:var(--surface3)}}
 @media (hover:none){button.mrow:active,label.mrow:active{background:var(--surface3)}}
-/* menu */
 .profile-card{display:flex;align-items:center;gap:16px}
 .avatar{width:56px;height:56px;border-radius:99px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
 .menu-ico{width:36px;height:36px;border-radius:11px;background:var(--surface2);display:grid;place-items:center;flex:none;color:var(--muted)}
@@ -422,7 +401,6 @@ label.mrow{cursor:pointer}
 :root.light{--m-pos:#DCE7FA;--m-pos-fg:#2F5DA8;--m-zero:#FBE3A1;--m-zero-fg:#5C4700;--m-neg:#F8DADB;--m-neg-fg:#9B3336}
 .tl{display:flex;align-items:center;gap:10px}
 .tr-row{display:flex;align-items:center;gap:6px}
-/* barra de rolagem no tom do app */
 *{--sb:color-mix(in srgb,var(--muted) 60%,var(--bg));scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:transparent}
@@ -430,7 +408,6 @@ label.mrow{cursor:pointer}
 @media (hover:hover){::-webkit-scrollbar-thumb:hover{background:var(--muted)}}
 ::-webkit-scrollbar-corner{background:transparent}
 ::-webkit-scrollbar-button{display:none;width:0;height:0}
-/* celular: sem zoom de toque duplo nem zoom ao focar campos */
 html,body,*{touch-action:pan-x pan-y}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (pointer:coarse),(max-width:700px){ .input,input,select,textarea{font-size:16px!important} }
@@ -439,7 +416,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .topbar{grid-template-columns:1fr;justify-items:start}
   .top-right{justify-self:start}
 }
-/* ---------- celular: tudo na vertical ---------- */
 @media (max-width:700px){
   body{overflow-x:hidden}
   .sidebar{display:none}
@@ -554,7 +530,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .auth-links{display:flex;justify-content:space-between;gap:12px}
 .auth-links button{color:var(--accent);font-weight:600;padding:6px 0}
 .auth-msg{min-height:20px;color:var(--muted);font-size:13px}
-/* pop-up de e-mail de confirmação enviado (fica acima da tela de login) */
 .mail-ov{position:fixed;inset:0;z-index:120;background:var(--overlay);display:grid;place-items:center;padding:16px;animation:fade .25s ease}
 .mail-ov.out{animation:fade .2s ease reverse forwards}
 .mail-box{background:var(--surface);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);width:min(400px,100%);padding:28px 22px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;animation:pop .55s var(--spring)}
@@ -574,7 +549,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .m-foot .m-dia{font-size:13px;color:var(--muted);font-weight:500}
 .m-foot .m-cell{font-weight:700}
 .m-foot .m-cell.z{font-weight:500}
-/* ================= movimento ================= */
 :root{--spring:cubic-bezier(.2,1.25,.3,1);--ease-out:cubic-bezier(.16,1,.3,1)}
 .pager{overflow-x:clip;touch-action:pan-y}
 .track{display:flex;align-items:flex-start;width:100%;transform:translate3d(-100%,0,0)}
@@ -583,7 +557,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pager.dragging .pane{pointer-events:none}
 .pager.dragging .pane:not(.cur){opacity:1}
 .pager:not(.dragging):not([data-anim]) .pane:not(.cur){visibility:hidden}
-/* saldos no celular: dia e saldos ficam parados, só a coluna do meio desliza */
 .pager.solo .track{transform:none}
 .m-mid{position:relative;overflow:hidden;min-width:0;align-self:stretch}
 .m-headrow .m-mid{align-self:center}
@@ -609,30 +582,24 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @keyframes slideR{from{transform:translateX(-38%);opacity:0}}
 .slide-l{animation:slideL .5s var(--ease-out)!important}
 .slide-r{animation:slideR .5s var(--ease-out)!important}
-/* toques: tudo responde */
 .btn,.icon-btn,.fab,.frow,.sitem,.lrow,.row,.pop-item,.m-sel,.pill-dd,.scope,.m-grid,.m-cal,.ph-date,.cal2-grid button{transition:transform .22s var(--spring),background-color .2s,color .2s,box-shadow .2s,border-color .2s}
 .btn:active,.icon-btn:active,.fab:active,.pop-item:active,.m-sel:active,.pill-dd:active,.scope:active,.m-grid:active,.m-cal:active,.cal2-grid button:active{transform:scale(.92)}
 .frow:active,.sitem:active,.lrow:active,.row:active{transform:scale(.98)}
 .m-cell,.m-saldo,.m-dia,.hz-d,.hz-v{transition:transform .2s var(--spring),background-color .2s}
 .m-cell:active,.m-saldo:active,.hz-v:active{transform:scale(.97)}
 .cell,.c-saldo{transition:background-color .18s,filter .18s,box-shadow .18s}
-
 @media (hover:hover){.btn.primary:hover,.btn[class*="btn-t-"]:hover{transform:translateY(-1px);box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 30%,transparent)}}
-/* barra de baixo: indicador desliza */
 .bottom-nav{position:relative}
 .bn-ind{position:absolute;top:-1px;left:0;width:33.3333%;height:3px;background:var(--accent);border-radius:0 0 3px 3px;transition:transform .5s var(--spring)}
 .bn.active::before{display:none!important}
 @keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.22) translateY(-3px)}70%{transform:scale(.95)}100%{transform:scale(1)}}
-/* barra lateral */
 @keyframes barIn{from{transform:scaleY(0)}}
 .nav-btn.active::before{animation:barIn .45s var(--spring);transform-origin:center}
-/* botão flutuante */
 @keyframes fabIn{from{transform:scale(0) rotate(-120deg);opacity:0}}
 .fab:not(.ready){visibility:hidden}
 .fab.ready:not([hidden]){animation:fabIn .6s var(--spring)}
 .fab svg{transition:transform .35s var(--spring)}
 .fab:active svg{transform:rotate(90deg)}
-/* janelas e folhas com mola */
 @keyframes pop{from{transform:translateY(26px) scale(.93);opacity:0}}
 .modal{animation:pop .5s var(--spring)!important}
 .modal.sheet{animation:sheetUp .5s var(--ease-out)!important}
@@ -642,40 +609,29 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .drawer{animation-duration:.5s;animation-timing-function:var(--ease-out)}
 .popover{animation:popIn .28s var(--spring)!important;transform-origin:top left}
 @keyframes popIn{from{opacity:0;transform:scale(.9) translateY(-6px)}}
-/* check-in, barra de progresso */
 @keyframes checkPop{0%{transform:scale(0) rotate(-30deg)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
 .check.pop{animation:checkPop .5s var(--spring);transform-origin:top right}
 .bar i{transition:width 1.2s var(--spring)!important}
-/* troca de tema suave (a barra lateral leva a dela junto com a animação de abrir e recolher, lá em cima) */
 body,.topbar,.card,.list,.mbox,.bottom-nav,.drawer,.modal{transition:background-color .35s ease,color .35s ease,border-color .35s ease}
-/* login */
 .auth-card>*{animation:rise .6s var(--ease-out) both}
 .auth-card>*:nth-child(2){animation-delay:.05s}.auth-card>*:nth-child(3){animation-delay:.1s}.auth-card>*:nth-child(4){animation-delay:.15s}.auth-card>*:nth-child(5){animation-delay:.2s}.auth-card>*:nth-child(6){animation-delay:.25s}.auth-card>*:nth-child(7){animation-delay:.3s}
-/* sem seleção de texto: só campos de digitar permitem */
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-/* arrasto mais leve */
 .pane{contain:layout paint}
 .pager.dragging *{transition:none!important;animation:none!important}
 .pager.dragging .m-cell:active,.pager.dragging .m-saldo:active,.pager.dragging .hz-v:active{transform:none}
 @media (max-width:700px){ .page{overflow-x:hidden} }
 @supports not (overflow-x: clip){ .pager{overflow:hidden} .page.page-flush{overflow-x:hidden} }
-/* login vencido: bolinha lilás no ícone do menu (barra de baixo e barra lateral) */
 body.relog .bn[data-tab="menu"]::after,body.relog .nav-btn[data-tab="menu"]::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--nav-ic);box-shadow:0 0 0 2px var(--nav-bar);pointer-events:none;z-index:2}
 body.relog .bn[data-tab="menu"]::after{top:calc(50% - 16px);left:calc(50% + 7px)}
 body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .is-acc{color:var(--nav-ic)!important;font-weight:700}
-/* lançamento salvo sem internet: nuvem riscada ao lado da data até ser enviado */
 .lrow-sub .pend{display:inline-flex;vertical-align:-2px;margin-left:6px;color:var(--nav-ic)}
 .lrow-sub .pend svg{width:14px;height:14px}
-
-/* toque: destaque só enquanto o dedo está pressionando (nada de cinza "preso" depois de soltar) */
 @media (hover:none){
   .lrow:not(.static):active,button.row:active,.crow:active,.pop-item:active,.sitem:active,button.frow:active,.nav-btn:active,.cal2-grid button:active,.btn-link:active{background:var(--surface2)}
   .icon-btn.flat:active{background:var(--surface2)}
 }
-
-/* ===== telas cheias do menu: só linhas, sem blocos contornados ===== */
 .scr-ov{position:fixed;inset:0;background:var(--overlay);z-index:44;animation:fade .2s ease}
 .scr{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);z-index:45;background:var(--screen);display:flex;flex-direction:column;animation:scrIn .5s var(--ease-out);transition:transform .45s var(--ease-out),opacity .45s ease;will-change:transform}
 @keyframes scrIn{from{transform:translateX(100%)}}
@@ -728,13 +684,10 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .pv-line{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:18px;padding:8px 0}
 .pv-res{border-top:1px solid var(--line2);margin-top:14px;padding-top:22px;text-align:right;font-size:36px;font-weight:700}
 .pv-x{color:var(--muted);font-weight:500;margin-left:2px}
-/* menu: nome grande e lista só com linhas */
 .mp{gap:0!important}
 .mp-head{padding:36px 20px 28px;border-bottom:1px solid var(--line)}
 .mp-name{font-size:40px;font-weight:700;line-height:1.1}
 .mp-mail{color:var(--muted);font-size:17px;margin-top:10px}
-
-/* ===== padrão de espaçamento do app inteiro (mesmo do menu): 20px nas laterais, linhas de 64px ou mais, texto 17/18px ===== */
 .pv-div{width:100%;color:inherit;text-align:left}
 .pv-dd{display:inline-flex;align-items:center;gap:6px}
 .pv-dd svg{color:var(--muted)}
@@ -767,8 +720,6 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
   .card.calc{padding:20px}
   .calc h3,.calc .big{font-size:18px}
 }
-
-/* ===== ajuste fino: textos um pouco menores e calendário do tamanho do ícone do horizonte ===== */
 .m-cal{width:30px;height:34px;margin-top:3px}
 .mc-body{top:4px;padding-top:7px}
 .mc-body::before{height:6px}
@@ -799,17 +750,12 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
   .row,.menu-page .row{font-size:16px}
   .calc h3,.calc .big{font-size:16px}
 }
-
-/* ===== padrão dos cálculos do mês para o site todo: título 16px negrito, valor 16px seminegrito ===== */
 .row .grow,.srow-main,.lrow-top b,.crow-top b,.pv-row b,.pv-line b{font-size:16px;font-weight:700}
 .row .val,.srow-val,.lrow-val,.crow-top .num,.pv-row span,.pv-line>span{font-size:16px;font-weight:600}
 .row .muted,.pv-x{font-size:14px;font-weight:500}
 .row-link{font-weight:700}
 @media (max-width:700px){.row,.menu-page .row{min-height:66px;padding:18px 20px}}
-
-/* ===== revisão geral: mesmo padrão em formulário, janelas, listas e estados vazios ===== */
 @media (max-width:700px){ .m-label{font-size:22px} }
-/* formulário de movimentação */
 .frows{border-top-color:var(--line)}
 .frow{min-height:64px;border-bottom-color:var(--line)}
 .fr-main{font-size:16px;font-weight:700}
@@ -818,7 +764,6 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .fr-input::placeholder{font-weight:400}
 .fr-val{font-size:16px;font-weight:600}
 .form-modal #f-submit,.btn-link{height:52px;font-size:16px;font-weight:700}
-/* janelas de confirmação e folhas que sobem de baixo */
 .modal .btn{height:52px;font-size:16px;font-weight:700}
 .modal .btn:not(.primary):not(.solid-danger):not([class*="btn-t-"]){background:transparent;border:2px solid var(--line2)}
 .modal .btn.primary{background:var(--text);color:var(--screen);border-color:transparent}
@@ -830,39 +775,27 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .si-txt b{font-size:16px;font-weight:700}
 .si-txt span{font-size:14px}
 .pop-item{height:48px;font-size:16px;font-weight:600}
-/* estados vazios: mesmo círculo e texto em todo o app */
 .empty{flex:1;justify-content:center;gap:28px;padding:64px 44px;font-size:16px;line-height:1.5;text-align:center}
 .empty .plus{width:104px;height:104px;border:2px solid var(--line2);color:var(--muted);animation:popIn .5s var(--spring)}
 .empty .plus svg{width:30px;height:30px}
-/* telas de cálculo */
 .cs-total .cs-big{font-size:32px}
 .cs-k{font-size:14px}
 .cs-pair b{font-size:16px;font-weight:600}
-/* campos com linha */
 .lfield input{font-size:16px;font-weight:600}
 .lfield input::placeholder{font-weight:400}
 .lf-pw .eye{height:28px;margin:-2px 0}
-
-/* ===== abertura do app: nome + logo no fundo do tema, sem "carregando" ===== */
 .splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;gap:14px;transition:opacity .45s ease,visibility .45s}
 .splash.hide{opacity:0;visibility:hidden;pointer-events:none}
 .sp-logo{display:inline-flex;width:56px;height:56px}
-/* o nome é desenhado (não depende da fonte da internet), então aparece junto com a logo, sem pulo */
 .sp-t{display:block;flex:none;width:114.4px;height:46px}
 .splash>*{animation:spIn .8s var(--ease-out,ease-out) both}
 .splash>.sp-t{animation-delay:.08s}
 .splash.hide>*{transform:scale(1.04);transition:transform .45s ease}
 @keyframes spIn{from{opacity:0;transform:translateY(12px) scale(.94)}}
-
-/* botão "+" flutuante removido de cima da barra inferior */
 #fab,.fab{display:none!important}
-
-/* estados vazios: círculo menor */
 .empty .plus,.sempty .circ{width:72px;height:72px}
 .empty .plus svg,.sempty .circ svg{width:24px;height:24px}
 .empty,.sempty{gap:20px}
-
-/* ===== barra inferior com 4 abas e o "+" no meio ===== */
 @media (max-width:700px){
   .bottom-nav{grid-template-columns:repeat(5,1fr)}
   .bn{font-size:12px}
@@ -871,7 +804,6 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .bn-add{display:grid;place-items:center;height:100%;padding:6px 0}
 .bn-add>span{width:48px;height:48px;border-radius:99px;background:var(--accent);color:#fff;display:grid;place-items:center}
 .bn-add>span svg{width:24px;height:24px}
-/* ===== aba buscar ===== */
 .bs{gap:0!important}
 .bs-title{margin:0;padding:4px 20px 14px;font-size:22px;font-weight:700}
 .bs-x[hidden]{display:none}
@@ -908,8 +840,6 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .bs-msg:has(.warn) .bs-mt b{color:var(--m-neg-fg)}
 .bs-none{padding:48px 32px}
 @media (min-width:701px){ .bs-title{display:none} .bs-bar{margin-top:4px} }
-
-/* ===== pop-ups sem borda clara em volta ===== */
 :root{--pop-bg:#141414}
 :root.light{--pop-bg:#FFFFFF}
 .modal,.popover,.mail-box{border:0!important;background:var(--pop-bg)}
@@ -917,7 +847,6 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 @media (hover:hover){.popover .pop-item:hover{background:var(--surface3)}}
 :root.light .popover .pop-item:active{background:var(--surface2)}
 @media (hover:hover){:root.light .popover .pop-item:hover{background:var(--surface2)}}
-/* escolhas de repetição: só linhas, sem caixas */
 .scope-list{gap:0;margin:0 -20px;border-top:1px solid var(--line)}
 .scope{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:18px 20px;min-height:58px;justify-content:center}
 .scope:active{transform:none;background:var(--surface3)}
@@ -925,11 +854,8 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .scope b{font-size:16px;font-weight:700}
 .scope span{font-size:14px}
 .scope:last-child{border-bottom:0}
-
 .bs-inf-l{display:flex;flex-direction:column;gap:2px}
 .bs-inf-l small{font-size:13px;color:var(--muted);font-weight:500}
-
-/* ===== confirmações (apagar, sair): botões em contorno e "cancelar" embaixo, sem o x ===== */
 .modal.cmodal{width:min(400px,100%);border-radius:28px}
 .cmodal .modal-head{padding:32px 28px 6px}
 .cmodal .modal-head h2{font-size:22px}
@@ -940,8 +866,6 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .dbtn.danger{color:var(--c-saida);border-color:color-mix(in srgb,var(--c-saida) 45%,transparent)}
 .dbtn:active{transform:scale(.97);background:var(--surface3)}
 .cmodal .btn-link{height:52px}
-
-/* ===== todos os pop-ups no mesmo padrão: centralizados, mesma largura, cantos de 28px, título 22px, sem o x ===== */
 .overlay.ov-sheet{place-items:center;padding:16px}
 .modal.sheet{animation:pop .5s var(--spring)!important}
 .modal:not(.form-modal){width:min(400px,100%);border-radius:28px}
@@ -958,8 +882,6 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .sheet .sheet-hint{margin:12px 24px 0}
 .sheet-cancel{padding:8px 24px 22px;display:flex;flex-direction:column}
 .sheet-cancel .btn-link{height:52px}
-
-/* ===== ícone sempre centralizado entre as linhas de texto ao lado ===== */
 .dbtn:disabled{opacity:.4;cursor:default}
 .bs-msg{align-items:center}
 .bs-mt{padding-top:0}
@@ -971,8 +893,6 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .lrow-top b{grid-column:2;grid-row:1}
 .lrow-top .lrow-val{grid-column:3;grid-row:1}
 .lrow-sub{grid-column:2/4;grid-row:2;padding-left:0}
-
-/* ===== liga/desliga (cartão padrão) ===== */
 .sw{position:relative;flex:none;width:50px;height:30px;border-radius:99px;background:var(--surface3);transition:background-color .25s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .3s var(--spring)}
 .sw.on{background:var(--accent)}
@@ -980,13 +900,10 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .srow[disabled]{cursor:default}
 .srow[disabled] .sw{opacity:.55}
 .cc-def{margin-top:12px}
-
 .sitem .si-txt b{white-space:nowrap}
-/* contador dentro de uma linha (parcelas, dia útil, número de repetições): cabe na altura padrão, a linha não cresce */
 .istep{display:flex;align-items:center;gap:2px;flex:none;height:36px}
 .istep .icon-btn{width:36px;height:36px}
 .istep b{min-width:34px;text-align:center;font-size:16px;font-weight:700}
-/* ===== como funciona (tutorial) ===== */
 .tu .scr-body{overflow:hidden}
 .tu-skip{height:40px;padding:0 12px;color:var(--muted);font-weight:600;font-size:16px;border-radius:999px}
 @media (hover:hover){.tu-skip:hover{background:var(--surface2);color:var(--text)}}
@@ -1008,16 +925,12 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .tu-btns.first{grid-template-columns:1fr}
 .tu-btns.first [data-tuprev]{display:none}
 .tu-btns .sbtn{height:54px}
-/* entradas das ilustrações: só quando o passo aparece */
 .tu-slide.on .tu-pop{animation:popIn .55s var(--spring) both;animation-delay:calc(var(--d,0) * 80ms + 120ms)}
-/* boas-vindas */
 .tu-logo{display:grid;place-items:center;margin-bottom:4px}
 .tu-slide.on .tu-logo{animation:tuLogo .8s var(--spring) both .1s}
 @keyframes tuLogo{from{opacity:0;transform:scale(.6) rotate(-8deg)}}
 .tu-brand{font-size:34px;font-weight:700;letter-spacing:.08em;color:var(--logo-a)}
-/* ícone grande do tipo */
 .tu-ico .ti{width:72px;height:72px}
-/* listas com linhas, sem blocos contornados */
 .tu-list{width:100%;max-width:340px;border-top:1px solid var(--line2)}
 .tu-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 4px;border-bottom:1px solid var(--line2);font-size:15px}
 .tu-row>b{flex:1;min-width:0;font-weight:600}
@@ -1026,7 +939,6 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .tu-row.mut>b{color:var(--muted);font-weight:500}
 .tu-row>svg{width:20px;height:20px;flex:none}
 .tu-s{display:inline-flex;align-items:center;justify-content:flex-end;height:30px;padding:0 10px;border-radius:8px;font-weight:600;font-size:14px;white-space:nowrap;transition:background-color .3s,color .3s}
-/* mini tela de saldos */
 .tu-tab{display:grid;grid-template-columns:44px 1fr 40%;width:100%;max-width:360px;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);font-size:13px}
 .tu-c>*{height:44px;display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .tu-c>*:last-child{border-bottom:0}
@@ -1049,19 +961,14 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .tu-slide.on .tu-finger{animation:tuFinger 8s ease infinite .8s}
 @keyframes tuCols{0%,20%{transform:translateX(0)}30%,50%{transform:translateX(-33.3334%)}60%,80%{transform:translateX(-66.6667%)}90%,100%{transform:translateX(0)}}
 @keyframes tuFinger{0%,14%{opacity:0;left:72%}18%{opacity:.22;left:72%}28%{opacity:.22;left:26%}31%,44%{opacity:0;left:26%}48%{opacity:.22;left:72%}58%{opacity:.22;left:26%}61%,100%{opacity:0;left:26%}}
-/* cores do saldo */
 .tu-leg .tu-s{min-width:132px}
-/* mini lançamento */
 .tu-money{display:flex;align-items:baseline;gap:8px;width:100%;max-width:340px;padding:0 4px 6px}
 .tu-money span{font-size:22px;font-weight:700}
 .tu-money b{font-size:30px;font-weight:700}
 .tu-row .ti{width:20px;height:20px}
 .tu-row .ti.ti-prev{border-width:2px}
 .tu-row em{font-style:normal;color:var(--text)}
-/* previsão */
 .tu-res{width:100%;max-width:340px;text-align:right;font-size:30px;font-weight:700;padding:10px 4px 0}
-/* ===== saldos arredondados e sem linhas (opção B, 12/10/2026) ===== */
-/* base comum às 3 opções: saldo e dia de hoje viram blocos arredondados por dentro da célula */
 :root .m-saldo,:root td.c-saldo,:root .hz-v{background:transparent!important;position:relative;z-index:0}
 :root .m-saldo::before,:root td.c-saldo::before,:root .hz-v::before{content:"";position:absolute;z-index:-1;border-radius:12px;transition:background-color .2s}
 :root .m-saldo::before{inset:5px 8px auto 4px;height:34px}
@@ -1083,7 +990,6 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 :root .hz-v.h-neg1::before{background:var(--h-neg1)}
 :root .hz-v.h-neg2::before{background:var(--h-neg2)}
 :root .mtable tfoot td.c-saldo::before{display:none}
-/* dia de hoje e fim de semana: quadradinho arredondado */
 :root .m-dia,:root .mtable td.c-dia,:root .hz-d{background:transparent!important;position:relative;z-index:0}
 :root .m-dia::before,:root .mtable td.c-dia::before,:root .hz-d::before{content:"";position:absolute;z-index:-1;border-radius:12px}
 :root .m-dia::before{left:8px;right:8px;top:5px;height:34px}
@@ -1093,14 +999,11 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 :root .m-day.we .m-dia::before,:root .mtable tr.we td.c-dia::before,:root .hz-d.we::before{background:var(--surface2)}
 :root .m-day.today .m-dia::before,:root .mtable tr.today td.c-dia::before,:root .hz-d.today::before{background:var(--today-bg)}
 :root .mtable tr.blank td.c-dia::before{display:none}
-/* mês atual no horizonte: pílula */
 :root .hz-mh.cur{background:transparent;color:inherit;position:relative;z-index:0}
 :root .hz-mh.cur::before{content:"";position:absolute;z-index:-1;inset:4px 10px;border-radius:999px;background:var(--hz-cur)}
 :root .hz-mh.cur{color:var(--hz-cur-fg)}
 :root .mcols th.hz-mth.cur{background:transparent;position:relative;z-index:0}
 :root .mcols th.hz-mth.cur::before{content:"";position:absolute;z-index:-1;inset:4px 10px;border-radius:999px;background:var(--hz-cur)}
-
-/* sem linhas: só uma linha fina entre os dias */
 :root .m-dia,:root .hz-mh{border-right:0}
 :root .m-cell{border-bottom:0}
 :root .m-day{border-bottom:1px solid var(--line)}
@@ -1112,7 +1015,6 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 :root .mcols th{border-bottom:1px solid var(--line)}
 :root .hz-head{border-bottom:0}
 @media (hover:hover){
-  /* destaque da linha: mesma altura dos blocos de dia e saldo */
   :root .mtable tbody td.cell{position:relative;z-index:0}
   :root .mtable tbody td.cell:hover{background:transparent}
   :root .mtable tbody tr:hover td.cell::before{content:"";position:absolute;z-index:-1;inset:4px 0;background:var(--surface2)}
@@ -1120,16 +1022,11 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
   :root .mtable tbody tr:hover td.cell:nth-last-child(2)::before{border-radius:0 12px 12px 0}
   :root .mtable tbody tr.blank:hover td.cell::before{display:none}
 }
-
-/* ===== visual sem molduras, barras sem linha e barra flutuante (12/10/2026) ===== */
-/* 1) sem molduras: tira as caixas contornadas; o que precisa de grupo vira bloco preenchido arredondado */
 :root .mbox{border:0!important;background:transparent!important}
 :root .card{border:0;background:var(--surface2);border-radius:18px}
 :root .list{border:0!important;background:transparent!important;border-radius:0}
 :root .mtable tfoot td{border-top:0}
 @media (max-width:700px){:root .card.calc{background:transparent;border-radius:0}}
-
-/* 2) sem linhas nas barras: topo, lateral e barra de baixo se misturam com o fundo */
 :root .topbar,:root .scr-head,:root .m-headrow,:root .hz-head{border-bottom:0!important}
 :root .sidebar{border-right:0;background:var(--bg)}
 :root .bottom-nav{border-top:0!important;background:var(--bg)}
@@ -1137,9 +1034,6 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 :root .mcols th{border-bottom:0!important}
 :root .m-headrow,:root .mtable thead th{background:var(--bg)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 :root .pv-foot{border-top:0}
-
-/* 3) barra de baixo (celular): cápsula flutuante só com ícones, logo acima da linha do iPhone;
-   a aba ativa fica numa bolha roxa que desliza até a aba tocada */
 :root{--nav-pill:#2E1752;--nav-ic:#BE8CFF;--nav-bar:#0C0C0E;--nav-line:rgba(255,255,255,.07);--nav-shadow:0 10px 34px rgba(0,0,0,.75)}
 :root.light{--nav-pill:#EFE2FB;--nav-ic:#820AD1;--nav-bar:#FFFFFF;--nav-line:rgba(29,31,35,.08);--nav-shadow:0 10px 30px rgba(29,31,35,.16)}
 @media (max-width:700px){
@@ -1150,17 +1044,13 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
   :root .bn.active{color:var(--nav-ic)}
   :root .bn-add{flex:1;min-width:0;z-index:1;height:54px;padding:0}
   :root .bn-add>span{width:46px;height:46px}
-  /* o fim da rolagem para logo acima da barra: altura da barra (54 + 2x5 de respiro + 2x1 de borda) + distância do pé da tela + 4px */
   :root{--nav-h:66px;--nav-b:max(8px,calc(env(safe-area-inset-bottom,0px) - 14px))}
   :root .page{padding-bottom:calc(var(--nav-b) + var(--nav-h) + 4px)}
   :root .main::after{content:"";position:fixed;z-index:29;left:0;right:0;bottom:0;height:calc(var(--nav-b) + var(--nav-h));background:linear-gradient(to bottom,transparent,var(--bg) 75%);pointer-events:none}
   :root .m-hz .main::after{display:none}
 }
-
-/* 4) seleções preenchidas: nada de contorno, a opção ativa ganha um fundo arredondado */
 :root .m-sel{border-color:transparent;background:var(--surface2)}
 :root .pill-dd,:root .pill-nav,:root .stepper{border-color:transparent;background:var(--surface2)}
-/* totais: conta e mês anterior escondidos até tocar no cálculo; ritmo do diário */
 .calc .xp{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;overflow:hidden;max-height:0;opacity:0;margin-top:-6px;transition:max-height .35s var(--ease-out),opacity .25s,margin .35s var(--ease-out)}
 .calc.open .xp{max-height:160px;opacity:1;margin-top:4px}
 .calc .xp .formula{flex-wrap:nowrap;overflow:hidden}
@@ -1185,7 +1075,6 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .hold>*:not(.hold-fill){position:relative;z-index:1}
 .hold:active{transform:none!important;background-color:transparent!important}
 :root .bn-ind{display:none}
-/* aba ativa: pílula que pega ícone e nome e desliza de uma aba para a outra (barra de baixo e barra lateral) */
 :root .bn{transition:color .25s}
 :root .bn.active{background:transparent}
 @media (max-width:700px){
@@ -1199,7 +1088,6 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 :root .nav-btn.active{color:var(--nav-ic)}
 :root .nav-btn.active::before{display:none}
 :root .sidebar.collapsed:not(.peek) .nav-btn{padding:0 15px}
-/* ===== barra lateral do pc (26/11/2026): botão no topo, logo que vira botão de abrir, dicas e abertura ao passar o mouse ===== */
 :root{--stip-bg:#262529;--stip-fg:#EDEDEE;--stip-mut:#9C9AA6;--stip-kbd:rgba(237,237,238,.12);--peek-shadow:12px 0 40px rgba(0,0,0,.7)}
 :root.light{--stip-bg:#1D1F23;--stip-fg:#FFFFFF;--stip-mut:#A9ADB5;--stip-kbd:rgba(255,255,255,.16);--peek-shadow:12px 0 40px rgba(29,31,35,.16)}
 .logo-mark{position:relative;flex:none;width:34px;height:34px;display:grid;place-items:center}
@@ -1218,26 +1106,19 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
   .sidebar.collapsed:not(.peek) .logo-mark:hover .side-ex{opacity:1;transform:none}
   .sidebar.collapsed:not(.peek) .logo-mark:hover .logo-tile{opacity:0;transform:scale(.85)}
 }
-/* abrir pelo botão: os nomes das abas surgem suaves enquanto a barra cresce */
 .sidebar.sb-open .nav-btn span.t{animation:fade .25s .1s both}
-/* a largura das colunas dos saldos acompanha a barra enquanto ela abre e recolhe */
 @property --sbw{syntax:"<length>";inherits:true;initial-value:196px}
 @media (min-width:701px) and (max-width:1499px){:root{transition:--sbw .4s cubic-bezier(.32,.72,0,1)}}
-/* recolhida: abre por cima da tela enquanto o mouse estiver nela, sem empurrar os saldos */
 @media (min-width:701px){:root .sidebar.collapsed.peek{width:196px;margin-right:-124px;z-index:40;box-shadow:var(--peek-shadow)}}
 .stip{position:fixed;z-index:150;display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:9px;background:var(--stip-bg);color:var(--stip-fg);font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transform:translateX(-4px);transition:opacity .14s,transform .2s cubic-bezier(.16,1,.3,1);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .stip.on{opacity:1;transform:none}
 .stip em{font-style:normal;font-weight:500;color:var(--stip-mut)}
 .stip .ks{display:inline-flex;gap:3px}
 .stip kbd{font-family:var(--font);font-size:11.5px;font-weight:600;color:var(--stip-mut);min-width:18px;height:18px;padding:0 5px;border-radius:5px;background:var(--stip-kbd);display:inline-grid;place-items:center}
-
-/* 5) linhas recuadas: as linhas das listas não encostam nas bordas */
 :root .srow,:root .row,:root .lrow,:root .crow,:root .pv-row,:root .bs-msg{border-bottom:0!important;background-image:linear-gradient(var(--line),var(--line));background-repeat:no-repeat;background-size:calc(100% - 40px) 1px;background-position:center bottom}
 :root .srow:last-child,:root .row:last-child,:root .lrow:last-child,:root .crow:last-child,:root .pv-row:last-child,:root .bs-msg:last-child{background-image:none}
 :root .srow:first-of-type,:root .calc-grid{border-top:0!important}
 @media (max-width:700px){:root .card.calc{border-bottom:0!important;background-image:linear-gradient(var(--line),var(--line));background-repeat:no-repeat;background-size:calc(100% - 32px) 1px;background-position:center bottom}}
-
-/* 6) totais do mês no PC: a linha de totais vira uma faixa arredondada */
 :root .mtable tfoot td{background:var(--bg)!important;border-top:0!important}
 :root .mtable tfoot td.cell{position:relative;z-index:0}
 :root .mtable tfoot td.cell::before{content:"";position:absolute;z-index:-1;inset:4px 0;background:color-mix(in srgb,var(--text) 13%,var(--bg))}
@@ -1247,8 +1128,6 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 :root.light .mtable tfoot td.cell::before{background:var(--surface2);border:1px solid var(--line2);border-left:0;border-right:0}
 :root.light .mtable tfoot td.cell:nth-child(2)::before{border-left:1px solid var(--line2)}
 :root.light .mtable tfoot td.cell:nth-last-child(2)::before{border-right:1px solid var(--line2)}
-
-/* celular: barras de rolagem escondidas (a rolagem continua funcionando) */
 @media (max-width:700px),(hover:none) and (pointer:coarse){
   *{scrollbar-width:none!important}
   *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
@@ -1256,15 +1135,12 @@ body.relog .nav-btn[data-tab="menu"]::after{top:9px;left:31px}
 .bn,.nav-btn{transition:background-color .2s,color .25s}
 .bn svg,.nav-btn svg,.bn-add>span,.bn-add>span svg{transform:none!important;animation:none!important}
 @media (max-width:700px){
-  /* deslizar o dedo na barra: a pílula vira uma lente que segue o dedo e a aba troca ao soltar */
   :root .bottom-nav{touch-action:none;-webkit-user-select:none;user-select:none}
   :root .bottom-nav .bn-ind{transition:left .4s cubic-bezier(.3,1.3,.5,1),width .4s cubic-bezier(.3,1.3,.5,1),transform .3s var(--spring),box-shadow .25s}
   :root .bottom-nav.dragging .bn-ind{transition:transform .14s ease-out,box-shadow .25s;box-shadow:0 6px 22px rgba(0,0,0,.45),inset 0 0 0 1px color-mix(in srgb,var(--nav-ic) 35%,transparent)}
   :root .bottom-nav.dragging .bn.active:not(.hot){color:var(--muted)}
   :root .bottom-nav.dragging .bn.hot{color:var(--nav-ic)}
 }
-
-/* ===== escolher o tipo: pilha que sai do botão ===== */
 .stk{position:fixed;inset:0;z-index:75}
 .stk-scrim{position:absolute;inset:0;background:var(--overlay);animation:stkFade .22s ease both}
 .stk.out .stk-scrim{animation:stkFadeOut .2s ease both}
@@ -1284,14 +1160,11 @@ body.stk-open .bottom-nav{z-index:76!important}
 @keyframes stkDown{from{opacity:0;transform:translateY(-36px) scale(.7)}}
 @keyframes stkRight{from{opacity:0;transform:translateX(-24px) scale(.8)}}
 @keyframes stkOut{to{opacity:0;transform:scale(.85)}}
-/* ===================== melhorias de 28/10/2026 ===================== */
-/* frases do buscar que levam ao assunto */
 .bs-msg.go{width:100%;text-align:left;color:inherit;transition:transform .22s var(--spring),background-color .2s}
 .bs-msg.go .bs-mt{flex:1;min-width:0}
 .bs-msg.go>svg.chev{width:20px;height:20px;color:var(--muted);flex:none;align-self:center}
 @media (hover:hover){.bs-msg.go:hover{background:var(--surface2)}}
 .bs-msg.go:active{background:var(--surface2);transform:scale(.98)}
-/* lançar pela busca */
 .px-quick .pq-type{display:grid;place-items:center;border-radius:99px;flex:none}
 .px-quick .pq-type:active{transform:scale(.9)}
 .px-quick .lrow-sub{align-items:center}
@@ -1299,16 +1172,9 @@ body.stk-open .bottom-nav{z-index:76!important}
 .pq-add:active{transform:scale(.94)}
 @keyframes pqDone{to{opacity:0;transform:translateY(-14px) scale(.96)}}
 .px-quick.pq-done{animation:pqDone .38s cubic-bezier(.2,.8,.2,1) forwards}
-/* desfazer */
-
-
- /* claro: invertido, fundo roxo e branco */
-
-
 @media (min-width:701px){#px-undo{bottom:28px}}
 @keyframes undoIn{from{opacity:0;transform:translate(-50%,24px) scale(.9)}}
 @keyframes undoOut{to{opacity:0;transform:translate(-50%,16px) scale(.95)}}
-/* ===== saldo cabendo no computador (só nos saldos; o horizonte mantém o tamanho dele) ===== */
 @media (min-width:701px) and (max-width:1499px){
   :root{--sbw:196px}
   :root:has(.sidebar.collapsed){--sbw:72px}
@@ -1318,28 +1184,21 @@ body.stk-open .bottom-nav{z-index:76!important}
   .mcard:not(.hcard) .mtable td.c-saldo{padding-right:24px!important}
   .mcard:not(.hcard) .mtable th.c-sh{padding-right:20px!important}
 }
-
-/* ===== padronização de espaçamentos (15/11/2026): mesmas medidas para o que tem a mesma função ===== */
-/* texto depois de ícone de linha começa sempre em 64px (20 de margem + 28 do ícone + 16) */
 .frow{gap:16px}
 .bs-msg{gap:12px}
-/* título das telas cheias na mesma posição (68px), com ou sem botão no título */
 .ph-mid.start{padding-left:0}
 .ph-mid.start .ph-title{padding-left:0;padding-right:0}
-/* rótulos de seção: mesmo tamanho */
 .cs-label{font-size:14px}
-/* filtros e seletores em pílula: 38px de altura, 16px nas laterais, 10px entre ícone e texto */
 :root .m-sel,.bs-pill{height:38px;padding:0 16px;gap:10px}
-/* botões grandes: 52px em telas e janelas */
 :root .dbtn,.modal:not(.form-modal) .modal-foot .btn{height:52px}
 @media (max-width:700px){
-  /* linhas de uma linha só: 64px de altura em todas as listas */
   .row,.menu-page .row{min-height:64px;padding-top:16px;padding-bottom:16px}
   .crow,.pv-row{padding-top:21px;padding-bottom:21px}
 }
-
 </style>
-<script>try{var t=JSON.parse(localStorage.getItem("ae.theme")||"null")||"dark";if(t==="system")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+<script>
+try{var t=JSON.parse(localStorage.getItem("ae.theme")||"null")||"dark";if(t==="system")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t==="light")document.documentElement.classList.add("light")}catch(e){}
+</script>
 <style>
 .duo .S{fill:currentColor}.duo .Sk{stroke:currentColor}
 .duo .L{fill:color-mix(in srgb,currentColor 58%,#000)}.duo .Lk{stroke:color-mix(in srgb,currentColor 58%,#000)}
@@ -1353,20 +1212,15 @@ body.stk-open .bottom-nav{z-index:76!important}
 .bs-mi.good{color:var(--c-entrada)!important}.bs-mi.warn{color:var(--c-saida)!important}
 .sico svg{width:20px;height:20px}.fr-ico svg{width:20px!important;height:20px!important}
 </style><style>
-/* totais: conta (ou barra) logo abaixo do título, ao lado do status */
 .calc .cf{overflow:hidden;max-height:0;opacity:0;transition:max-height .35s var(--ease-out),opacity .25s}
 .calc.open .cf,.calc .cf.show{max-height:44px;opacity:1}
 @media (max-width:700px){.calc.open .cf,.calc .cf.show{margin-top:6px}}
 @media (max-width:700px){.calc .cf{grid-area:f;align-self:center}.calc .cf .formula{flex-wrap:nowrap}}
 .calc.open .xp{margin-top:6px}
-/* tamanho dos ícones: opção B */
 .ti:not(.ti-all){width:18px!important;height:18px!important}
 .sico svg,.fr-ico svg,.bs-mi svg{width:22px!important;height:22px!important}
-/* ícone de todas: camadas (opção B), sem círculo */
 .ti.ti-all{background:transparent!important;color:var(--text)!important;width:18px!important;height:18px!important;border-radius:0!important}
-/* horizonte: mesmos quadradinhos, com cantos arredondados */
 .m-grid{gap:2px!important;background:transparent!important}.m-grid i{border-radius:2.5px!important}
-/* topo: calendário C e horizonte no mesmo tamanho (32) */
 :root{--cal-l:#BE8CFF;--cal-f:#000}:root.light{--cal-l:#820AD1;--cal-f:#fff}
 .m-cal{width:32px!important;height:32px!important;margin-top:3px!important}
 .mc-body{inset:0!important;top:0!important;border-radius:9px!important;background:var(--cal-f)!important;box-shadow:inset 0 0 0 1.4px var(--cal-l);display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0!important}
@@ -1374,22 +1228,17 @@ body.stk-open .bottom-nav{z-index:76!important}
 .mc-body em{font-style:normal;font-size:7.5px;font-weight:700;line-height:1;color:var(--cal-l);letter-spacing:.02em;margin-top:1px}
 .mc-body b{font-size:13px!important;line-height:1.05;color:var(--cal-l)!important}
 .m-grid{width:32px!important;height:32px!important;border-radius:0!important;overflow:visible!important}
-/* ===== check do dia: selo redondo no canto da pílula do número ===== */
 .check{top:1px;right:4px;width:14px;height:14px;border-radius:50%;background:var(--c-entrada);clip-path:none;box-shadow:0 0 0 2px var(--bg);display:grid;place-items:center;z-index:1}
 .check svg{position:static;width:8px;height:8px}
 .mtable td.c-dia .check{top:0;right:1px}
 @keyframes checkIn{from{opacity:0;transform:scale(.6)}}
 .check.pop{animation:checkIn .22s cubic-bezier(.2,.8,.2,1);transform-origin:50% 50%}
-/* ===== botão +: lançar na cor do tipo ===== */
 .qk{position:fixed;inset:0;z-index:48;display:flex;align-items:flex-end;justify-content:center}
 .qk-scrim{position:absolute;inset:0;background:var(--overlay);opacity:0;transition:opacity .3s ease}
 .qk.in .qk-scrim{opacity:1}
-/* no celular a tela do + é fixa e encosta no topo: o Safari 26 e o app da tela de início pintam a barra de cima
-   com o fundo do primeiro elemento fixo que encontram ali (o theme-color não vale mais) */
 .qk-box{--c:var(--c-diario);position:fixed;inset:0;width:100%;height:100%;display:flex;flex-direction:column;background:color-mix(in srgb,var(--c) 30%,#000);color:#fff;
   padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 34px);transform:translateY(100%);transition:transform .5s var(--spring),background-color .35s ease}
 :root.light .qk-box{background:color-mix(in srgb,var(--c) 30%,#fff);color:#1D1F23}
-
 :root.light .qk-k,:root.light .qk-t,:root.light .qk-more,:root.light .qk-x{background:rgba(255,255,255,.55)}:root.light .qk-t.on{background:#fff}
 .qk.in .qk-box{transform:none}
 .qk.out .qk-box{transform:translateY(100%);transition:transform .3s var(--ease-out),background-color .35s ease}
@@ -1427,11 +1276,9 @@ body.stk-open .bottom-nav{z-index:76!important}
   .qk.in .qk-box{transform:none;opacity:1}
   .qk.out .qk-box{transform:translateY(24px) scale(.96);opacity:0}
 }
-/* ir para hoje na barra lateral do PC: mesmo estilo do calendário do celular */
 .cal-ico{border-radius:6px;background:var(--cal-f);box-shadow:inset 0 0 0 1.4px var(--cal-l)}
 .cal-ico svg{display:none}
 .cal-ico b{top:0;bottom:0;display:grid;place-items:center;color:var(--cal-l);font-size:10.5px}
-/* celular: o + é um cartão na cor do tipo que sobe do pé da tela e flutua sobre os saldos (não encosta no topo) */
 @media (max-width:700px){
   .qk-box{top:auto;left:10px;right:10px;bottom:var(--nav-b);width:auto;height:auto;border-radius:34px;
     padding:16px 16px 16px;transform:translateY(calc(100% + 40px))}
@@ -1441,20 +1288,16 @@ body.stk-open .bottom-nav{z-index:76!important}
   .qk-k{height:50px}
   .qk-go{margin-top:14px;height:54px}
 }
-/* ===================== evolução visual (15/11) ===================== */
-/* listas em cascata */
 @keyframes casc{from{opacity:0;transform:translateY(12px)}}
 .casc>*{animation:casc .45s var(--ease-out) both}
 .casc>*:nth-child(2){animation-delay:50ms}.casc>*:nth-child(3){animation-delay:100ms}.casc>*:nth-child(4){animation-delay:150ms}.casc>*:nth-child(5){animation-delay:200ms}.casc>*:nth-child(6){animation-delay:250ms}.casc>*:nth-child(7){animation-delay:300ms}.casc>*:nth-child(8){animation-delay:350ms}.casc>*:nth-child(n+9){animation-delay:400ms}
 @media (prefers-reduced-motion:reduce){.casc>*{animation:none}}
-/* valor que rola */
 .odo{display:inline-flex;align-items:flex-end;white-space:nowrap;font-variant-numeric:proportional-nums;line-height:1.2;vertical-align:bottom}
 .odo .od{display:inline-block;position:relative;height:1.2em;overflow:hidden}
 .odo .od>b{font:inherit;visibility:hidden;display:block;line-height:1.2em}
 .odo .od>span{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:flex-start;transition:transform .7s var(--ease-out)}
 .odo .od i{font-style:normal;display:block;height:1.2em;line-height:1.2em}
 .odo .os{display:inline-block;line-height:1.2em;white-space:pre}
-/* erro sem janela */
 @keyframes shk{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 .shk{animation:shk .38s}
 .lfield.has-err{border-color:var(--c-saida)}
@@ -1463,17 +1306,14 @@ body.stk-open .bottom-nav{z-index:76!important}
 .ferr.on{max-height:60px;opacity:1;margin:8px 20px 14px}
 .ferr-slot .ferr{margin:0}.ferr-slot .ferr.on{margin:8px 0 0}
 .form-modal .ferr{margin-left:0;margin-right:0;text-align:center}
-/* botão que mostra o que está acontecendo */
 .sbtn.busy,#f-submit.busy{transition:width .35s var(--spring),background-color .3s;margin-left:auto;margin-right:auto;width:54px!important;padding:0;display:grid;place-items:center;flex:none}
 .bspin{width:20px;height:20px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;opacity:.7}
 @keyframes spin{to{transform:rotate(360deg)}}
 .sbtn.ok,#f-submit.ok{background:var(--m-pos)!important;color:var(--m-pos-fg)!important;border-color:transparent!important;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .sbtn.ok svg,#f-submit.ok svg{width:18px;height:18px}
 .sbtn.ok:disabled,#f-submit.ok:disabled,.sbtn.busy:disabled,#f-submit.busy:disabled{opacity:1}
-/* o saldo vira o dia */
 .flip{position:fixed;z-index:60;pointer-events:none;transition:all .36s var(--ease-out)}
 .flip.out{opacity:0;transition:opacity .25s}
-/* menu */
 .mp-head{display:flex;align-items:center;gap:16px;border-bottom:0}
 .mp-head .mp-name{font-size:24px;overflow-wrap:anywhere;text-wrap:balance}.mp-head .mp-mail{margin-top:4px}
 .mp-who{min-width:0;flex:1;display:flex;flex-direction:column;text-align:left}
@@ -1485,7 +1325,6 @@ button.mp-head:active{transform:scale(.98)}
 .av img{width:100%;height:100%;object-fit:cover}
 .av.lg{width:96px;height:96px;font-size:36px}
 .menu-page .section-title{padding-top:20px}
-/* títulos de seção dentro das telas (open finance, perfil...): mesmo alinhamento no celular e no computador */
 .scr .section-title{margin:0;padding:24px 20px 8px;color:var(--muted);font-size:14px;font-weight:600}
 .menu-page .slist2 .srow .sico .duo{width:22px;height:22px}.mi-ic{display:grid;place-items:center}
 .mp-out{margin-top:4px}
@@ -1502,7 +1341,6 @@ button.mp-head:active{transform:scale(.98)}
 .in-txt b{display:block;font-size:17px;font-weight:800;margin:2px 0 4px}
 .in-txt p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
 .in-go{margin:2px 0 0;height:52px;font-size:16px;font-weight:700}
-/* desenhos */
 .iv-ph{width:150px;height:126px;border:3px solid var(--line2);border-bottom:0;border-radius:26px 26px 0 0;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}
 .iv-pc{width:250px;height:120px;border:3px solid var(--line2);border-bottom:0;border-radius:12px 12px 0 0;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative}
 .iv-url{display:flex;align-items:center;gap:6px;margin:12px 10px 0;height:26px;padding:0 4px 0 10px;border-radius:999px;background:var(--surface2);font-size:10px;color:var(--muted);justify-content:space-between}
@@ -1532,7 +1370,6 @@ button.mp-head:active{transform:scale(.98)}
 .iv-app.on img{width:30px;height:30px;border-radius:9px}
 .iv-app.on em{width:auto;height:auto;background:none;font-style:normal;font-size:9px;font-weight:700}
 .iv-wt{display:flex;align-items:center;gap:6px;padding:7px 10px;font-size:10px;font-weight:700;border-bottom:1px solid var(--line2)}.iv-wt img{width:14px;height:14px;border-radius:4px}
-/* destaque: o ponto onde tocar */
 .iv-ph .on,.iv-pc .on{color:#fff!important;background:var(--c-entrada)!important;border-radius:999px;box-shadow:0 0 0 0 color-mix(in srgb,var(--c-entrada) 60%,transparent);animation:ivPulse 1.6s ease-out infinite}
 .iv-menu span.on{border-radius:0}
 .iv-app.on,.iv-dl-app.on{background:none!important;color:var(--text)!important}
@@ -1540,17 +1377,14 @@ button.mp-head:active{transform:scale(.98)}
 @keyframes ivPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c-entrada) 55%,transparent)}70%,100%{box-shadow:0 0 0 10px transparent}}
 @keyframes ivPop{0%,100%{transform:scale(1)}40%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.in-steps.in .in-card,.iv-ph .on,.iv-pc .on,.iv-app.on img{animation:none}}
-/* menu mais compacto: tudo cabe na tela do celular sem rolar */
 body.tab-menu .topbar{display:none}
 .menu-page .mp-head{padding-top:12px;padding-bottom:16px}
-/* menu no celular: tudo centralizado na altura, com a mesma folga em cima (abaixo da barra do iphone) e embaixo (acima da barra de abas) */
 body.tab-menu .menu-page .mp{min-height:calc(var(--menu-h, 100dvh) - env(safe-area-inset-top,0px));margin-top:env(safe-area-inset-top,0px);display:flex;flex-direction:column;justify-content:center;padding-top:0!important;padding-bottom:0!important}
 body.tab-menu .menu-page .mp-head{padding-top:0;padding-bottom:28px}
 body.tab-menu .menu-page .mp-head .av{width:76px;height:76px;font-size:30px}
 .menu-page .mp-g{margin-top:0}.menu-page .slist2:has(+ .mp-g) .srow:last-child{background-image:linear-gradient(var(--line),var(--line))}
 .menu-page .slist2 .srow{min-height:66px;padding-top:17px;padding-bottom:17px}
 .srow-val{color:var(--muted)}
-/* perfil */
 .pf-top{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 20px 18px}
 .pf-av{position:relative;border-radius:50%;padding:0;background:none;border:0}
 .pf-cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center;box-shadow:0 0 0 3px var(--bg)}
@@ -1561,7 +1395,6 @@ body.tab-menu .menu-page .mp-head .av{width:76px;height:76px;font-size:30px}
 .pf-pen{color:var(--muted);display:grid;place-items:center}.pf-pen .duo{width:18px;height:18px}
 .pf-name.editing .pf-pen{display:none}
 .pf-mail{color:var(--muted);font-size:14px;max-width:100%}
-/* previsão de diário */
 .pvx-top{text-align:center;padding:18px 20px 6px}
 .pvx-top small{color:var(--muted);font-size:14px;display:block}
 .amt{font-size:46px;font-weight:700;letter-spacing:-.03em;white-space:nowrap;line-height:1.1;display:inline-flex;align-items:flex-start;gap:4px}
@@ -1591,7 +1424,6 @@ body.tab-menu .menu-page .mp-head .av{width:76px;height:76px;font-size:30px}
 .pvx-chips button{padding:8px 14px;border-radius:999px;background:var(--surface2);font-size:14px;font-weight:700;transition:background-color .25s,color .25s,transform .2s var(--spring)}
 .pvx-chips button:active{transform:scale(.94)}
 .pvx-chips button.on{background:var(--text);color:var(--bg)}
-/* cartões: pilha como na carteira; o mesmo desenho na prévia do formulário */
 .ccf{position:relative;height:200px;border-radius:24px;padding:18px 20px;color:#fff;overflow:hidden;display:flex;flex-direction:column;text-align:left;width:100%;isolation:isolate;box-shadow:0 -6px 22px rgba(0,0,0,.32);transition:color .3s}
 :root.light .ccf{box-shadow:0 -4px 18px rgba(29,31,35,.12)}
 .ccf.dk{color:#1D1F23}
@@ -1613,7 +1445,7 @@ body.tab-menu .menu-page .mp-head .av{width:76px;height:76px;font-size:30px}
 .ccf-l b small{font-size:.6em;opacity:.75;font-weight:600}
 .wal{position:relative;margin:12px 20px 30px;transition:height .45s var(--spring)}
 .wal .ccf{position:absolute;left:0;right:0;top:0;transform-origin:50% 0;transition:transform .55s var(--spring),filter .4s ease,color .3s}
-.wal.open{margin-bottom:0;overflow-x:visible;overflow-y:clip} /* aberto: a pilha do pé da tela mostra só a ponta dos cartões */
+.wal.open{margin-bottom:0;overflow-x:visible;overflow-y:clip}
 .wal-info{position:absolute;left:0;right:0;z-index:60;opacity:0;transform:translateY(-10px);pointer-events:none;transition:opacity .3s,transform .4s var(--ease-out)}
 .wal-info.on{opacity:1;transform:none;pointer-events:auto}
 .wi-r{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
@@ -1628,7 +1460,6 @@ body.tab-menu .menu-page .mp-head .av{width:76px;height:76px;font-size:30px}
 .ccsw:active{transform:scale(.9)}
 .ccsw.on{box-shadow:0 0 0 3px var(--screen),0 0 0 5.5px var(--text)}
 .cc-def{margin-top:14px}
-/* aparência */
 .ap-prev{display:flex;justify-content:center;align-items:center;gap:14px;padding:24px 20px 10px;min-height:330px}
 .ap-prev>div{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--muted);transition:transform .5s var(--spring),opacity .4s}
 .ap-prev[data-show="dark"] .ap-l,.ap-prev[data-show="light"] .ap-d{transform:scale(.84);opacity:.45}
@@ -1649,7 +1480,6 @@ body.tab-menu .menu-page .mp-head .av{width:76px;height:76px;font-size:30px}
 .ap-seg button svg{width:17px;height:17px}
 .ap-seg button.on{color:var(--bg)}
 .ap-lens{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:14px;background:var(--text);transition:transform .4s var(--spring)}
-/* horizonte em calendários */
 .hzh{overflow-y:auto;height:100%;position:relative;padding-bottom:120px}
 .hzh-chips{position:sticky;top:0;z-index:3;display:flex;gap:6px;overflow-x:auto;padding:8px 16px 12px;background:var(--bg);scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;isolation:isolate}
 .hzh-chips::-webkit-scrollbar{display:none}
@@ -1660,7 +1490,6 @@ body.tab-menu .menu-page .mp-head .av{width:76px;height:76px;font-size:30px}
 .hzh-chips::after{content:"";flex:none;width:10px}
 .hzh-ms{display:grid;grid-template-columns:1fr;gap:6px;padding:0 16px}
 @media (min-width:701px){.hzh-chips{display:none}.hzh-ms{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px 28px;padding:24px 28px}.hzh{padding-bottom:40px}}
-/* horizonte: 3 meses por linha no computador; semana acesa ao passar o mouse ou clicar no dia (só no computador); mês inteiro ao tocar no nome (15/11) */
 @media (min-width:1100px){.hzh-ms{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .hzh-g .hzh-d{flex-direction:column;justify-content:space-between;transition:opacity .25s,transform .35s var(--spring),box-shadow .2s,filter .25s}
 .hzh-n{line-height:1}
@@ -1686,7 +1515,6 @@ body.tab-menu .menu-page .mp-head .av{width:76px;height:76px;font-size:30px}
 .hzh-tip small{display:block;color:var(--muted);font-size:12.5px}.hzh-tip b{font-size:18px}.hzh-tip b.neg{color:var(--c-saida)}
 .hzh-go{display:flex;align-items:center;gap:2px;color:var(--nav-ic);font-weight:700;font-size:14px;white-space:nowrap}.hzh-go svg{width:16px;height:16px}
 @media (min-width:701px){.hzh-tip{left:auto;right:28px;bottom:28px;width:340px}}
-/* totais: cálculos com a conta na linha da situação e o mês anterior na linha da porcentagem */
 @media (max-width:700px){
   .card.calc{row-gap:0}
   .calc h3,.calc .big{min-height:28px;display:flex;align-items:center}
@@ -1699,7 +1527,6 @@ body.tab-menu .menu-page .mp-head .av{width:76px;height:76px;font-size:30px}
   .calc.open .xp{margin-top:8px}
   .calc .xo{min-height:28px}
 }
-/* totais: movimentações em barras */
 .mvb-h{display:flex;justify-content:space-between;align-items:baseline;padding:0 20px 6px}
 .mvb-l{color:var(--muted);font-size:14px}.mvb-v{font-size:19px;font-weight:700}
 .row.mvb-r{flex-direction:column;align-items:stretch;gap:9px;transition:opacity .25s,transform .22s var(--spring),background-color .2s}
@@ -1709,11 +1536,9 @@ body.tab-menu .menu-page .mp-head .av{width:76px;height:76px;font-size:30px}
 .bar i.no-tr,.mvb-t i.no-tr{transition:none!important}
 .row.mvb-r.sel{background:transparent}
 .row.mvb-r.sel .mvb-top>svg{color:var(--nav-ic)}
-/* lista do dia */
 .dsal{padding:14px 20px 4px}
 .dsal small{color:var(--muted);font-size:14px;display:block}
 .dsal .amt{font-size:36px}.dsal .amt sup{font-size:15px}
-/* desfazer */
 #px-undo{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);z-index:70;display:flex;align-items:center;gap:12px;height:54px;padding:0 18px 0 14px;border-radius:20px;background:var(--pop-bg);border:1px solid var(--line2);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:uIn .45s var(--spring);color:var(--text);transform:none;width:auto;max-width:none;font-weight:600}
 @keyframes uIn{from{opacity:0;transform:translateY(24px) scale(.96)}}
 #px-undo.out{opacity:0;transform:translateY(16px) scale(.97);transition:opacity .25s,transform .3s}
@@ -1724,7 +1549,6 @@ body.tab-menu .menu-page .mp-head .av{width:76px;height:76px;font-size:30px}
 #px-undo .uc svg{width:18px;height:18px;color:var(--muted);display:block}
 #px-undo .ub{color:var(--nav-ic);font-weight:700;font-size:15px;padding:8px 0 8px 6px}
 @media (min-width:701px){#px-undo{left:50%;right:auto;width:380px;margin-left:-190px;bottom:28px}}
-/* como funciona em stories */
 .scr.story .scr-head{display:none}
 .scr.story .st-top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 4px 18px}
 .st-bars{flex:1;display:flex;gap:4px}
@@ -1738,8 +1562,6 @@ body.tab-menu .menu-page .mp-head .av{width:76px;height:76px;font-size:30px}
 .st-x svg{width:20px;height:20px}
 .scr.story .tu-foot{display:none}
 .scr.story .tu-view{flex:1;user-select:none;-webkit-user-select:none}
-
-/* ===== ícone do horizonte B e janelas de repetição D (15/11) ===== */
 :root{--hz-soft:#5B2C9A}:root.light{--hz-soft:#D9C2F7}
 .m-grid{display:grid!important;place-items:center;grid-template-columns:none!important;grid-template-rows:none!important}
 .m-grid svg{width:32px;height:32px;display:block}
@@ -1753,8 +1575,6 @@ body.tab-menu .menu-page .mp-head .av{width:76px;height:76px;font-size:30px}
 .scp-dots i{position:relative;width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--text) 22%,var(--surface));transition:transform .3s var(--spring)}
 .scp.del .scp-dots i.hit{background:var(--c-saida)}.scp.save .scp-dots i.hit{background:var(--accent)}
 .scp-dots i.cur{box-shadow:0 0 0 2px var(--surface),0 0 0 3.2px var(--text)}
-
-/* ===== ajustar foto de perfil ===== */
 .crop{position:fixed;inset:0;z-index:9000;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 18px) 24px calc(env(safe-area-inset-bottom) + 18px);opacity:0;transition:opacity .3s}
 .crop.on{opacity:1}.crop.off{opacity:0;pointer-events:none}
 .crop-h{font-size:17px;font-weight:700;margin:6px 0 18px}
@@ -1771,8 +1591,6 @@ body.tab-menu .menu-page .mp-head .av{width:76px;height:76px;font-size:30px}
 .crop-f button{flex:1;height:52px;border-radius:999px;font-size:16px;font-weight:700;transition:transform .2s var(--spring)}
 .crop-f button:active{transform:scale(.96)}
 .crop-no{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}.crop-ok{background:#fff;color:#000}
-
-/* stories do como funciona: desenho grande no meio, frase curta embaixo (opção A) */
 .scr.story .tu-slide.st-s{padding:0;overflow:hidden;display:flex;flex-direction:column}
 .st-art{flex:1;display:grid;place-items:center;min-height:0;padding:20px}
 .st-txt{padding:0 26px calc(env(safe-area-inset-bottom,0px) + 44px)}
@@ -1822,17 +1640,11 @@ body.tab-menu .menu-page .mp-head .av{width:76px;height:76px;font-size:30px}
 <div id="drawer-root"></div>
 <div id="modal-root"></div>
 <div id="pop-root"></div>
-
-<script>
-"use strict";
-/* logo vetorizada: parte de cima (prédios) e parte de baixo (reflexo) */
+<script data-src="app.js">"use strict";
 const LOGO_D = "M12063 19057 c-29 -18 -110 -71 -180 -119 -172 -116 -396 -266 -540 -361 -65 -43 -219 -147 -343 -232 -124 -85 -243 -165 -265 -176 -22 -12 -53 -33 -70 -46 -16 -14 -77 -56 -135 -94 -123 -82 -176 -118 -285 -194 -44 -30 -109 -74 -145 -98 -36 -23 -179 -118 -319 -212 -139 -93 -309 -207 -377 -251 -68 -45 -139 -96 -158 -112 -19 -17 -45 -33 -58 -37 -13 -4 -39 -19 -58 -34 -19 -14 -53 -37 -76 -51 -23 -14 -88 -56 -143 -95 -56 -38 -136 -93 -179 -122 -120 -80 -140 -96 -152 -122 -7 -16 -10 -510 -10 -1704 0 -1555 -1 -1682 -16 -1699 -27 -29 -76 -23 -123 15 -22 17 -62 47 -88 65 -27 18 -89 61 -140 97 -50 36 -95 65 -99 65 -4 0 -18 10 -31 22 -13 12 -43 34 -67 48 -24 14 -61 37 -82 51 -22 15 -118 79 -214 142 -96 64 -200 134 -230 156 -30 23 -71 49 -91 60 -19 11 -41 27 -49 36 -7 9 -27 23 -44 32 -17 9 -74 45 -128 80 -113 74 -112 74 -174 27 -27 -21 -67 -49 -91 -63 -23 -14 -59 -38 -80 -52 -21 -14 -104 -71 -186 -125 -81 -54 -225 -152 -320 -217 -94 -65 -191 -130 -215 -145 -24 -15 -82 -53 -130 -85 -48 -32 -121 -80 -162 -107 -41 -27 -85 -56 -96 -64 -66 -46 -339 -229 -539 -362 -126 -84 -246 -164 -265 -179 -34 -25 -105 -73 -215 -145 -29 -19 -127 -84 -217 -144 -90 -61 -242 -162 -338 -227 -96 -64 -217 -145 -267 -180 -51 -35 -117 -80 -146 -99 -119 -78 -194 -130 -210 -148 -16 -18 -17 -165 -17 -2201 -1 -2383 3 -2237 -57 -2263 -15 -7 -46 -24 -68 -39 -22 -14 -83 -53 -135 -85 -221 -136 -555 -365 -675 -463 -27 -23 -67 -53 -88 -68 -21 -16 -62 -48 -91 -73 -29 -25 -110 -94 -182 -155 -155 -131 -479 -454 -587 -585 -43 -52 -95 -115 -116 -140 -34 -41 -91 -119 -166 -225 -27 -38 -88 -131 -156 -235 -37 -57 -189 -360 -215 -430 -97 -252 -135 -379 -181 -600 -80 -387 -61 -864 47 -1205 16 -49 32 -108 36 -130 8 -47 51 -166 65 -180 17 -17 26 12 32 98 14 190 127 495 272 737 25 41 55 93 66 115 12 22 44 66 70 98 27 32 49 62 49 67 0 10 85 124 138 186 23 27 57 68 75 91 109 142 633 685 710 736 24 16 74 58 152 127 27 25 75 66 105 90 30 25 87 72 125 105 64 56 195 158 249 195 12 8 89 67 172 131 125 97 314 231 494 349 20 14 122 82 226 151 104 69 200 132 214 139 14 7 61 36 105 65 44 29 111 70 149 91 38 22 101 58 140 81 39 24 89 52 112 63 22 10 51 28 65 38 13 10 65 40 114 66 99 53 126 68 325 178 141 77 804 408 995 496 61 28 191 87 290 132 99 45 194 90 210 100 17 10 53 26 80 35 28 9 86 34 130 54 44 21 107 49 140 64 33 14 101 44 150 66 50 22 158 67 240 100 83 34 179 74 215 90 87 39 394 163 500 201 46 17 96 38 110 45 14 8 50 23 80 34 30 10 98 36 150 56 100 39 221 84 305 114 73 26 353 130 405 151 25 10 68 26 95 35 62 21 208 72 340 120 55 19 161 56 235 80 74 25 252 84 395 132 289 97 358 119 525 170 63 19 144 45 180 58 36 13 79 27 95 30 30 7 78 21 395 119 96 29 202 61 235 69 195 51 254 68 285 81 19 8 60 20 90 25 30 6 91 22 135 36 44 14 114 34 155 44 41 11 122 33 180 49 230 65 344 95 540 143 219 54 361 90 450 116 50 15 165 42 390 92 47 11 132 31 190 45 271 67 553 131 615 141 22 4 81 17 130 30 50 13 115 26 145 29 30 4 84 16 120 26 36 11 101 26 145 35 44 9 150 29 235 46 85 17 205 41 265 54 61 13 187 38 280 55 94 17 222 42 285 55 63 13 183 36 265 51 83 15 184 33 225 41 41 7 149 27 240 43 262 46 575 103 880 160 58 11 135 25 172 30 37 6 111 19 165 29 54 11 134 25 178 31 44 6 125 20 180 31 55 12 138 27 185 34 47 7 207 34 355 60 149 26 311 53 360 60 50 7 212 34 360 60 149 26 311 51 362 56 96 10 143 22 143 38 0 14 -122 39 -250 51 -63 6 -187 19 -275 30 -615 76 -1709 88 -2585 29 -80 -5 -212 -14 -295 -19 -82 -6 -157 -13 -165 -15 -8 -2 -113 -12 -233 -20 -120 -9 -242 -20 -270 -26 -66 -12 -367 -43 -429 -43 -35 -1 -53 5 -68 19 -20 21 -20 21 -20 2778 l0 2757 -37 40 c-20 23 -50 47 -67 54 -17 7 -88 53 -159 102 -70 49 -153 106 -185 126 -31 20 -102 69 -157 107 -55 39 -116 80 -135 91 -37 21 -128 81 -250 165 -77 52 -128 87 -176 119 -16 10 -53 35 -82 55 -29 20 -74 50 -101 66 -63 39 -404 268 -439 295 -15 11 -76 53 -136 93 -324 214 -387 257 -449 304 -23 18 -46 33 -52 33 -5 0 -29 15 -52 33 -39 30 -74 53 -133 87 -15 8 -53 34 -86 58 -32 23 -115 80 -184 126 -69 45 -174 116 -233 157 -60 41 -123 83 -141 94 -17 11 -47 32 -66 46 -19 14 -62 43 -95 63 -33 21 -75 48 -94 62 -43 31 -64 29 -128 -9z m148 -1747 c19 -5 53 -25 75 -43 21 -18 66 -50 99 -71 33 -20 79 -51 102 -69 52 -39 130 -93 292 -200 197 -130 204 -135 241 -157 19 -12 60 -39 90 -61 30 -22 93 -65 140 -96 47 -31 109 -73 138 -92 28 -20 70 -47 91 -61 21 -14 71 -47 110 -75 39 -27 109 -75 155 -105 142 -94 240 -159 265 -177 13 -10 52 -36 87 -58 54 -34 245 -161 339 -225 17 -11 59 -39 95 -63 60 -39 66 -46 77 -92 10 -39 12 -545 10 -2359 -2 -2309 -2 -2309 -28 -2328 -17 -13 -53 -23 -100 -28 -41 -5 -87 -13 -104 -19 -16 -5 -68 -15 -115 -21 -47 -6 -123 -19 -170 -30 -47 -10 -116 -23 -155 -29 -90 -14 -421 -76 -545 -101 -52 -11 -126 -24 -165 -30 -38 -7 -90 -18 -115 -25 -25 -8 -76 -19 -115 -25 -38 -7 -106 -20 -150 -30 -44 -11 -114 -26 -155 -34 -41 -9 -131 -29 -200 -44 -69 -16 -146 -32 -173 -35 -26 -4 -61 -13 -77 -22 -41 -21 -92 -19 -118 5 -22 21 -22 21 -23 3388 -1 1852 0 3374 1 3382 5 39 35 48 101 30z m-5057 -4869 c25 -22 82 -64 128 -95 46 -30 156 -104 244 -163 89 -59 180 -119 203 -133 23 -14 71 -46 106 -73 58 -43 101 -71 188 -125 16 -9 64 -42 107 -72 43 -30 91 -63 107 -72 86 -51 289 -198 307 -222 21 -27 21 -34 24 -984 1 -526 0 -967 -3 -978 -8 -33 -46 -53 -194 -100 -238 -76 -946 -319 -1048 -359 -34 -14 -70 -25 -81 -25 -11 0 -46 -13 -77 -30 -69 -36 -79 -37 -110 -5 -25 24 -25 24 -25 1723 0 1699 0 1699 21 1726 28 36 50 33 103 -13z";
 const LOGO_G = "M15530 9714 c-68 -13 -138 -28 -155 -33 -16 -6 -52 -13 -80 -16 -27 -4 -111 -20 -185 -35 -74 -16 -169 -36 -210 -44 -210 -41 -276 -58 -293 -75 -17 -17 -18 -173 -20 -3688 -2 -3594 -2 -3671 -21 -3692 -30 -33 -2372 -33 -2402 0 -19 21 -19 92 -21 3361 -2 2270 -6 3345 -13 3358 -17 31 -56 35 -114 12 -28 -12 -64 -24 -81 -27 -16 -4 -55 -15 -85 -25 -30 -10 -131 -41 -225 -69 -234 -70 -330 -99 -400 -123 -33 -11 -89 -28 -125 -38 -36 -10 -146 -46 -245 -80 -99 -35 -227 -78 -285 -96 -58 -17 -170 -55 -250 -84 -80 -29 -179 -63 -220 -77 -41 -14 -109 -38 -150 -53 -41 -15 -127 -44 -190 -65 -63 -20 -128 -43 -145 -51 -16 -8 -55 -22 -85 -33 -71 -25 -256 -92 -345 -126 -38 -15 -92 -35 -120 -45 -27 -10 -111 -42 -185 -70 -74 -28 -153 -57 -175 -65 -76 -25 -154 -64 -165 -84 -7 -14 -10 -848 -10 -2768 0 -2579 -1 -2749 -17 -2760 -30 -23 -1394 -18 -1422 4 -22 18 -22 18 -22 2437 0 1718 -3 2424 -11 2433 -17 21 -76 15 -116 -12 -20 -14 -42 -25 -49 -25 -12 0 -230 -100 -273 -126 -14 -8 -45 -24 -70 -35 -83 -38 -375 -179 -400 -194 -14 -8 -106 -56 -205 -106 -99 -49 -238 -121 -310 -160 -71 -38 -157 -83 -190 -99 -33 -17 -105 -57 -160 -89 -55 -32 -145 -84 -199 -115 -54 -31 -111 -66 -126 -76 -16 -11 -31 -20 -35 -20 -19 0 -676 -410 -820 -511 -38 -27 -108 -75 -155 -107 -90 -61 -223 -156 -305 -220 -27 -22 -69 -51 -91 -65 -93 -58 -84 67 -84 -1173 0 -668 -4 -1102 -10 -1118 -17 -47 -37 -47 -140 -4 -52 22 -117 49 -145 60 -54 21 -86 40 -226 131 -154 102 -381 358 -440 499 -94 223 -119 308 -119 402 0 91 -62 118 -112 48 -14 -20 -55 -69 -90 -109 -124 -142 -147 -170 -211 -269 -36 -54 -80 -119 -98 -144 -38 -52 -120 -216 -139 -275 -7 -22 -23 -65 -35 -95 -74 -179 -94 -503 -41 -684 33 -113 96 -255 134 -303 162 -201 186 -226 327 -332 146 -109 154 -115 385 -236 195 -102 413 -192 575 -236 39 -10 95 -27 125 -38 30 -11 134 -38 230 -60 96 -23 211 -50 255 -61 44 -11 117 -24 162 -30 46 -5 109 -16 140 -24 32 -8 101 -19 153 -25 135 -16 247 -31 305 -41 28 -5 136 -16 240 -25 105 -9 251 -22 325 -30 74 -8 293 -21 485 -30 193 -8 456 -20 585 -26 166 -9 1611 -13 4919 -16 4398 -4 4685 -3 4702 13 19 17 19 125 19 4453 0 3999 -2 4439 -16 4459 -18 26 -24 26 -184 -4z";
 const logoSVG = (size, label) => `<svg class="logo-svg" width="${size}" height="${size}" viewBox="-140 -114 2200 2200" ${label ? 'role="img" aria-label="FLUX"' : 'aria-hidden="true"'}><g transform="translate(0,1980) scale(0.1,-0.1)"><path fill="var(--logo-b)" d="${LOGO_G}"/><path fill="var(--logo-a)" d="${LOGO_D}"/></g></svg>`;
-let SPLASH_T = setTimeout(() => hideSplash(), 12000); // segurança: nunca fica preso na abertura
-// a abertura fica pelo menos 2 segundos na tela toda vez que o app é aberto do zero
-// (voltar do segundo plano não recarrega a página, então ela não aparece de novo)
-/* depois de uma atualização automática a abertura não espera de novo */
+let SPLASH_T = setTimeout(() => hideSplash(), 12000);
 const SPLASH_MIN = (() => { try { if (sessionStorage.getItem("app.upd")) { sessionStorage.removeItem("app.upd"); return 0; } } catch { } return 2000; })();
 let SPLASH_WAIT = false;
 function hideSplash() {
@@ -1842,7 +1654,6 @@ function hideSplash() {
   const el = document.getElementById("splash"); if (!el || el.classList.contains("hide")) return;
   el.classList.add("hide"); setTimeout(() => el.remove(), 500);
 }
-/* ================= utils ================= */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1850,8 +1661,6 @@ const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const MON3 = MONTHS.map(m => m.slice(0, 3));
 const pctFmt = v => (Math.round(v * 100) / 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%";
-// cálculos de totais: nome e rótulo da lista (usados nos cards e nas telas de cálculo)
-// tipos que entram em cada cálculo (mesma ordem das fórmulas); prev = previsão de diário
 const CALC_TYPES = {
   performance: ["entrada", "saida", "diario", "economia", "cartao"],
   economizado: ["economia", "entrada"],
@@ -1876,24 +1685,21 @@ const miY = mi => Math.floor(mi / 12), miM = mi => ((mi % 12) + 12) % 12;
 const miFirst = mi => `${miY(mi)}-${pad(miM(mi) + 1)}-01`;
 const miLast = mi => `${miY(mi)}-${pad(miM(mi) + 1)}-${pad(dim(miY(mi), miM(mi)))}`;
 const addMonthsClamp = (d, n, origDay) => { const t = new Date(d.getFullYear(), d.getMonth() + n, 1); return new Date(t.getFullYear(), t.getMonth(), Math.min(origDay, dim(t.getFullYear(), t.getMonth()))); };
-/* ===== dias úteis: segunda a sexta, sem os feriados nacionais oficiais ===== */
 const HOL = {};
 function easter(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); }
 function holidays(y) {
   if (HOL[y]) return HOL[y];
   const set = new Set(["01-01", "04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20", "12-25"].map(x => `${y}-${x}`));
-  set.add(ymd(addDays(easter(y), -2))); // sexta-feira santa
+  set.add(ymd(addDays(easter(y), -2)));
   return (HOL[y] = set);
 }
 const isBiz = d => { const w = d.getDay(); return w !== 0 && w !== 6 && !holidays(d.getFullYear()).has(ymd(d)); };
 const nextBiz = d => { while (!isBiz(d)) d = addDays(d, 1); return d; };
 const prevBiz = d => { while (!isBiz(d)) d = addDays(d, -1); return d; };
-/* aplica a regra do dia: "biz" = próximo dia útil, "prev" = dia útil anterior */
 const shiftBiz = (d, mode) => mode === "biz" ? nextBiz(d) : mode === "prev" ? prevBiz(d) : d;
 const WDL = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const everyWD = w => `${w === 0 || w === 6 ? "todo" : "toda"} ${WDL[w]}`;
 function nthBiz(y, m0, n) { let c = 0, lastB = null; for (let day = 1, L = dim(y, m0); day <= L; day++) { const d = new Date(y, m0, day); if (isBiz(d)) { c++; lastB = d; if (c === n) return d; } } return lastB; }
-/* data da repetição mensal conforme a regra do dia: mesmo dia, dia X ou próximo dia útil, dia X ou dia útil anterior, ou Nº dia útil */
 function monthDate(mode, y, m0, day, nth) {
   if (mode === "nth") return nthBiz(y, m0, nth || 5);
   return shiftBiz(new Date(y, m0, Math.min(day, dim(y, m0))), mode);
@@ -1904,7 +1710,6 @@ const dBR = s => { const d = parse(s); return `${pad(d.getDate())}/${pad(d.getMo
 const dShort = s => { const d = parse(s); return `${WD[d.getDay()]}, ${d.getDate()} ${MON3[d.getMonth()]}${d.getFullYear() !== NOW.getFullYear() ? " " + d.getFullYear() : ""}`; };
 const dLong = s => { const d = parse(s); return `${WD[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]} de ${d.getFullYear()}`; };
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-/* abreviação padronizada: sempre 2 casas quando abrevia, com ponto (ex.: 1.34K) */
 function abbr(v) {
   const a = Math.abs(v), s = v < -0.004 ? "-" : "";
   if (a < 1000) return s + Math.round(a);
@@ -1913,15 +1718,12 @@ function abbr(v) {
 }
 const lsGet = (k, def) => { try { const v = localStorage.getItem(k); return v == null ? def : JSON.parse(v); } catch { return def; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
-
 const NOW = new Date();
 const TODAY = ymd(NOW);
 setInterval(() => { if (ymd(new Date()) !== TODAY) location.reload(); }, 60000);
 const CUR = miOf(NOW);
 const MIN_MI = CUR - 60, MAX_MI = CUR + 60;
-const NEG_SMALL = 500; // negativo "pequeno": até R$ 500,00
-
-/* ================= tipos ================= */
+const NEG_SMALL = 500;
 const TYPE_ORDER = ["entrada", "saida", "diario", "economia", "cartao"];
 const TYPES = {
   entrada: { label: "entrada", col: "entradas", btn: "adicionar entrada" },
@@ -1931,7 +1733,6 @@ const TYPES = {
   cartao: { label: "cartão", col: "cartão", btn: "adicionar no cartão" },
 };
 const GLYPH = (() => {
-  // glifos desenhados num grid 48×48 = círculo inteiro; o desenho ocupa o quadrado central 12–36 (50% do diâmetro), traço 6u
   const st = d => `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter"/></svg>`;
   const fl = d => `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${d}" fill="currentColor" fill-rule="evenodd"/></svg>`;
   return {
@@ -1950,13 +1751,11 @@ function ti(type, lg) {
   return `<span class="${c}" role="img" aria-label="${lbl}">${inner}</span>`;
 }
 const REP_LABEL = { none: "não repete", monthly: "mensalmente", weekly: "semanalmente", daily: "diariamente", yearly: "anualmente", installment: "parcelado" };
-
-/* ================= estado ================= */
 const DEFAULT_PROFILE = { nome: "", sobrenome: "", email: "" };
 const S = { txs: [], tags: [], cards: [], prev: [], profile: null, checkins: {}, loaded: false, mode: "local" };
 const UI = {
   tab: "saldos",
-  calcOpen: new Set(), // cálculos do totais abertos (conta e mês anterior)
+  calcOpen: new Set(),
   sideCollapsed: lsGet("ae.side", false),
   hiddenCols: lsGet("ae.cols", {}),
   bStart: CUR, bEnd: CUR + 11, hzS: CUR, mCol: (v => ["all", ...TYPE_ORDER].includes(v) ? v : "all")(lsGet("flux.mcol", "all")),
@@ -1965,19 +1764,14 @@ const UI = {
 };
 const isMobile = () => matchMedia("(max-width: 700px)").matches;
 const prof = () => ({ ...DEFAULT_PROFILE, ...(S.profile || {}) });
-
-/* ================= armazenamento ================= */
 let backend = null;
 const chains = {};
 function queue(key, fn) { chains[key] = (chains[key] || Promise.resolve()).then(fn, fn); return chains[key]; }
 function onErr(e) { console.warn(e); toast("não deu para salvar agora. tente de novo em instantes", true); }
-
-/* ===== supabase: cole aqui a URL e a chave "anon public" do seu projeto ===== */
 const SUPABASE_URL = "https://ccxiuaqirickchmrowrz.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNjeGl1YXFpcmlja2NobXJvd3J6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxMDg2NTQsImV4cCI6MjEwMTY4NDY1NH0.TiInMdno4_yvWK-c8mg6DY7IymPaJKrtN1CwS-8dm8U";
 const SB_TABLE = "previsao_state";
 let SB = null, SB_USER = null;
-
 async function initStore() {
   let db = null, uidv = null;
   try {
@@ -2002,11 +1796,9 @@ function memBackend(save) {
   };
 }
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
-/* ===== offline: cópia dos dados da conta guardada no aparelho ===== */
 const CACHE_KEY = "flux.cache";
 const isOnline = () => navigator.onLine !== false;
 let NET = { offline: !isOnline(), dirty: false, relogin: false };
-// lançamentos salvos sem internet que ainda não subiram para a conta
 const PEND_KEY = "flux.pending";
 const PENDING = new Set(lsGet(PEND_KEY, []));
 const markPending = id => { if (S.mode !== "supabase" || PENDING.has(id)) return; PENDING.add(id); lsSet(PEND_KEY, [...PENDING]); };
@@ -2017,21 +1809,16 @@ function setNet(p) {
   if (p.dirty === false && PENDING.size) { PENDING.clear(); lsSet(PEND_KEY, []); if (S.loaded) render(); }
   if (was !== NET.offline + "|" + NET.relogin) renderNet();
 }
-// sem pílula no topo: sem internet aparece só no próprio lançamento; login vencido vira uma bolinha no menu
 function renderNet() {
   document.body.classList.toggle("relog", !!NET.relogin && !NET.offline);
   if (S.loaded) render();
 }
-// a troca de rede (Wi-Fi para 5G, volta do segundo plano) derruba a conexão por instantes: só conta depois de 4 segundos
 let OFF_T = null;
 window.addEventListener("offline", () => { clearTimeout(OFF_T); OFF_T = setTimeout(() => { if (!isOnline()) setNet({ offline: true }); }, 4000); });
 window.addEventListener("online", () => { clearTimeout(OFF_T); setNet({ offline: false }); });
 renderNet();
-
-/* ===== banco: cada lançamento, cartão, previsão e check é uma linha própria (tabelas flux_*) =====
-   antes tudo ficava num bloco só (previsao_state), regravado inteiro a cada mudança; agora só o que mudou sobe */
 const T_TX = "flux_lancamentos", T_CARD = "flux_cartoes", T_PREV = "flux_previsoes", T_PERF = "flux_perfil", T_CHK = "flux_checkins";
-const OPS_KEY = "flux.ops"; // o que mudou no aparelho e ainda não subiu: { "tx:id": n, "profile": n, ... }
+const OPS_KEY = "flux.ops";
 const toIso = v => new Date(v || Date.now()).toISOString();
 const toMs = s => (s ? Date.parse(s) : Date.now());
 const TX_CORE = ["id", "type", "desc", "value", "date", "cardId", "rep", "createdAt"];
@@ -2046,7 +1833,6 @@ const prevRow = (u, p) => { const { id, desc, value, createdAt, ...dados } = p; 
 const prevDoc = r => ({ ...(r.dados || {}), id: r.id, desc: r.descricao, value: +r.valor, createdAt: toMs(r.criado_em) });
 const perfRow = (u, p) => { const { nome, sobrenome, photo, defCard, email, ...preferencias } = p || {}; return { user_id: u, nome: nome || "", sobrenome: sobrenome || "", foto: photo || null, cartao_padrao: defCard || null, preferencias }; };
 const perfDoc = r => ({ ...DEFAULT_PROFILE, ...(r.preferencias || {}), nome: r.nome, sobrenome: r.sobrenome, photo: r.foto || "", defCard: r.cartao_padrao || "" });
-// lê a tabela inteira em páginas de 1000 (limite padrão do Supabase por pedido)
 async function selectAll(table, u, key = "id") {
   const out = [];
   for (let from = 0; ; from += 1000) {
@@ -2061,13 +1847,11 @@ async function fetchAll(u) {
     SB.from(T_PERF).select("*").eq("user_id", u).maybeSingle().then(r => { if (r.error) throw r.error; return r.data; })]);
   return { tx, cards, prev, chk, perf };
 }
-
 async function initSupabase() {
   S.mode = "supabase";
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch { }
   let cache = lsGet(CACHE_KEY, null);
   if (cache && !cache.uid) cache = null;
-  // cópia da versão antiga com mudanças feitas sem internet que ainda não subiram (guardada antes de qualquer gravação nova)
   let oldDirty = cache && cache.dirty && !cache.v ? { uid: cache.uid, data: cache.data } : null;
   let saveT = null, saving = false, SEQ = 0;
   const OPS = lsGet(OPS_KEY, {}) || {};
@@ -2085,7 +1869,6 @@ async function initSupabase() {
     lsSet(CACHE_KEY, cache);
     setNet({ dirty });
   };
-  // envia só o que mudou; se a internet cair no meio, o que faltou continua marcado e sobe depois
   const push = async () => {
     if (!SB_USER || !SB || !isOnline() || NET.relogin) return false;
     if (!pendingN()) { writeCache(); return true; }
@@ -2115,7 +1898,6 @@ async function initSupabase() {
     }
     saving = false;
     if (!ok) { if (isOnline()) toast("não deu para salvar agora. tente de novo em instantes", true); writeCache(); return false; }
-    // só sai da fila o que não mudou de novo enquanto enviava
     for (const k of Object.keys(sent)) if (OPS[k] === sent[k]) delete OPS[k];
     saveOps(); writeCache();
     if (pendingN()) schedulePush();
@@ -2134,7 +1916,6 @@ async function initSupabase() {
     if (!SB || !isOnline()) throw new Error("sem internet. conecte-se para trocar a senha");
     const { error } = await SB.auth.updateUser({ password: pw }); if (error) throw error;
   };
-  // troca o e-mail da conta; devolve true se já mudou na hora ou false se depende da confirmação pelo link
   backend.setEmail = async email => {
     if (!SB || !isOnline()) throw new Error("sem internet. conecte-se para trocar o e-mail");
     const { data, error } = await SB.auth.updateUser({ email }, { emailRedirectTo: new URL("confirmado.html", location.href.split("#")[0].split("?")[0]).href }); if (error) throw error;
@@ -2149,7 +1930,6 @@ async function initSupabase() {
     if (SB) await SB.auth.signOut({ scope: "local" });
     else { SB_USER = null; S.loaded = false; applyData(null); showAuth("login"); }
   };
-  // apagar a conta: tira as linhas de todas as tabelas do FLUX (e o bloco antigo, se ainda existir)
   backend.wipeAccount = async () => {
     const u = SB_USER.id;
     for (const t of [T_TX, T_PREV, T_CARD, T_CHK, T_PERF]) { const { error } = await SB.from(t).delete().eq("user_id", u); if (error) { console.warn(error); return false; } }
@@ -2157,8 +1937,6 @@ async function initSupabase() {
     for (const k of Object.keys(OPS)) delete OPS[k]; saveOps();
     return true;
   };
-
-  // abre na hora com a última cópia salva no aparelho (funciona sem internet)
   const openFromCache = () => {
     SB_USER = { id: cache.uid, email: cache.email, user_metadata: {} };
     applyData(cache.data);
@@ -2167,19 +1945,16 @@ async function initSupabase() {
     hideAuth(); S.loaded = true; setNet({ dirty: pendingN() > 0 }); dataChanged();
   };
   if (cache) openFromCache();
-
   try { await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"); }
   catch {
     if (cache) { window.addEventListener("online", () => location.reload(), { once: true }); return; }
     toast("não deu para conectar agora. verifique sua internet", true); initLocal(); return;
   }
   SB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "flux-auth" } });
-
   const applyServer = d => {
     applyData({ txs: d.tx.map(txDoc), cards: d.cards.map(cardDoc), prev: d.prev.map(prevDoc), profile: d.perf ? perfDoc(d.perf) : null, checkins: Object.fromEntries(d.chk.map(r => [r.dia, true])) });
   };
   const load = async () => {
-    // tem coisa lançada sem internet ainda não enviada: vale a cópia do aparelho, sobe e depois busca
     if (pendingN() && cache && cache.uid === SB_USER.id) {
       applyData(cache.data); S.profile && (S.profile.email = SB_USER.email);
       S.loaded = true; dataChanged();
@@ -2190,9 +1965,8 @@ async function initSupabase() {
     let d;
     try { d = await fetchAll(u); } catch (e) { console.warn(e); if (!S.loaded) toast("não deu para carregar seus dados. tente de novo", true); return; }
     if (!d.perf && !d.tx.length && !d.cards.length && !d.prev.length && !d.chk.length) {
-      // primeira vez na estrutura nova: traz tudo do bloco antigo (previsao_state), da cópia do aparelho ou do modo sem conta
       let old = null;
-      if (cache && cache.uid === u && cache.dirty && !cache.v) old = cache.data; // mudanças feitas sem internet na versão antiga
+      if (cache && cache.uid === u && cache.dirty && !cache.v) old = cache.data;
       if (!old) { try { const r = await SB.from(SB_TABLE).select("data").eq("user_id", u).maybeSingle(); old = r.data && r.data.data; } catch { } }
       if (!old) old = lsGet("ae.data", null);
       applyData(old);
@@ -2203,7 +1977,6 @@ async function initSupabase() {
       return;
     }
     if (oldDirty && oldDirty.uid === u) {
-      // mudanças feitas sem internet na versão antiga que ainda não subiram: junta com o que já está no banco, sem apagar nada
       const old = oldDirty.data || {}; oldDirty = null;
       const junta = (srv, loc) => { const m = new Map(srv.map(x => [x.id, x])); (loc || []).forEach(x => x && x.id && m.set(x.id, x)); return [...m.values()]; };
       const chkOld = Object.fromEntries(Object.entries(old.checkins || {}).filter(([, v]) => v));
@@ -2231,8 +2004,7 @@ async function initSupabase() {
       if (!same) { UI.autoToday = true; UI.tab = "saldos"; UI.tMonth = CUR; }
       hideAuth(); await load();
     } else {
-      // sessão perdida (sem internet, internet fraca ou login vencido): continua no último login com a cópia do aparelho
-      if (cache && !lsGet(CACHE_KEY, null)) cache = null; // saiu ou apagou a conta de propósito
+      if (cache && !lsGet(CACHE_KEY, null)) cache = null;
       if (cache) {
         synced = false;
         if (!S.loaded || !SB_USER || SB_USER.id !== cache.uid) openFromCache();
@@ -2243,7 +2015,6 @@ async function initSupabase() {
       synced = false; SB_USER = null; S.loaded = false; applyData(null); setNet({ dirty: false, relogin: false }); showAuth("login");
     }
   };
-  // tenta recuperar a sessão guardada sem pedir login (ex.: a internet estava fraca na hora de abrir)
   let recovering = false;
   async function tryRecover() {
     if (recovering || !SB || !isOnline()) return false;
@@ -2255,7 +2026,6 @@ async function initSupabase() {
     setNet({ relogin: isOnline() && !!cache });
     return false;
   }
-  // tocou no aviso: tenta de novo e, se precisar mesmo, abre o login já com o e-mail da conta
   window.fluxRelogin = async () => {
     if (await tryRecover()) return;
     showAuth("login", { email: cache && cache.email, back: true });
@@ -2264,14 +2034,12 @@ async function initSupabase() {
     if (ev === "PASSWORD_RECOVERY") { SB_USER = session?.user || null; showAuth("newpass"); return; }
     if (ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "INITIAL_SESSION" || (ev === "TOKEN_REFRESHED" && NET.relogin)) onSession(session);
   });
-  // voltou a internet: envia o que ficou pendente e busca a versão mais nova
   window.addEventListener("online", async () => {
     if (!SB_USER) return;
     if (NET.relogin || !synced) { await tryRecover(); return; }
     try { await SB.auth.getSession(); } catch { }
     if (pendingN()) await push(); else await load();
   });
-  // busca o que mudou no banco (outro aparelho ou compras vindas do banco)
   const refresh = async () => {
     let d;
     try { d = await fetchAll(SB_USER.id); } catch { return; }
@@ -2280,7 +2048,6 @@ async function initSupabase() {
     applyServer(d); S.profile && (S.profile.email = SB_USER.email);
     if (JSON.stringify(snapshotData()) !== before) { writeCache(); dataChanged(); }
   };
-  // voltou para o app: busca o que mudou em outro aparelho
   document.addEventListener("visibilitychange", async () => {
     if (document.visibilityState !== "visible" || !SB_USER || saving || !isOnline()) return;
     if (NET.relogin || !synced) { await tryRecover(); return; }
@@ -2288,7 +2055,6 @@ async function initSupabase() {
     await refresh();
   });
 }
-
 function initDb(db, userId) {
   S.mode = "db";
   const root = db.doc(`data/users/${userId}/profile`);
@@ -2308,7 +2074,6 @@ function initDb(db, userId) {
     putCheckins: dates => queue("checkins", () => chk.set({ dates })).catch(onErr),
   };
 }
-
 function initLocal() {
   S.mode = "local"; hideAuth();
   applyData(lsGet("ae.data", null));
@@ -2317,13 +2082,8 @@ function initLocal() {
   dataChanged();
 }
 const stripId = o => { const { id, ...rest } = o; return rest; };
-
-/* ================= cálculo ================= */
 function tagMap() { const m = {}; for (const t of S.tags) m[t.id] = t; return m; }
 function ignores(tx, part, tm) { return (tx.tags || []).some(id => tm[id] && tm[id].ignore && tm[id].ignore[part]); }
-
-/* percorre as ocorrências de um lançamento dentro de [from, to] */
-/* regra do dia do lançamento: "same", "biz" (próximo útil; no diário, somente dias úteis), "prev" (útil anterior) ou "nth" (Nº dia útil) */
 function txRule(tx) {
   const rep = tx.rep || "none", m = tx.mday || "same";
   if (rep === "none" || rep === "installment" && !tx.mday) return "same";
@@ -2331,7 +2091,6 @@ function txRule(tx) {
   if (m === "nth") return rep === "monthly" || rep === "installment" ? "nth" : "same";
   return m === "biz" || m === "prev" ? m : "same";
 }
-/* data-base da primeira repetição (antes de passar para o dia útil) */
 function txBase(tx) {
   const start = parse(tx.date), rule = txRule(tx);
   if ((rule === "biz" || rule === "prev") && tx.rep !== "daily") {
@@ -2341,7 +2100,6 @@ function txBase(tx) {
   return start;
 }
 const isResg = tx => tx.type === "economia" && !!tx.resg;
-/* percorre as ocorrências de um lançamento dentro de [from, to]; o 5º valor do retorno é a data-base da ocorrência */
 function expand(tx, from, to, cb) {
   if (!tx.date) return;
   const start = parse(tx.date), rule = txRule(tx), base = txBase(tx);
@@ -2351,7 +2109,7 @@ function expand(tx, from, to, cb) {
   let count = rep === "none" ? 1 : rep === "installment" ? Math.max(1, tx.installments | 0) : (tx.until === "count" ? Math.max(1, tx.count | 0) : Infinity);
   const inst = rep === "installment";
   const per = inst ? r2(Math.floor((tx.value / count) * 100) / 100) : tx.value;
-  const sg = isResg(tx) ? -1 : 1; // resgate da economia: volta para o saldo
+  const sg = isResg(tx) ? -1 : 1;
   const emit = (d, i, b) => {
     const s = ymd(d);
     if (s > to) return false;
@@ -2360,14 +2118,14 @@ function expand(tx, from, to, cb) {
     const v = inst && i === count - 1 ? r2(tx.value - per * (count - 1)) : per;
     return cb(s, sg * v, i + 1, count, ymd(b)) !== false;
   };
-  if (rep === "daily" && rule === "biz") { // diário somente em dias úteis
+  if (rep === "daily" && rule === "biz") {
     let d = nextBiz(new Date(start)), i = 0;
-    if (count === Infinity) { const f = parse(from); if (f > d) { d = nextBiz(f); i = 1; } } // pula direto para "from"
+    if (count === Infinity) { const f = parse(from); if (f > d) { d = nextBiz(f); i = 1; } }
     for (; i < count; i++) { if (!emit(d, i, d)) break; d = nextBiz(addDays(d, 1)); }
     return;
   }
   let i0 = 0;
-  if (count === Infinity || count > 400) { // pula direto para perto de "from"
+  if (count === Infinity || count > 400) {
     const f = parse(from);
     if (rep === "daily") i0 = Math.max(0, Math.round((f - base) / 864e5) - 1);
     else if (rep === "weekly") i0 = Math.max(0, Math.floor((f - base) / (864e5 * 7)) - 1);
@@ -2390,7 +2148,6 @@ function occs(from, to) {
   for (const tx of S.txs) expand(tx, from, to, (date, value, n, total) => out.push({ tx, date, value, n, total }));
   return out;
 }
-
 let CALC = null;
 function calc() {
   if (CALC) return CALC;
@@ -2413,7 +2170,7 @@ function calc() {
   for (let d = parse(gStart), end = parse(gEnd); d <= end; d = addDays(d, 1)) {
     const k = ymd(d);
     if (day[k]) run = r2(run + day[k].bal);
-    if (pd && k > TODAY) run = r2(run - pd); // previsão de diário: só de amanhã em diante
+    if (pd && k > TODAY) run = r2(run - pd);
     saldo[k] = run;
   }
   CALC = { day, saldo, pd };
@@ -2421,24 +2178,19 @@ function calc() {
 }
 const saldoOf = d => { const c = calc(); return c.saldo[d] ?? 0; };
 const saldoCls = v => Math.abs(v) < 0.005 ? "s-zero" : v > 0 ? "s-pos" : (v > -NEG_SMALL ? "s-neg1" : "s-neg2");
-
 function prevTotal() { return r2(S.prev.reduce((a, p) => a + (+p.value || 0), 0)); }
-/* previsão por dia: total do mês dividido pelos dias escolhidos (28 a 31, padrão 30) */
-// cartão padrão: se só existe um, ele é o padrão; senão, o que foi marcado em "cartões"
 const defCardId = () => { if (S.cards.length === 1) return S.cards[0].id; const d = prof().defCard; return d && S.cards.some(c => c.id === d) ? d : ""; };
 const prevDiv = () => { const n = +prof().prevDias; return n >= 28 && n <= 31 ? n : 30; };
 function perDayPrev() { return r2(prevTotal() / prevDiv()); }
-/* valor exibido numa célula: real + previsão (só diário, só dias depois de hoje) */
 function cellVal(o, t, ds) { const real = o ? o[t] : 0; const fc = t === "diario" && ds > TODAY ? perDayPrev() : 0; return { v: r2(real + fc), real, fc }; }
 function prevDaysIn(mi) { const n = dim(miY(mi), miM(mi)); if (mi < CUR) return 0; if (mi > CUR) return n; return n - NOW.getDate(); }
-
 function monthStats(mi) {
   const tm = tagMap();
   const list = occs(miFirst(mi), miLast(mi));
   const sum = (part) => { const o = { entrada: 0, saida: 0, diario: 0, economia: 0, cartao: 0 }; for (const x of list) if (!part || !ignores(x.tx, part, tm)) o[x.tx.type] = r2(o[x.tx.type] + x.value); return o; };
   const all = sum(null);
   const days = dim(miY(mi), miM(mi));
-  const pdv = perDayPrev(), P = r2(pdv * prevDaysIn(mi)); // previsão só dos dias que ainda vão chegar
+  const pdv = perDayPrev(), P = r2(pdv * prevDaysIn(mi));
   const pf = sum("performance"), ec = sum("economizado"), cv = sum("custo"), dm = sum("diarioMedio");
   const passed = mi < CUR ? days : mi > CUR ? 0 : NOW.getDate();
   return {
@@ -2449,8 +2201,6 @@ function monthStats(mi) {
     diarioMedio: r2(dm.diario / (passed || days)), diarioTot: dm.diario, diarioDias: passed || days,
   };
 }
-
-/* ================= ações de dados ================= */
 function saveTx(id, data) { markPending(id); return backend.put("tx", id, data); }
 function delTx(id) { return backend.del("tx", id); }
 function toggleCheckin(d) {
@@ -2461,7 +2211,6 @@ function toggleCheckin(d) {
   backend.putCheckins(next);
 }
 function saveProfile(patch) { const p = { ...prof(), ...patch }; S.profile = p; backend.putProfile(p); dataChanged(); }
-
 let renderQueued = false;
 function dataChanged() { CALC = null; render(); }
 function render() {
@@ -2469,8 +2218,6 @@ function render() {
   renderQueued = true;
   requestAnimationFrame(() => { renderQueued = false; renderAll(); if (typeof refreshScreens === "function") refreshScreens(); });
 }
-
-/* ================= ícones de interface ================= */
 const I = {
   saldos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10M15 10v10"/></svg>',
   totais: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
@@ -2494,9 +2241,6 @@ const I = {
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
 };
-
-/* ================= toasts, popovers, modais ================= */
-/* sem avisos flutuantes: só erros aparecem, dentro da janela aberta */
 function toast(msg, err) {
   if (!err) return;
   const m = modals[modals.length - 1];
@@ -2505,11 +2249,10 @@ function toast(msg, err) {
   if (!box) { box = document.createElement("p"); box.className = "form-err"; box.setAttribute("role", "alert"); $(".modal-body, .scr-body", m.el).prepend(box); }
   box.textContent = msg; box.scrollIntoView({ block: "nearest" });
 }
-
 let popClose = null;
 let popAnchor = null;
 function openPopover(anchor, html, { width, onMount, align = "below" } = {}) {
-  if (popClose && popAnchor === anchor) { closePopover(); return null; } // tocar de novo no mesmo botão fecha
+  if (popClose && popAnchor === anchor) { closePopover(); return null; }
   closePopover();
   const root = $("#pop-root");
   const el = document.createElement("div");
@@ -2524,8 +2267,6 @@ function openPopover(anchor, html, { width, onMount, align = "below" } = {}) {
   if (align === "right") { left = r.right + 8; top = r.top; }
   else { left = r.left; top = r.bottom + 6; }
   if (left + w > vw - m) left = Math.max(m, (align === "right" ? r.left - w - 8 : r.right - w));
-  // cabe abaixo? se não, sobe; se ainda não couber, limita a altura com rolagem interna
-  // nunca cobre a barra de baixo do celular
   const nav = $("#bottom-nav"), navTop = nav && nav.offsetHeight && !modals.length ? nav.getBoundingClientRect().top : vh;
   const bottom = Math.min(vh - m, navTop - 10);
   if (top + h > bottom) top = Math.max(m, bottom - h);
@@ -2539,7 +2280,6 @@ function openPopover(anchor, html, { width, onMount, align = "below" } = {}) {
   return el;
 }
 function closePopover() { popClose && popClose(); }
-
 const modals = [];
 function openModal({ title, body, foot, wide, onMount, onClose, headExtra, cls }) {
   const ov = document.createElement("div");
@@ -2579,9 +2319,6 @@ document.addEventListener("keydown", e => {
   if (modals.length) return modals[modals.length - 1].close();
   if (PANEL.open) closePanel();
 });
-
-
-/* ================= voltar deslizando da borda esquerda (como no iPhone) ================= */
 const EDGE_W = 24;
 function backTarget() {
   if (popClose) return { el: null, go: closePopover };
@@ -2627,8 +2364,6 @@ const edgeEnd = () => {
 };
 document.addEventListener("touchend", edgeEnd, { capture: true });
 document.addEventListener("touchcancel", edgeEnd, { capture: true });
-
-/* ================= shell ================= */
 let LAST_T = null;
 function applyTheme() {
   const pref = (S.profile && S.profile.theme) || lsGet("ae.theme", null) || "dark";
@@ -2645,9 +2380,6 @@ function applyTheme() {
   if (LAST_T && LAST_T !== t) repaintTopBar(t === "light" ? "#FFFFFF" : "#000000");
   LAST_T = t;
 }
-/* o iPhone pinta a barra de cima com a cor da faixa fixa que encosta no topo, lida quando ela entra na página.
-   ao trocar o tema com uma tela aberta, entra uma faixa nova na cor do tema no mesmo instante em que a página troca de cor;
-   ela sai junto com a tela */
 function repaintTopBar(color) {
   const top = SCREENS[SCREENS.length - 1];
   if (!top || !isMobile() || !top.el.isConnected) return;
@@ -2662,7 +2394,6 @@ function repaintTopBar(color) {
 }
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
 new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-
 const TITLES = { saldos: "saldos", horizonte: "horizonte", buscar: "buscar", totais: "totais", menu: "menu" };
 function renderSidebar() {
   const nb = (tab, label) => `<button class="nav-btn ${UI.tab === tab ? "active" : ""}" data-tab="${tab}" data-stip="${tab}" aria-label="${label}" ${UI.tab === tab ? 'aria-current="page"' : ""}>${I[tab]}<span class="t">${label}</span></button>`;
@@ -2677,13 +2408,12 @@ function renderSidebar() {
   $("#side-open").setAttribute("role", UI.sideCollapsed ? "button" : "presentation");
   $("#side-open").setAttribute("aria-label", UI.sideCollapsed ? "abrir barra lateral" : "");
 }
-// pílula da aba ativa: fica parada entre as telas e desliza até a nova aba (como no Nosso Lar)
 function placePill(pill, on, box, vertical) {
   if (!pill) return;
   if (!on || !on.offsetWidth) { pill.classList.remove("on"); return; }
   const r = on.getBoundingClientRect(), b = box.getBoundingClientRect();
   const to = vertical ? { left: r.left - b.left + box.scrollLeft, top: r.top - b.top + box.scrollTop, width: r.width, height: r.height }
-    : { left: on.offsetLeft, top: on.offsetTop, width: on.offsetWidth, height: on.offsetHeight }; // barra de baixo: mede por dentro dela
+    : { left: on.offsetLeft, top: on.offsetTop, width: on.offsetWidth, height: on.offsetHeight };
   const first = !pill.classList.contains("on");
   if (first) pill.style.transition = "none";
   pill.style.left = to.left + "px"; pill.style.width = to.width + "px";
@@ -2703,7 +2433,6 @@ $("#sidebar").addEventListener("click", e => {
   if (e.target.closest("#btn-today")) goToday();
   if (e.target.closest("#btn-collapse") || (e.target.closest("#side-open") && UI.sideCollapsed && !$("#sidebar").classList.contains("peek"))) toggleSide();
 });
-/* abrir e recolher: com a barra aberta por cima (mouse), o botão do topo deixa ela aberta de vez */
 let SIDE_NOPEEK = false, SIDE_PT = 0, SIDE_AT = 0;
 function toggleSide() {
   const sb = $("#sidebar");
@@ -2719,7 +2448,6 @@ $("#sidebar").addEventListener("mouseenter", () => {
   clearTimeout(SIDE_PT); SIDE_PT = setTimeout(() => { hideSideTip(); $("#sidebar").classList.add("peek"); }, 280);
 });
 $("#sidebar").addEventListener("mouseleave", () => { clearTimeout(SIDE_PT); SIDE_NOPEEK = false; $("#sidebar").classList.remove("peek"); });
-/* dicas ao lado dos ícones com a barra recolhida: nome e atalho, ou uma informação útil */
 const SIDE_K = (...k) => `<span class="ks">${k.map(x => `<kbd>${x}</kbd>`).join("")}</span>`;
 function sideTipHtml(key, collapsed) {
   const hz = new Date(NOW.getFullYear(), NOW.getMonth() + 11, 1), yy = d => String(d.getFullYear()).slice(2);
@@ -2753,7 +2481,6 @@ function showSideTip(el) {
 $("#sidebar").addEventListener("mouseover", e => { const el = e.target.closest("[data-stip]"); if (el && el !== SIDE_TFOR) showSideTip(el); });
 $("#sidebar").addEventListener("mouseout", e => { const el = e.target.closest("[data-stip]"); if (el && !el.contains(e.relatedTarget)) hideSideTip(); });
 $("#sidebar").addEventListener("click", hideSideTip, true);
-/* atalhos de teclado no pc: ctrl + \ abre e recolhe, g + letra troca de aba, n adiciona */
 const SIDE_GO = { s: "saldos", b: "buscar", t: "totais", m: "menu", h: "horizonte" };
 let SIDE_G = 0;
 document.addEventListener("keydown", e => {
@@ -2767,23 +2494,19 @@ document.addEventListener("keydown", e => {
   SIDE_G = k === "g" ? Date.now() : 0;
   if (k === "n") { e.preventDefault(); openAddMenu($("#btn-add")); }
 });
-/* horizonte de saldos: sempre o mês atual + 11 meses, começando no mês atual */
 const HZ_END = CUR + 11;
 const isHz = () => UI.tab === "horizonte";
 function resetBoard() { UI.bStart = CUR; UI.bEnd = CUR + 11; UI.hzS = CUR; }
-
 function goTab(tab) {
   const from = UI.tab;
-  if (from === "totais" && tab !== "totais") UI.calcOpen.clear(); // ao sair do totais, tudo volta fechado
+  if (from === "totais" && tab !== "totais") UI.calcOpen.clear();
   UI.tab = tab; closePopover(); resetBoard(); $("#view").dataset.tab = ""; render();
-  // saldos ⇄ horizonte: a tela entra com um leve zoom e as linhas sobem em sequência
   if ((from === "saldos" && tab === "horizonte") || (from === "horizonte" && tab === "saldos")) {
     const v = $("#view"); v.classList.remove("hz-enter", "hz-leave"); void v.offsetWidth;
     v.classList.add(tab === "horizonte" ? "hz-enter" : "hz-leave");
     v.addEventListener("animationend", function done(e) { if (e.target === v) { v.classList.remove("hz-enter", "hz-leave"); v.removeEventListener("animationend", done); } });
     stagger($$(tab === "horizonte" ? ".hzh-m" : isMobile() ? ".pane.cur .m-day" : ".mcard", v), 30, 14);
   } else if (from !== tab) {
-    // toda aba entra igual: a tela aparece num esmaecer rápido, sem nada se mexendo
     const v = $("#view"); v.classList.remove("tab-in"); void v.offsetWidth; v.classList.add("tab-in");
     v.addEventListener("animationend", function done(e) { if (e.target === v) { v.classList.remove("tab-in"); v.removeEventListener("animationend", done); } });
   }
@@ -2793,7 +2516,6 @@ function goToday() {
   renderAll();
   scrollToToday(true);
 }
-/* rolagem animada própria (funciona igual em qualquer celular) */
 let GLIDE = 0;
 addEventListener("touchstart", () => { GLIDE++; }, { passive: true, capture: true });
 function glide(get, set, to, dur, done) {
@@ -2804,7 +2526,7 @@ function glide(get, set, to, dur, done) {
   requestAnimationFrame(step);
 }
 function scrollToToday(smooth, delay = 0) {
-  const dur = 750; // mesma animação do botão "ir para hoje"
+  const dur = 750;
   if (isMobile()) {
     const pg = $("#view .page"), row = $(`#view .pane.cur [data-row="${TODAY}"]`);
     if (!pg || !row) return;
@@ -2814,12 +2536,12 @@ function scrollToToday(smooth, delay = 0) {
       if (pg.scrollHeight > pg.clientHeight + 2) {
         const top = Math.max(0, Math.min(pg.scrollHeight - pg.clientHeight, r.top - pr.top + pg.scrollTop - pg.clientHeight / 2 + r.height / 2));
         glide(() => ($("#view .page") || pg).scrollTop, v => { const el = $("#view .page"); if (el) el.scrollTop = v; }, top, dur);
-      } else { // aparelhos em que a página inteira rola, e não a área do app
+      } else {
         const top = Math.max(0, r.top + (window.scrollY || 0) - innerHeight / 2 + r.height / 2);
         glide(() => window.scrollY || 0, v => window.scrollTo(0, v), top, dur);
       }
     };
-    setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(go)), delay); // espera o celular terminar de montar a tela
+    setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(go)), delay);
     return;
   }
   const row = $(`#view [data-row="${TODAY}"]`);
@@ -2831,9 +2553,6 @@ function scrollToToday(smooth, delay = 0) {
   setTimeout(() => glide(() => VTOP, v => vSet(v), top, dur), delay);
 }
 function openAddMenu() { openQuick({ date: TODAY }); }
-/* ===== botão +: lançar na cor do tipo =====
-   tela cheia que ganha a cor do tipo escolhido; valor grande, teclado próprio, descrição e "lançar em ...".
-   "detalhes" leva para o formulário completo com o que já foi digitado (data, repetição, cartão). */
 let QK = null;
 function closeQuick() {
   if (!QK) return;
@@ -2920,10 +2639,6 @@ function openQuick({ date = TODAY, type = "diario" } = {}) {
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));
 }
 const QK_DEL = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h10.5A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>';
-
-/* ===== escolher o tipo: pilha que sai do botão que foi tocado =====
-   botão na metade de baixo da tela: a pilha sobe; na metade de cima: desce; na barra lateral do PC: abre ao lado.
-   a ordem é sempre a mesma (entrada no topo, cartão embaixo) e a animação começa pelo item mais perto do botão */
 let STK = null;
 function closeStack() {
   if (!STK) return;
@@ -2932,7 +2647,7 @@ function closeStack() {
   setTimeout(() => el.remove(), 220);
 }
 function openTypeStack(anchor, types, onPick) {
-  if (STK && STK.anchor === anchor) { closeStack(); return; } // tocar de novo no mesmo botão fecha
+  if (STK && STK.anchor === anchor) { closeStack(); return; }
   closeStack(); closePopover();
   const r = anchor.getBoundingClientRect();
   const side = !isMobile() && anchor.closest(".sidebar") ? "right" : (r.top + r.height / 2 > innerHeight / 2 ? "up" : "down");
@@ -2944,7 +2659,6 @@ function openTypeStack(anchor, types, onPick) {
   const box = $(".stk-box", el), w = box.offsetWidth, h = box.offsetHeight, m = 12;
   if (side === "right") { box.style.left = (r.right + 10) + "px"; box.style.top = Math.max(m, Math.min(r.top, innerHeight - h - m)) + "px"; }
   else {
-    // botão no topo e do lado direito (lista do dia, horizonte): a pilha alinha pela direita do botão; nos outros casos, centraliza nele
     const end = side === "down" && r.left + r.width / 2 > innerWidth / 2;
     if (end) el.classList.add("stk-end");
     box.style.left = Math.max(m, Math.min(innerWidth - w - m, end ? r.right - w : r.left + r.width / 2 - w / 2)) + "px";
@@ -2952,7 +2666,7 @@ function openTypeStack(anchor, types, onPick) {
   }
   STK = { el, anchor };
   anchor.classList.add("stk-on");
-  if (anchor.closest("#bottom-nav")) document.body.classList.add("stk-open"); // a barra fica por cima do escurecido: o + fecha e as abas seguem tocáveis
+  if (anchor.closest("#bottom-nav")) document.body.classList.add("stk-open");
   el.addEventListener("click", e => {
     const b = e.target.closest("[data-stk]");
     if (b) { closeStack(); onPick(b.dataset.stk); } else if (e.target.closest(".stk-scrim")) closeStack();
@@ -2961,7 +2675,6 @@ function openTypeStack(anchor, types, onPick) {
 document.addEventListener("keydown", e => { if (e.key === "Escape" && STK) closeStack(); });
 addEventListener("resize", () => closeStack());
 document.addEventListener("click", e => { if (STK && !e.target.closest(".stk") && !STK.anchor.contains(e.target)) closeStack(); }, true);
-
 function visibleMi() {
   const board = $("#board"); if (!board) return UI.bStart;
   for (const c of $$(".mcard", board)) if (c.offsetLeft + c.offsetWidth - 24 > board.scrollLeft + 10) return +c.dataset.mi;
@@ -3012,10 +2725,8 @@ $("#period").addEventListener("click", e => {
     changeMonth(d); if (isMobile()) animateSlide(".pane.cur", d);
   }
 });
-/* rodinha e touchpad: deslocamento em pixels nos dois sentidos (shift + rodinha vira horizontal) */
 const wheelPx = (e, v) => e.deltaMode === 1 ? v * 16 : e.deltaMode === 2 ? v * innerHeight : v;
 function wheelXY(e) { let x = wheelPx(e, e.deltaX), y = wheelPx(e, e.deltaY); if (e.shiftKey && !x) { x = y; y = 0; } return [x, y]; }
-/* deslize por páginas: um passo por gesto, sem contar a inércia do touchpad */
 function wheelStepper(step) {
   let acc = 0, done = false, t = 0;
   return (e, ok) => {
@@ -3028,12 +2739,10 @@ function wheelStepper(step) {
     if (Math.abs(acc) >= 40) { done = true; step(acc > 0 ? 1 : -1); }
   };
 }
-/* PC: os dias de todos os meses rolam juntos (cada mês rola dentro do próprio quadro) */
 let VTOP = 0;
 const vBoxes = () => $$("#board .mbox");
 const vMax = () => Math.max(0, ...vBoxes().map(b => b.scrollHeight - b.clientHeight));
 function vSet(v) { VTOP = v; for (const b of vBoxes()) b.scrollTop = v; const p = $("#vbar"); if (p && Math.abs(p.scrollTop - v) >= 1) p.scrollTop = v; }
-/* barra de rolagem vertical única, na direita, que controla todos os meses */
 function placeVBar() {
   const v = $("#view"), p = $("#vbar"), b = $("#board .mbox");
   if (!v || !p) return;
@@ -3059,14 +2768,11 @@ function bindVScroll(board) {
     const b = e.target;
     if (!b.classList || !b.classList.contains("mbox")) return;
     const t = b.scrollTop, max = b.scrollHeight - b.clientHeight;
-    if (Math.abs(t - VTOP) < 1 || (t >= max - 1 && VTOP > t)) return; // já sincronizado ou mês mais curto no fim
-    if (t >= max - 1) { for (const o of vBoxes()) if (o !== b) o.scrollTop = o.scrollHeight; VTOP = vMax(); } // chegou no fim: todos os meses vão para o último dia
+    if (Math.abs(t - VTOP) < 1 || (t >= max - 1 && VTOP > t)) return;
+    if (t >= max - 1) { for (const o of vBoxes()) if (o !== b) o.scrollTop = o.scrollHeight; VTOP = vMax(); }
     else { VTOP = t; for (const o of vBoxes()) if (o !== b) o.scrollTop = t; }
     const p = $("#vbar"); if (p) p.scrollTop = VTOP;
   }, { capture: true, passive: true });
-  // rolagem pelo mouse e pelo touchpad: o sentido do gesto é decidido pelo movimento somado (não pelo
-  // primeiro tremido do dedo) e, se ele vira claramente para o lado, passa a andar pelos meses
-  // horizontal (dois dedos para o lado ou shift + rodinha) anda pelos meses; vertical rola os dias
   let wg = null, wT = 0;
   board.addEventListener("wheel", e => {
     const [x, y] = wheelXY(e);
@@ -3078,7 +2784,7 @@ function bindVScroll(board) {
     if (!wg.ax) { if (ax + ay >= 6 || e.deltaMode) wg.ax = ax > ay ? "x" : "y"; }
     else if (wg.ax === "y" && ax > 24 && ax > ay * 1.5) wg.ax = "x";
     if (wg.ax === "x" || (!wg.ax && Math.abs(x) > Math.abs(y))) { e.preventDefault(); board.scrollLeft += x; return; }
-    if (e.target.closest(".mbox")) return; // dentro do mês a rolagem vertical continua a do navegador
+    if (e.target.closest(".mbox")) return;
     e.preventDefault(); vSet(Math.max(0, Math.min(vMax(), VTOP + y)));
   }, { passive: false });
 }
@@ -3087,16 +2793,14 @@ function onBoardScroll() {
   const board = $("#board"); if (!board || extending) return;
   const lab = $("#vis-label"); if (lab) lab.textContent = rangeLabel(isHz() ? CUR : visibleMi());
   const sb = $("#scroll-back"); if (sb) sb.disabled = visibleMi() <= (isHz() ? CUR : MIN_MI);
-  if (isHz()) return; // horizonte tem 12 meses fixos: não estende
+  if (isHz()) return;
   if (board.scrollLeft + board.clientWidth > board.scrollWidth - 300 && UI.bEnd < MAX_MI) {
     extending = true; UI.bEnd = Math.min(MAX_MI, UI.bEnd + 6); renderAll(); extending = false;
   }
 }
-/* ================= arrastar com o dedo (a tela acompanha) ================= */
 function pagerHTML(kind, keys, fn) {
   return `<div class="page page-flush"><div class="pager" data-pager="${kind}" data-prev="${keys[0] != null ? 1 : 0}" data-next="${keys[2] != null ? 1 : 0}"><div class="track">${keys.map((k, i) => `<div class="pane ${i === 1 ? "cur" : ""}" ${i !== 1 ? 'aria-hidden="true" inert' : ""}>${k == null ? "" : fn(k)}</div>`).join("")}</div></div></div>`;
 }
-/* os painéis do lado nunca ficam mais altos que o atual: senão sobra rolagem e a tela fica em branco */
 function fitPanes(root) {
   $$(".pager", root).forEach(pg => {
     const cur = $(".pane.cur", pg); if (!cur) return;
@@ -3104,7 +2808,6 @@ function fitPanes(root) {
     $$(".pane:not(.cur)", pg).forEach(p => { p.style.height = h + "px"; });
   });
 }
-/* ao começar a arrastar: os painéis do lado mostram o mesmo dia e o cabeçalho já no lugar */
 function alignPanes(pg) {
   const a = rowAnchor(); if (!a) return;
   const top = $("#view .page").getBoundingClientRect().top;
@@ -3128,13 +2831,11 @@ function applyPager(kind, dir) {
   else { const i = COL_ORDER.indexOf(UI.mCol), L = COL_ORDER.length; return setMCol(COL_ORDER[(i + dir + L) % L]); }
   renderAll();
 }
-/* troca a coluna do meio no celular; indo para "todas" ou saindo dela, os dias crescem ou encolhem suaves, sem salto */
 function setMCol(col) {
   const was = UI.mCol, before = {};
   const pg = $("#view .page");
   if (pg) { const r0 = pg.getBoundingClientRect(); $$("#view .pane.cur .m-day[data-row]").forEach(r => { const b = r.getBoundingClientRect(); if (b.bottom > r0.top && b.top < r0.bottom) before[r.dataset.row] = b.height; }); }
   UI.keepRow = rowAnchor(); UI.mCol = col;
-  // o dia do topo fica inteiro logo abaixo do cabeçalho (não some para cima quando os dias encolhem)
   const hd = $("#view .pane.cur .m-headrow"), hh = hd ? hd.offsetHeight : 0;
   if (UI.keepRow && UI.keepRow.off < hh) UI.keepRow.off = hh;
   renderAll();
@@ -3147,7 +2848,7 @@ function setMCol(col) {
     rows.push([r, h0, b.height]);
   });
   if (!rows.length) return;
-  pg2.style.overflowAnchor = "none"; // o dia do topo fica parado enquanto os outros crescem ou encolhem
+  pg2.style.overflowAnchor = "none";
   rows.forEach(([r, h0]) => { r.style.height = h0 + "px"; r.style.overflow = "hidden"; });
   void pg2.offsetHeight;
   rows.forEach(([r, , h1]) => { r.style.transition = "height .34s cubic-bezier(.2,.85,.25,1)"; r.style.height = h1 + "px"; });
@@ -3164,7 +2865,6 @@ function slidePager(pg, dir, then, dur) {
 }
 let PG = null;
 const moveTo = (p, x) => { if (p.solo) p.list.style.setProperty("--dx", `${x}px`); else p.track.style.transform = `translate3d(${-p.w + x}px,0,0)`; };
-/* saldos no celular: termina o deslize só da coluna do meio */
 function slideSolo(p, dir, then, dur) {
   const { pg, list, w } = p;
   pg.dataset.anim = "1"; list.style.setProperty("--pg-dur", `${dur || 480}ms`);
@@ -3175,7 +2875,6 @@ function slideSolo(p, dir, then, dur) {
   setTimeout(fin, (dur || 480) + 60);
 }
 $("#view").addEventListener("touchstart", e => {
-  // arrasto anterior que não terminou (a tela foi redesenhada no meio do toque): limpa antes de começar outro
   if (PG) {
     if (PG.raf) cancelAnimationFrame(PG.raf);
     if (PG.pg.isConnected && !PG.pg.dataset.anim) { if (PG.solo) PG.list.style.removeProperty("--dx"); else { PG.track.style.transition = ""; PG.track.style.transform = ""; } }
@@ -3201,7 +2900,7 @@ $("#view").addEventListener("touchmove", e => {
   e.preventDefault();
   const canP = PG.pg.dataset.prev === "1", canN = PG.pg.dataset.next === "1";
   let d = dx;
-  if ((d > 0 && !canP) || (d < 0 && !canN)) d = Math.sign(d) * Math.pow(Math.abs(d), 0.72); // resistência na ponta
+  if ((d > 0 && !canP) || (d < 0 && !canN)) d = Math.sign(d) * Math.pow(Math.abs(d), 0.72);
   const now = performance.now(); PG.v = (t.clientX - PG.lx) / Math.max(1, now - PG.lt); PG.lx = t.clientX; PG.lt = now;
   if (PG.solo) d = Math.max(-PG.w, Math.min(PG.w, d));
   PG.dx = d;
@@ -3216,7 +2915,6 @@ const pgEnd = () => {
   const dir = p.dx < 0 ? 1 : -1, allowed = dir > 0 ? p.pg.dataset.next === "1" : p.pg.dataset.prev === "1";
   const fling = Math.abs(p.v) > 0.3 && Math.sign(p.v) === Math.sign(p.dx) && Math.abs(p.dx) > 20;
   const commit = allowed && (Math.abs(p.dx) > p.w * 0.4 || fling);
-  // duração proporcional ao que falta andar e à velocidade do dedo: parece continuar o movimento
   const rest = commit ? p.w - Math.abs(p.dx) : Math.abs(p.dx);
   const dur = Math.max(220, Math.min(520, rest / Math.max(0.9, Math.abs(p.v)) ));
   if (p.solo) slideSolo(p, commit ? dir : 0, () => applyPager(p.pg.dataset.pager, dir), dur);
@@ -3237,7 +2935,6 @@ $("#view").addEventListener("wheel", e => {
   wheelPg = pg;
   pagerWheel(e, () => !pg.dataset.anim && !PG);
 }, { passive: false });
-
 $(".topbar").addEventListener("click", e => {
   if (e.target.closest("[data-mtoday]")) goToday();
   if (e.target.closest("[data-mgrid]")) goTab("horizonte");
@@ -3253,7 +2950,6 @@ function renderMobileChrome() {
     : mob && UI.tab !== "menu" && UI.tab !== "buscar" ? `<button class="m-cal" data-mtoday aria-label="ir para hoje, dia ${NOW.getDate()}"><span class="mc-body"><em>${["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][NOW.getMonth()]}</em><b class="num">${NOW.getDate()}</b></span></button>` : "";
   $(".topbar").hidden = mob && (UI.tab === "menu" || UI.tab === "buscar");
   document.body.classList.toggle("tab-menu", mob && UI.tab === "menu");
-  // altura útil do menu: do topo até onde começa a barra de abas
   if (mob && UI.tab === "menu") requestAnimationFrame(() => { const n = $("#bottom-nav"); if (n) document.documentElement.style.setProperty("--menu-h", Math.round(n.getBoundingClientRect().top) + "px"); });
   const bn = (tab, label, ic) => `<button class="bn ${UI.tab === tab || (tab === "saldos" && UI.tab === "horizonte") ? "active" : ""}" data-tab="${tab}" aria-label="${label}">${ic}<span>${label}</span></button>`;
   const nav = $("#bottom-nav");
@@ -3275,10 +2971,6 @@ $("#bottom-nav").addEventListener("click", e => {
   const t = e.target.closest("[data-tab]"); if (t) { goTab(t.dataset.tab); return; }
 });
 matchMedia("(max-width: 700px)").addEventListener?.("change", () => { $("#view").dataset.tab = ""; render(); });
-
-
-/* deslizar o dedo na barra de baixo: a pílula vira uma lente que segue o dedo (pulando o +),
-   a aba debaixo dela acende e a tela troca quando o dedo solta */
 const navDrag = { g: null, suppress: 0 };
 (() => {
   const nav = $("#bottom-nav");
@@ -3328,9 +3020,8 @@ const navDrag = { g: null, suppress: 0 };
   nav.addEventListener("pointerup", end);
   nav.addEventListener("pointercancel", end);
 })();
-
 function renderAll() {
-  lsSet("flux.mcol", UI.mCol); // abre sempre na última coluna escolhida
+  lsSet("flux.mcol", UI.mCol);
   $$("[data-logo]").forEach(el => { if (!el.firstChild) el.innerHTML = logoSVG(+el.dataset.logo || 32, el.dataset.label); });
   applyTheme();
   if (S.loaded || UI.signedOut) hideSplash();
@@ -3350,12 +3041,12 @@ function renderAll() {
   v.dataset.tab = vkey;
   const isBoard = UI.tab === "saldos" || UI.tab === "horizonte";
   const oldBars = UI.tab === "totais" && keep ? barWidths(v) : null;
-  if (UI.tab === "buscar" && keep && $("#bs-q", v)) updateBusca(); // não perde o que está sendo digitado
+  if (UI.tab === "buscar" && keep && $("#bs-q", v)) updateBusca();
   else v.innerHTML = isBoard ? (UI.tab === "horizonte" ? hzHeatHTML() : mob ? mobileMonthHTML() : saldosHTML(false)) : UI.tab === "totais" ? totaisHTML() : UI.tab === "buscar" ? buscaHTML() : menuHTML();
   fitPanes(v);
   const sc2 = $(".board,.page", v);
   if (pos && sc2) { sc2.scrollLeft = pos[0]; sc2.scrollTop = pos[1]; }
-  if (UI.keepRow && sc2) { // trocou de coluna: mantém o mesmo dia no topo
+  if (UI.keepRow && sc2) {
     const { d, off } = UI.keepRow; UI.keepRow = null;
     const row = $(`.pane.cur [data-row="${d}"]`, v);
     if (row) sc2.scrollTop += row.getBoundingClientRect().top - sc2.getBoundingClientRect().top - off;
@@ -3376,18 +3067,14 @@ function renderAll() {
   if (UI.tab === "totais") growBars(v, oldBars);
   if (PANEL.open) renderPanel();
   placeFab();
-  // ao abrir o app (ou entrar na conta), já vai direto para o dia de hoje
   if (UI.autoToday && S.loaded && UI.tab === "saldos" && !$("#auth")) {
     UI.autoToday = false;
-    // espera fontes e tela assentarem, para a animação sair lisa como a do botão
     const start = () => setTimeout(() => { if (UI.tab === "saldos") scrollToToday(true); }, 450);
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start, start);
   }
   maybeTutorial();
   pxApplyFlash();
 }
-/* barras de totais: ao redesenhar (trocar de mês, salvar algo), cada barra continua de onde estava
-   e só desliza até o valor novo, sem voltar do zero; do zero só ao entrar na aba */
 function barWidths(v) {
   const m = {};
   $$("[data-bk]", v).forEach(b => {
@@ -3408,7 +3095,6 @@ function growBars(v, old) {
   bars.forEach(b => b.classList.remove("no-tr"));
   requestAnimationFrame(() => bars.forEach(b => { if (b.isConnected) b.style.width = b.dataset.w + "%"; }));
 }
-/* ================= animações de entrada ================= */
 function stagger(els, step = 38, max = 18) {
   els.slice(0, max).forEach((el, i) => { el.style.setProperty("--i", i); el.classList.remove("rise"); void el.offsetWidth; el.classList.add("rise"); });
 }
@@ -3427,12 +3113,9 @@ function countUp(root, force) {
     const from = force ? 0 : (LAST_COUNT[key] ?? to);
     LAST_COUNT[key] = to;
     if (from === to) return;
-    // valor que rola: cada número gira até o novo
     odoPut(el, brl(from)); requestAnimationFrame(() => requestAnimationFrame(() => el.isConnected && odoPut(el, brl(to))));
   });
 }
-// o + fica sempre 14px acima do fim da área de conteúdo (acima da barra de totais do mês, quando ela existe).
-// só aparece depois que dados e fontes assentaram, já na posição certa, para não "pular" ao abrir o app
 let FAB_FONTS = !document.fonts || document.fonts.status === "loaded";
 if (!FAB_FONTS) document.fonts.ready.then(() => { FAB_FONTS = true; placeFab(); });
 function placeFab() {
@@ -3446,8 +3129,6 @@ function placeFab() {
 if (window.ResizeObserver) { const ro = new ResizeObserver(() => placeFab()); requestAnimationFrame(() => { const n = $("#bottom-nav"); if (n) ro.observe(n); ro.observe($("#view")); }); }
 if (window.ResizeObserver) { const rp = new ResizeObserver(() => placeTabPills()); rp.observe($("#bottom-nav")); rp.observe($("#sidebar")); }
 window.addEventListener("resize", () => placeFab());
-
-/* ================= saldos / horizonte ================= */
 function saldosHTML(horizon) {
   let h = `<div class="board" id="board"><div class="board-row">`;
   const a = horizon ? CUR : UI.bStart, b = horizon ? HZ_END : UI.bEnd;
@@ -3482,7 +3163,6 @@ function boardAct(el) {
   else if (act === "cell") openPanel(d, [el.dataset.t]);
   else if (act === "saldo") { if (isMobile() && el.classList.contains("m-saldo")) flipOpen(el, () => openPanel(d, null)); else openPanel(d, null); }
 }
-/* o saldo vira o dia: a pílula cresce até ocupar a tela e a lista do dia nasce dela */
 function flipOpen(el, then) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return then();
   const r = el.getBoundingClientRect(), cs = getComputedStyle(el), f = document.createElement("div");
@@ -3508,8 +3188,6 @@ $("#view").addEventListener("keydown", e => {
   const a = e.target.closest("[data-act]");
   if (a && a.closest(".mtable tbody, .m-list, .hz")) { e.preventDefault(); boardAct(a); }
 });
-
-/* ================= saldos no celular: um mês, só vertical ================= */
 const mSaldoCls = v => Math.abs(v) < 0.005 ? "m-zero" : v > 0 ? "m-pos" : "m-neg";
 const COL_ORDER = ["all", ...TYPE_ORDER];
 function mobileMonthHTML() {
@@ -3517,7 +3195,6 @@ function mobileMonthHTML() {
   const cols = [COL_ORDER[(i - 1 + L) % L], UI.mCol, COL_ORDER[(i + 1) % L]];
   return `<div class="page page-flush"><div class="pager solo" data-pager="col" data-prev="1" data-next="1"><div class="track"><div class="pane cur">${mMonthInner(cols)}</div></div></div></div>`;
 }
-/* cols = [anterior, atual, próxima]: dia e saldos aparecem uma vez; só a coluna do meio leva as três, lado a lado */
 function mMonthInner(cols) {
   const mi = UI.tMonth, y = miY(mi), m = miM(mi), n = dim(y, m), c = calc(), col = cols[1];
   const types = k => k === "all" ? TYPE_ORDER : [k];
@@ -3538,9 +3215,6 @@ function mMonthInner(cols) {
   }
   return h + `</div>`;
 }
-/* celular: segurar o dedo numa célula abre o lançamento daquele tipo e dia */
-// lpFired vale só para o toque que segurou: zera em todo toque novo e logo no fim dele,
-// senão os toques seguintes ficavam travados (nada abria nas abas até fechar o app)
 let lpT = null, lpFired = false, lpXY = null, lpAt = 0;
 $("#view").addEventListener("touchstart", e => {
   lpFired = false;
@@ -3555,15 +3229,11 @@ $("#view").addEventListener("touchend", e => { lpCancel(); if (lpFired) { e.prev
 $("#view").addEventListener("touchcancel", () => { lpCancel(); lpFired = false; });
 $("#view").addEventListener("click", e => { if (Date.now() - lpAt < 700 && e.target.closest(".m-cell")) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 $("#view").addEventListener("contextmenu", e => { if (e.target.closest(".m-cell")) e.preventDefault(); });
-
-/* horizonte no celular: 3 meses lado a lado, só a coluna de saldos */
 const hzCls = v => Math.abs(v) < 0.005 ? "h-zero" : v > 0 ? "h-pos" : v > -NEG_SMALL ? "h-neg1" : "h-neg2";
-/* ícone do horizonte: sol nascendo atrás da linha, em dois tons do lilás do app */
 function gridIcon() {
   return `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 21a8 8 0 0 1 16 0z" fill="var(--hz-soft)"/><path d="M16 6v3M7 10.5l2 2M25 10.5l-2 2" stroke="var(--cal-l)" stroke-width="2.4" stroke-linecap="round"/><path d="M4 22h24" stroke="var(--cal-l)" stroke-width="2.6" stroke-linecap="round"/><path d="M9 26.5h14" stroke="var(--hz-soft)" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 }
 function hzStart() { return Math.max(CUR, Math.min(UI.hzS, HZ_END - 2)); }
-/* ===== horizonte: cada mês vira um calendário e a cor de cada dia é o saldo (mês atual + 11) ===== */
 function hzHeatHTML() {
   const c = calc(), ms = []; for (let mi = CUR; mi <= Math.min(MAX_MI, CUR + 11); mi++) ms.push(mi);
   let mx = 1; for (const mi of ms) { const y = miY(mi), m = miM(mi); for (let d = 1; d <= dim(y, m); d++) mx = Math.max(mx, c.saldo[`${y}-${pad(m + 1)}-${pad(d)}`] ?? 0); }
@@ -3593,7 +3263,6 @@ function hzFocus(v, ds) {
   $$(".hzh-d.hov", pg).forEach(x => x.classList.remove("hov"));
   if (!ds) { hzWeek(null); tip.classList.remove("on"); return; }
   const b = $(`.hzh-d[data-hzd="${ds}"]`, pg); if (!b) return;
-  // computador: a semana acende (como ao passar o mouse); celular: só o dia em destaque, o mês inteiro abre tocando no nome
   b.classList.add("sel"); if (isMobile()) b.classList.add("hov"); else hzWeek(b);
   const val = calc().saldo[ds] ?? 0, d = parse(ds);
   $("small", tip).textContent = `${WDL[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
@@ -3610,7 +3279,6 @@ $("#view").addEventListener("click", e => {
   if (d) { if (d.classList.contains("sel")) { hzFocus($("#view"), null); openPanel(d.dataset.hzd, null); } else hzFocus($("#view"), d.dataset.hzd); return; }
   hzFocus($("#view"), null);
 });
-/* horizonte no computador: ao passar o mouse, a semana inteira mostra os saldos */
 function hzWeek(d) {
   const v = $("#view");
   $$(".hzh-g.wk", v).forEach(g => { if (!d || g !== d.closest(".hzh-g")) { g.classList.remove("wk"); $$(".hzh-d.wkon", g).forEach(x => x.classList.remove("wkon", "hov")); } });
@@ -3622,18 +3290,16 @@ function hzWeek(d) {
 $("#view").addEventListener("mouseover", e => {
   if (isMobile() || UI.tab !== "horizonte" || !matchMedia("(hover: hover)").matches) return;
   const t = e.target.closest && e.target.closest(".hzh-d, .hzh-g");
-  if (t && !t.classList.contains("hzh-d")) return; // espaço entre os dias: mantém o dia que estava
+  if (t && !t.classList.contains("hzh-d")) return;
   hzWeek(t);
 });
 $("#view").addEventListener("mouseleave", () => { if (!isMobile() && matchMedia("(hover: hover)").matches) hzWeek(null); });
-/* barra dos meses: a pílula desliza até o mês, e a barra rola sozinha para deixá-lo no meio */
 const HZL = { lock: null, t: 0, cur: -1 };
 function hzSync(i, anim) {
   const pg = $("#view .hzh"); if (!pg) return;
   const bar = $(".hzh-chips", pg), lens = $(".hzh-lens", bar); if (!bar || !lens) return;
   if (i == null) i = Math.max(0, HZL.cur < 0 ? 0 : HZL.cur);
   const bs = $$("[data-hzm]", bar), b = bs[i]; if (!b) return;
-  // a pílula e a cópia escura dos nomes andam juntas, com o mesmo tempo: o nome escurece só na parte que a pílula cobre
   const ink = $(".hzh-ink", bar), L = b.offsetLeft, w = b.offsetWidth, W = bar.scrollWidth;
   const clip = `inset(0px ${W - L - w}px 0px ${L}px round 999px)`;
   if (!anim) { lens.style.transition = "none"; if (ink) ink.style.transition = "none"; bar.classList.add("ready"); }
@@ -3651,7 +3317,6 @@ $("#view").addEventListener("scroll", e => {
   $$(".hzh-m", pg).forEach((m, i) => { if (m.offsetTop <= top) cur = i; });
   if (cur !== HZL.cur) hzSync(cur, true);
 }, true);
-
 function mobileHorizonHTML() {
   const s = hzStart();
   return pagerHTML("hz", [s - 3 >= CUR ? s - 3 : null, s, s + 3 <= HZ_END - 2 ? s + 3 : null], hzInner);
@@ -3680,9 +3345,6 @@ $("#view").addEventListener("click", e => {
     width: 230, onMount: el => el.addEventListener("click", ev => { const o = ev.target.closest("[data-col]"); if (o) { closePopover(); setMCol(o.dataset.col); } })
   });
 });
-
-/* ================= totais ================= */
-// barra economias ÷ entradas (padrão de barra do site); "full" ocupa a largura toda
 const ecBar = (pct, full, mi) => `<div class="formula ecbar ${full ? "full" : ""}">${ti("economia")}<div class="bar" role="progressbar" aria-label="economias sobre entradas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i data-w="${Math.min(100, Math.max(0, pct))}"${mi != null ? ` data-bk="${mi}:ec"` : ""}></i></div>${ti("entrada")}</div>`;
 function fx(...parts) { return `<div class="formula" aria-hidden="true">${parts.join("")}</div>`; }
 const op = s => `<span>${s}</span>`;
@@ -3698,7 +3360,6 @@ function totaisInner(mi) {
   const pct = st.econPct;
   const ecS = st.econVal <= 0 ? ["nada guardado", ""] : pct < 20 ? ["abaixo do ideal", "bad"] : pct <= 30 ? ["dentro do ideal", "good"] : ["acima do ideal", "good"];
   const cvS = Math.abs(st.custo) < 0.005 ? ["zerado", ""] : st.custo <= st.custoBase ? ["dentro da renda", "good"] : ["acima da renda", "bad"];
-  /* tocar no cálculo abre a conta e o mês anterior; "todos os meses" leva para a tela detalhada */
   const pm = mi - 1 >= MIN_MI ? mi - 1 : null, pv = pm != null ? monthStats(pm) : null, pName = pm != null ? MONTHS[miM(pm)] : "";
   const chip = (txt, good) => `<span class="cmp ${good == null ? "" : good ? "good" : "bad"}">${txt}</span>`;
   const rel = (cur, old, upGood) => { if (!pv || Math.abs(old) < 0.005) return ""; const d = Math.round((cur - old) / Math.abs(old) * 100); return chip(`${d > 0 ? "+" : ""}${d}%`, d === 0 ? null : (d > 0) === upGood); };
@@ -3706,7 +3367,6 @@ function totaisInner(mi) {
   const calcCard = (key, opts) => {
     const { title = CALCS[key].t, formula = "", first = "", value, s = null, extra = "", num = null, cmp = "" } = opts;
     const open = UI.calcOpen.has(key);
-    /* a primeira informação (conta ou barra) fica logo abaixo do título, ao lado do status */
     const cf = first ? `<div class="cf show">${first}</div>` : formula ? `<div class="cf">${formula}</div>` : "";
     return `<div class="card calc ${open ? "open" : ""}" data-ctog="${key}" role="button" tabindex="0" aria-expanded="${open}" aria-label="${title}"><h3>${title}</h3>${cf}<div class="big num" ${num != null ? `data-count="${num}"` : ""}>${value}</div>${s ? `<span class="status ${s[1]}">${s[0]}</span>` : ""}${extra}
       <div class="xp" aria-hidden="${!open}">${cmp}<button class="xgo" data-calc="${key}">todos os meses${I.right}</button></div></div>`;
@@ -3720,7 +3380,6 @@ function totaisInner(mi) {
   h += calcCard("custo", { formula: fx(ti("saida"), op("+"), ti("diario"), op("+"), ti("cartao"), op("+"), ti("prev")), value: brl(st.custo), s: cvS, num: st.custo, cmp: cmpLine(`em ${pName} ${pv ? brl(pv.custo) : ""}`, rel(st.custo, pv && pv.custo, false)) });
   h += calcCard("diarioMedio", { title: "diário", formula: fx(ti("diario"), op("/"), op(`${st.diarioDias}`)), value: `${brl(st.diarioTot)}${PT > 0.004 ? `<span class="big-of"> / ${brl(PT)}</span>` : ""}`, extra: diarioChart(mi, PT),
     cmp: cmpLine(`média por dia ${brl(st.diarioMedio)} · ${pName} ${pv ? brl(pv.diarioMedio) : ""}`, rel(st.diarioMedio, pv && pv.diarioMedio, false)) });
-  /* movimentações do mês: barras deitadas; tocar acende o tipo e o valor de cima rola; tocar de novo abre a lista */
   const mvTot = r2(TYPE_ORDER.reduce((a, t) => a + (st.all[t] || 0), 0)), mvMax = Math.max(1, ...TYPE_ORDER.map(t => st.all[t] || 0));
   h += `</div></div><div class="mvb" data-mvtot="${mvTot}"><h2 class="section-title">movimentações do mês</h2><div class="mvb-h"><span class="mvb-l">total do mês</span><b class="num mvb-v">${brl(mvTot)}</b></div><div class="list">`;
   for (const t of TYPE_ORDER) h += `<button class="row mvb-r" data-mlist="${t}" data-mv="${st.all[t] || 0}"><span class="mvb-top">${ti(t, true)}<span class="grow">${TYPES[t].label}</span><span class="val num">${brl(st.all[t])}</span>${I.chev}</span><span class="mvb-t" aria-hidden="true"><i data-w="${((st.all[t] || 0) / mvMax * 100).toFixed(1)}" data-bk="${mi}:${t}" style="background:var(--c-${t})"></i></span></button>`;
@@ -3729,7 +3388,6 @@ function totaisInner(mi) {
   h += `<div><h2 class="section-title">previsão de diário do mês</h2><div class="list"><button class="row" data-openprev aria-label="previsão de diário: ${pdays} ${pdays === 1 ? "dia" : "dias"}, ${brl(st.P)}">${ti("prev", true)}<span class="grow">previsão de diário <span class="pv-x num">x${pdays}</span></span><span class="val num">${brl(st.P)}</span>${I.chev}</button></div></div>`;
   return h + `</div>`;
 }
-/* ritmo do diário: diário lançado no mês, somado dia a dia, contra a linha da previsão de diário do mês */
 function diarioChart(mi, PT) {
   const days = dim(miY(mi), miM(mi)), first = miFirst(mi);
   const upto = mi < CUR ? days : mi > CUR ? 0 : NOW.getDate();
@@ -3760,7 +3418,6 @@ function mvFocus(row) {
 function toggleCalc(card) {
   const key = card.dataset.ctog, open = !UI.calcOpen.has(key);
   if (open) UI.calcOpen.add(key); else UI.calcOpen.delete(key);
-  // vale para os meses ao lado também (o pager desenha os três)
   $$(`[data-ctog="${key}"]`).forEach(c => { c.classList.toggle("open", open); c.setAttribute("aria-expanded", open); $(".xp", c)?.setAttribute("aria-hidden", !open); });
 }
 $("#view").addEventListener("keydown", e => {
@@ -3778,11 +3435,7 @@ $("#view").addEventListener("click", e => {
   if (ml) openMonthScreen(UI.tMonth, ml.dataset.mlist);
   const box = e.target.closest(".mvb"); if (box || e.target.closest(".page")) mvFocus(null);
 });
-
-
-/* ================= painel do dia / movimentações do mês (tela cheia) ================= */
 const PANEL = { open: false, mode: "day", date: TODAY, mi: CUR, filter: null };
-// only: id de um lançamento para mostrar só ele no dia (resultado da busca)
 function openPanel(date, types, only) {
   Object.assign(PANEL, { open: true, mode: "day", calc: null, calcF: null, date, only: only || null, filter: types && types.length === 1 ? types[0] : null });
   renderPanel();
@@ -3826,14 +3479,11 @@ function openCalcMonth(key, mi) {
   renderPanel();
 }
 function backToCalc() { const key = PANEL.calcF; openCalcScreen(key, miY(PANEL.mi)); }
-// filtro de cálculo: só os ícones dos tipos que entram na conta
 function calcFilterBar(key) {
   const ics = CALC_TYPES[key].map(t => ti(t)).join("") + (CALC_PREV[key] ? ti("prev") : "");
   return `<div class="pbar pfilt" role="note" aria-label="entram na conta de ${CALCS[key].t}"><span class="pf-l">entram na conta:</span><span class="pf-i">${ics}</span></div>`;
 }
 function closePanel() { PANEL.open = false; $("#drawer-root").innerHTML = ""; }
-// repetição em versão curta, para as listas (cabe embaixo do valor)
-/* como a regra do dia aparece (curta nas listas, completa no detalhe) */
 function ruleText(tx, short) {
   const r = tx.rep || "none", rule = txRule(tx);
   if (rule === "same") return "";
@@ -3858,7 +3508,6 @@ function repText(x) {
   return ruleText(x.tx, false) || (r === "none" ? "" : REP_LABEL[r]);
 }
 const ddmm = s => s.slice(8, 10) + "/" + s.slice(5, 7);
-// gasto no cartão: nome do cartão na linha de baixo, ao lado da data
 const pendIco = tx => isPending(tx.id) ? `<span class="pend" aria-label="salvo no aparelho">${CLOUD_OFF}</span>` : "";
 function txCard(tx) { return tx.type === "cartao" && cardName(tx.cardId) ? esc(cardName(tx.cardId)) : ""; }
 function itemHTML(x) {
@@ -3908,7 +3557,6 @@ function renderPanel() {
     const items = !S.loaded ? `<div class="skel"></div><div class="skel"></div><div class="skel"></div>`
       : list.length || prevRow ? `<div class="lrows casc">${list.map(itemHTML).join("")}${prevRow}</div>`
       : `<div class="empty"><button class="plus" data-padd aria-label="adicionar movimentação">${I.plus.replace("<svg", '<svg width="26" height="26"')}</button><span>sem movimentações por aqui.<br>toque no + para adicionar.</span></div>`;
-    // saldo no fim do dia, no topo da lista do dia (o valor rola quando muda)
     const dsal = day && !PANEL.calcF && S.loaded ? `<div class="dsal"><small>saldo no fim do dia</small><div class="amt num ${(calc().saldo[PANEL.date] ?? 0) < -0.004 ? "neg" : ""}"><sup>R$</sup><span data-dsal></span></div></div>` : "";
     body = `${dsal}${PANEL.calcF ? calcFilterBar(PANEL.calcF) : day && PANEL.only ? `<div class="pbar" style="padding:0;height:10px" aria-hidden="true"></div>` : `<div class="pbar">${dd}</div>`}${items}`;
   }
@@ -3955,20 +3603,15 @@ $("#drawer-root").addEventListener("click", e => {
     const types = PANEL.calcF ? CALC_TYPES[PANEL.calcF] : PANEL.filter ? [PANEL.filter] : TYPE_ORDER;
     return openQuick({ date, type: types.includes("diario") ? "diario" : types[0] });
   }
-  // tocar no lançamento abre direto o formulário (sem tela de detalhes)
   const it = t.closest("[data-item]");
   if (it) { const tx = S.txs.find(x => x.id === it.dataset.item); if (tx) openForm({ tx, occ: it.dataset.date }); }
 });
-// iOS só aplica :active em toques quando existe um ouvinte de toque na página
 document.addEventListener("touchstart", () => { }, { passive: true });
 function animateSlideEl(el, dir) { el.classList.remove("slide-l", "slide-r"); void el.offsetWidth; el.classList.add(dir > 0 ? "slide-l" : "slide-r"); }
-
-/* ===== repetições: escolher o alcance (somente esta, esta e as próximas, todas) ===== */
 function occInfo(tx, date) { let r = null; expand(tx, date, date, (d, v, n, t, b) => { r = { date: d, value: v, n, total: t, base: b }; }); return r; }
 function nextOccDate(tx, date) { let r = null; expand(tx, ymd(addDays(parse(date), 1)), miLast(MAX_MI), d => { r = d; return false; }); return r; }
 const dayDiff = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
 const shiftDate = (s, n) => ymd(addDays(parse(s), n));
-/* linha de bolinhas: as repetições em volta da tocada, acesas conforme o alcance */
 function scopeDots(tx, date) {
   if (!tx || !date) return null;
   const prev = []; expand(tx, tx.date, ymd(addDays(parse(date), -1)), d => { prev.push(d); });
@@ -3991,7 +3634,6 @@ function scopeModal({ title, kind, labels, tx, date }) {
 function chooseScope({ title, tx, date }) {
   return scopeModal({ title, kind: "save", tx, date, labels: ["salvar somente nesta", "salvar nesta e nas próximas", "salvar em todas"] });
 }
-// apagar algo que se repete: três opções diretas, cada uma mostra quais repetições afeta
 function chooseDelScope(hasNext, tx, date) {
   return scopeModal({ title: "apagar repetições", kind: "del", tx, date, labels: ["apagar somente esta", "apagar esta e as próximas", "apagar todas"] });
 }
@@ -4013,8 +3655,6 @@ async function deleteOcc(tx, date) {
   afterDelete();
 }
 function afterDelete() { if (PANEL.open) renderPanel(); }
-
-/* ================= formulário adicionar / editar ================= */
 function parseMoney(str) { const dg = String(str).replace(/\D/g, ""); return dg ? parseInt(dg, 10) / 100 : 0; }
 function openForm({ type = "saida", date = TODAY, tx = null, occ = null, pre = {} } = {}) {
   closePopover();
@@ -4028,14 +3668,11 @@ function openForm({ type = "saida", date = TODAY, tx = null, occ = null, pre = {
     count: tx.count || 2, installments: tx.installments || 2, tags: [...(tx.tags || [])], cardId: tx.cardId || "",
     mday: txRule(tx), nth: tx.nth || 5, aday: tx.aday || (txRule(tx) !== "same" && oi ? +oi.base.slice(8) : +occD.slice(8)),
   } : { value: pre.value || 0, resg: false, type, desc: pre.desc || "", date, rep: "none", until: "forever", count: 2, installments: 2, tags: [], cardId: type === "cartao" ? defCardId() : "", mday: "same", nth: 5, aday: +date.slice(8) };
-  /* com regra de dia útil, a data do formulário é a data-base (antes de passar para o dia útil) */
   if (edit && txRule(tx) !== "same" && oi && oi.base) f.date = oi.base;
   const MONTHLY = () => f.rep === "monthly" || f.rep === "installment";
   const RULES = () => f.rep === "daily" ? ["same", "biz"] : MONTHLY() ? ["same", "biz", "prev", "nth"] : ["weekly", "yearly"].includes(f.rep) ? ["same", "biz", "prev"] : ["same"];
   const isRule = () => f.mday !== "same" && RULES().includes(f.mday);
-  /* data escolhida à mão numa repetição: vale exatamente essa data, sem passar pela regra do dia */
   let manualDate = false;
-  /* data real conforme a regra do dia */
   const effDate = ds => manualDate ? ds : ruleDate(ds);
   const ruleDate = ds => {
     if (!isRule()) return ds;
@@ -4089,7 +3726,7 @@ function openForm({ type = "saida", date = TODAY, tx = null, occ = null, pre = {
     b.textContent = edit ? "salvar alterações" : f.type === "economia" && f.resg ? "resgatar economia" : TYPES[f.type].btn;
   }
   draw();
-  if (!edit) $("#f-val", el)?.focus({ preventScroll: true }); // ao abrir um lançamento novo, o teclado já vem no valor
+  if (!edit) $("#f-val", el)?.focus({ preventScroll: true });
   el.addEventListener("input", e => {
     if (e.target.id === "f-val") {
       f.value = parseMoney(e.target.value);
@@ -4129,7 +3766,7 @@ function openForm({ type = "saida", date = TODAY, tx = null, occ = null, pre = {
     }
     if (t.closest("#f-rep")) listSheet("repetição", Object.keys(REP_LABEL).map(k => [k, REP_LABEL[k], ""]), f.rep, k => {
       const wasM = MONTHLY(), was = f.rep; f.rep = k;
-      if (k !== was && !(wasM && MONTHLY())) f.mday = "same"; // a regra do dia muda de sentido entre repetições diferentes
+      if (k !== was && !(wasM && MONTHLY())) f.mday = "same";
       draw();
     });
     if (t.closest("#f-until")) {
@@ -4171,8 +3808,7 @@ function openForm({ type = "saida", date = TODAY, tx = null, occ = null, pre = {
     if (!s) return;
     m.close();
     const n = oi ? oi.n : 1, now = Date.now();
-    const bDelta = dayDiff(oi && oi.base ? oi.base : occD, f.date); // quanto a data-base mudou
-    /* nova primeira repetição a partir da data-base de uma ocorrência: devolve data real e data-base */
+    const bDelta = dayDiff(oi && oi.base ? oi.base : occD, f.date);
     const fromBase = b => { const nb = shiftDate(b, bDelta); return { date: ruleDate(nb), bdate: shifts ? nb : null }; };
     const ruleKey = o => `${txRule(o)}|${o.nth || ""}|${o.aday || ""}`;
     const old = stripId(tx);
@@ -4196,7 +3832,6 @@ function openForm({ type = "saida", date = TODAY, tx = null, occ = null, pre = {
     if (PANEL.open) renderPanel();
   }
 }
-
 function datePicker(anchor, value, onPick) {
   closePopover();
   let sel = value, cur = parse(value), vy = cur.getFullYear(), vm = cur.getMonth();
@@ -4226,7 +3861,6 @@ function datePicker(anchor, value, onPick) {
     if (e.target.closest("[data-dsave]")) { s.close(); onPick(sel); }
   });
 }
-// escolher o cartão do lançamento (ou cadastrar um na hora, só com o nome)
 function cardSheet(cur, onPick) {
   const s = openSheet({ title: "cartão", body: `${S.cards.length ? `<div class="slist">${cardsSorted().map(c => `<button class="sitem ${c.id === cur ? "on" : ""}" data-card="${c.id}"><span class="si-ico">${ti("cartao", true)}</span><span class="si-txt"><b class="ellip">${esc(c.name)}</b></span></button>`).join("")}</div>` : ""}
     <div class="sheet-new"><button class="btn block primary" data-newcard>${S.cards.length ? "novo cartão" : "adicionar cartão"}</button></div>` });
@@ -4237,9 +3871,6 @@ function cardSheet(cur, onPick) {
 }
 const cardsSorted = () => [...S.cards].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 const cardName = id => (S.cards.find(c => c.id === id) || {}).name || "";
-
-
-/* ================= aba buscar: busca de movimentações + mensagens da semana ================= */
 const BI = {
   warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
   down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/></svg>',
@@ -4285,7 +3916,6 @@ function bsItem(x) {
 }
 function bsResultsHTML(list) {
   if (!list.length) return `<div class="empty bs-none"><span>nada encontrado para "${esc(UI.bsQ.trim())}".<br>tente outro nome ou outro período.</span></div>`;
-  // "sem data para acabar": no futuro mostra só os próximos 12 meses e, no resumo, o valor por mês em vez de um total de 5 anos
   const isInf = tx => { const r = tx.rep || "none"; return r !== "none" && r !== "installment" && tx.until !== "count" && !tx.endBefore; };
   const futAll = list.filter(x => x.date > TODAY), lim = miLast(CUR + 11);
   const fut = futAll.filter(x => !isInf(x.tx) || x.date <= lim).sort((a, b) => a.date.localeCompare(b.date));
@@ -4310,10 +3940,9 @@ function bsResultsHTML(list) {
   };
   return h + group("fut", "próximas", fut, 2) + group("past", L[2], past, 10);
 }
-/* mensagens: valores sempre ao vivo; o assunto troca toda semana */
 function bsWeek() { return Math.floor((Date.UTC(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()) / 864e5 + 3) / 7); }
 function bsInsights() {
-  const bm = v => `<span class="bs-v">${brl(v)}</span>`; // valor nunca quebra no meio (nem depois do sinal de menos)
+  const bm = v => `<span class="bs-v">${brl(v)}</span>`;
   const m = (kind, icon, html, go) => ({ kind, icon, html, go });
   const sum = arr => r2(arr.reduce((a, x) => a + x.value, 0));
   const OUT = ["saida", "diario", "cartao"];
@@ -4328,7 +3957,6 @@ function bsInsights() {
   }
   const monthOcc = occs(miFirst(CUR), monthEnd), todayOcc = occs(TODAY, TODAY);
   const nextIn = occs(tomorrow, miLast(CUR + 2)).filter(x => x.tx.type === "entrada").sort((a, b) => a.date.localeCompare(b.date))[0];
-  /* relevância: 1 = pede atenção agora (sempre entra); 2 = útil para o mês atual (troca toda semana); 3 = só completa se faltar assunto */
   const pool = [
     [1, "hoje", () => { const g = todayOcc.filter(x => OUT.includes(x.tx.type) && x.tx.type !== "diario").sort((a, b) => b.value - a.value)[0]; return g ? m("info", BI.receipt, `hoje sai <b class="bs-nm">${esc(g.tx.desc)}</b>, de <b>${bm(g.value)}</b>.`, { item: g }) : null; }],
     [1, "hoje", () => { const g = todayOcc.filter(x => x.tx.type === "entrada").sort((a, b) => b.value - a.value)[0]; return g ? m("good", BI.inc, `hoje entra <b class="bs-nm">${esc(g.tx.desc)}</b>, de <b>${bm(g.value)}</b>.`, { item: g }) : null; }],
@@ -4351,7 +3979,6 @@ function bsInsights() {
     [3, "economia", () => { const v = sum(occs(miFirst(MIN_MI), TODAY).filter(x => x.tx.type === "economia")); return v > 0.004 ? m("good", BI.guardar, `sua reserva está em <b>${bm(v)}</b>, somando o que já foi guardado e resgatado.`, { month: "economia" }) : null; }],
     [3, "saldo", () => urgent ? null : m("good", BI.wallet, "nenhum dia com saldo <b>negativo</b> nos próximos 12 meses.", { tab: "horizonte" })],
   ];
-  /* uma frase por assunto: as 3 sempre falam de coisas diferentes */
   const got = S.txs.length ? pool.map(([t, c, f]) => [t, c, f()]).filter(x => x[2]) : [];
   const out = urgent ? [urgent] : [], used = new Set(urgent ? ["saldo"] : []);
   const take = x => { if (out.length < 3 && !used.has(x[1])) { out.push(x[2]); used.add(x[1]); } };
@@ -4427,8 +4054,6 @@ $("#view").addEventListener("click", e => {
   const it = t.closest("[data-item]");
   if (it) { $("#bs-q")?.blur(); openPanel(it.dataset.date, null, it.dataset.item); }
 });
-
-/* ================= telas cheias do menu (previsão, cartões, perfil, aparência) ================= */
 const SI = {
   cardAdd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11V7.5A2.5 2.5 0 0 0 18.5 5h-13A2.5 2.5 0 0 0 3 7.5v9A2.5 2.5 0 0 0 5.5 19H13"/><path d="M3 10h18M19 15v6M16 18h6"/></svg>',
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.4A8.5 8.5 0 1 1 10.6 3.5a6.6 6.6 0 0 0 9.9 9.9z"/></svg>',
@@ -4445,7 +4070,6 @@ function syncScreens() {
   if (SCREENS.length && !scrOv) { scrOv = document.createElement("div"); scrOv.className = "scr-ov"; scrOv.onclick = () => SCREENS.length && SCREENS[SCREENS.length - 1].close(); screenRoot().prepend(scrOv); }
   if (!SCREENS.length && scrOv) { scrOv.remove(); scrOv = null; }
 }
-/* abre uma tela cheia por cima, com seta de voltar, título e um botão opcional à direita */
 function openScreen({ title, right = "", body = "", onMount, refresh }) {
   closePopover();
   const el = document.createElement("section");
@@ -4459,7 +4083,7 @@ function openScreen({ title, right = "", body = "", onMount, refresh }) {
       const i = modals.indexOf(api); if (i >= 0) modals.splice(i, 1);
       const j = SCREENS.indexOf(api); if (j >= 0) SCREENS.splice(j, 1);
       closePopover(); syncScreens();
-      if (el.style.transform) { el.remove(); return; } // já saiu deslizando com o dedo
+      if (el.style.transform) { el.remove(); return; }
       el.classList.add("out"); setTimeout(() => el.remove(), 340);
     },
     setBody(html) { $(".scr-body", el).innerHTML = html; },
@@ -4471,11 +4095,9 @@ function openScreen({ title, right = "", body = "", onMount, refresh }) {
   return api;
 }
 function refreshScreens() { SCREENS.forEach(s => { if (s.refresh) s.refresh(); }); }
-// linha de lista no padrão das telas: ícone, texto, valor e seta
 function srow({ attr = "", ico = "", main, sub = "", val = "", chev = true, cls = "" }) {
   return `<button class="srow ${sub ? "stack" : ""} ${cls}" ${attr}>${ico ? `<span class="sico">${ico}</span>` : ""}<span class="grow"><span class="srow-main ellip">${main}</span>${sub ? `<span class="srow-sub">${sub}</span>` : ""}</span>${val ? `<span class="srow-val num">${val}</span>` : ""}${chev ? I.chev : ""}</button>`;
 }
-/* erro sem janela: o campo treme, a linha fica vermelha e a frase abre o próprio espaço embaixo; some ao corrigir */
 function fieldErr(target, msg) {
   if (!target) return;
   const box = target.classList && (target.classList.contains("ferr-slot") || target.classList.contains("lfield") || target.classList.contains("frow")) ? target : target.closest(".lfield,.frow,.ferr-slot") || target;
@@ -4489,7 +4111,6 @@ function fieldErr(target, msg) {
   const clear = () => { er.classList.remove("on"); box.classList.remove("has-err"); inp && inp.removeEventListener("input", clear); };
   if (inp) inp.addEventListener("input", clear); else setTimeout(clear, 3000);
 }
-/* valor que rola: cada dígito é uma coluna de 0 a 9 que gira até o número novo */
 function odoPut(el, str) {
   if (!el) return; str = String(str).replace(/ /g, "\u00a0");
   if (el.dataset.odo === str) return;
@@ -4503,7 +4124,6 @@ function odoPut(el, str) {
   }
   [...str].forEach((ch, k) => { const c = el.children[k]; if (c.firstElementChild) { c.firstElementChild.textContent = ch; c.lastElementChild.style.transform = `translateY(calc(${ch} * -1.2em))`; } else c.textContent = ch; });
 }
-/* botão que mostra o que está acontecendo: encolhe e gira enquanto salva, vira "salvo" e só então a tela fecha */
 async function busyBtn(btn, work, done = "salvo") {
   if (!btn || btn.classList.contains("busy")) return;
   const w = btn.offsetWidth, html = btn.innerHTML;
@@ -4530,8 +4150,6 @@ function bindEyes(el) {
 function bindMoney(el, id) {
   el.addEventListener("input", e => { if (e.target.id === id) { const v = parseMoney(e.target.value); e.target.value = v ? fmt(v) : ""; } });
 }
-
-/* ================= menu ================= */
 const MENU = [
   ["perfil", "editar perfil", "user"],
   ["prev", "previsão de diário", null],
@@ -4541,7 +4159,6 @@ const MENU = [
   ["sair", "sair", "out"],
 ];
 const SIGN_IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>';
-/* foto ou inicial do perfil */
 function avatarHTML(cls = "") {
   const p = prof(), ini = (p.nome || "você").trim().charAt(0).toUpperCase();
   return `<span class="av ${cls}" aria-hidden="true">${p.photo ? `<img src="${p.photo}" alt="">` : ini}</span>`;
@@ -4563,13 +4180,10 @@ $("#view").addEventListener("click", e => {
   const b = e.target.closest("[data-menu]"); if (!b) return;
   ({ relogin: () => window.fluxRelogin && window.fluxRelogin(), perfil: openProfile, prev: openPrevScreen, cartoes: openCards, aparencia: openAppearance, ajuda: () => openTutorial(false), instalar: openInstall, contato: () => { location.href = "mailto:eduardolevy.it@gmail.com?subject=" + encodeURIComponent("FLUX: fale conosco"); }, sair: signOut })[b.dataset.menu]();
 });
-
-/* ===== instalar o app: passo a passo para iphone, android e computador ===== */
 const isInstalled = () => !!((window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone);
 let INSTALL_EV = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALL_EV = e; });
 addEventListener("appinstalled", () => { INSTALL_EV = null; if (UI.tab === "menu") render(); });
-// desenhos de cada passo: telas simples do aparelho, com o ponto certo em destaque
 const IV = {
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8v8M8 12h8"/></svg>',
@@ -4634,10 +4248,7 @@ function openInstall() {
     `<button role="radio" aria-checked="${k === key}" class="${k === key ? "on" : ""}" data-in-k="${key}"><span>${l}</span></button>`).join("")}</div>
     <div class="in-steps in" style="--dir:1">${steps()}</div>`);
 }
-
-/* ===== editar perfil: toque no nome para escrever, toque na foto para trocar ===== */
 const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/></svg>';
-// abre a foto escolhida numa tela para ajustar o enquadramento; devolve a foto recortada (320 px) ou null se cancelar
 function photoFrom(file) {
   return new Promise((res, rej) => {
     const r = new FileReader();
@@ -4662,7 +4273,6 @@ function cropPhoto(img) {
     const fit = () => { D = $(".crop-ring", ov).offsetWidth; s0 = Math.max(D / W, D / H); paint(false); };
     requestAnimationFrame(() => { fit(); ov.classList.add("on"); });
     const onRs = () => fit(); addEventListener("resize", onRs);
-    // arrastar e aproximar com dois dedos
     const P = new Map(); let g = null, lastTap = 0;
     const snap = () => { const pts = [...P.values()]; if (pts.length === 1) g = { k: 1, px: pts[0].x, py: pts[0].y, x, y }; else if (pts.length >= 2) { const [p, q] = pts; g = { k: 2, d: Math.hypot(p.x - q.x, p.y - q.y), z, x, y, cx: (p.x + q.x) / 2, cy: (p.y + q.y) / 2 }; } else g = null; };
     st.addEventListener("pointerdown", e => { try { st.setPointerCapture(e.pointerId); } catch { } P.set(e.pointerId, { x: e.clientX, y: e.clientY }); snap();
@@ -4769,15 +4379,13 @@ function openPassword() {
     },
   });
 }
-
-/* ===== previsão de diário ===== */
 const prevSorted = () => [...S.prev].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 let PVSKIP = 0;
 function openPrevScreen() {
   const PAL = ["#EC5DA8", "#B98AF0", "#4DB6F7", "#E2B93B", "#FF8A65", "#7FA7FF", "#F07EC0", "#C9A6F5"];
   let focus = null;
   const draw = s => {
-    if (Date.now() - PVSKIP < 1500 && $("[data-pvsl]", s.el)) { PVSKIP = 0; paintFocus(s.el); return; } // só mudou o número de dias: a tela não é redesenhada
+    if (Date.now() - PVSKIP < 1500 && $("[data-pvsl]", s.el)) { PVSKIP = 0; paintFocus(s.el); return; }
     const list = prevSorted(), tot = prevTotal(), n = prevDiv();
     if (!list.length) {
       s.setBody(`<div class="sempty"><button class="circ" data-addprev aria-label="adicionar gasto">${I.plus}</button><span>sem gastos por aqui.<br>toque no botão acima para criar.</span></div>`); return;
@@ -4798,7 +4406,6 @@ function openPrevScreen() {
     odoPut(v, fmt(r2((on ? list[focus].value : prevTotal()) / n)));
     l.textContent = on ? `${list[focus].desc} por dia` : "você pode gastar por dia";
   };
-  // 28 a 31 dias: o botão segue o dedo sem travar, os números rolam ao passar de um dia para outro e, ao soltar, ele assenta no dia mais perto
   const show = (el, n) => {
     const sl = $("[data-pvsl]", el); sl.setAttribute("aria-valuenow", n);
     odoPut($("[data-pvd]", el), `${n} dias`);
@@ -4836,7 +4443,6 @@ function openPrevScreen() {
   });
   draw(s);
 }
-// dias do mês usados na divisão: de 28 a 31
 function openPrevDays() {
   let n = prevDiv();
   const m = openSheet({ title: "dias do mês", body: `<div class="stepper" role="group" aria-label="dias do mês"><button class="st-b" data-st="-1" aria-label="menos um dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button><span class="st-n num" aria-live="polite"></span><button class="st-b" data-st="1" aria-label="mais um dia">${I.plus}</button></div><button class="sbtn solid st-save" data-stsave>salvar</button>` });
@@ -4867,12 +4473,9 @@ function openPrevForm(id) {
     },
   });
 }
-
-/* ===== cartões: empilhados como na carteira; toque num para abrir ===== */
-// cores do cartão (sem verde); a chave é o que fica salvo
 const CC_COLORS = [["preto", "preto", "#2a2a30", "#050506"], ["grafite", "grafite", "#5b5b66", "#2a2a31"], ["prata", "prata", "#ECECF0", "#B4B4BE", 1], ["dourado", "dourado", "#F0D58E", "#C09A4A", 1], ["roxo", "roxo", "#9B4BEB", "#4C1A8C"], ["lilas", "lilás", "#C6A2F5", "#7448BF"],
   ["azul", "azul", "#3A72EA", "#14307A"], ["ceu", "céu", "#5CC0FA", "#1F72B8"], ["laranja", "laranja", "#FF9A4D", "#E0561A"], ["vermelho", "vermelho", "#F2585C", "#9B1F25"], ["rosa", "rosa", "#F073B6", "#A62A6C"], ["vinho", "vinho", "#8E2A3A", "#2C0E13"]];
-const CC_OLD = ["roxo", "preto", "azul", "vinho", "lilas", "grafite"]; // cartões de antes das cores: mantém o visual que já tinham
+const CC_OLD = ["roxo", "preto", "azul", "vinho", "lilas", "grafite"];
 const ccKey = c => { const k = c && c.color; if (CC_COLORS.some(x => x[0] === k)) return k; const i = cardsSorted().findIndex(x => x.id === (c && c.id)); return CC_OLD[(i < 0 ? 0 : i) % CC_OLD.length]; };
 const ccC = k => CC_COLORS.find(x => x[0] === k) || CC_COLORS[4];
 const ccGrad = k => { const c = ccC(k); return `linear-gradient(135deg,${c[2]},${c[3]})`; };
@@ -4884,14 +4487,12 @@ function cardMonth(id) {
   for (const x of occs(miFirst(CUR), miLast(CUR))) if (x.tx.type === "cartao" && x.tx.cardId === id) { v += x.value; n++; }
   return { v: r2(v), n };
 }
-/* o desenho do cartão: o mesmo na pilha e na prévia; duas camadas de cor para trocar sem travar */
 function ccFace(c, { tag = "div", attrs = "", val = null } = {}) {
   const k = ccKey(c), v = val != null ? val : cardMonth(c.id).v;
   return `<${tag} class="ccf ${ccDark(k) ? "dk" : ""}" ${attrs}><i class="ccf-bg on" style="background:${ccGrad(k)}"></i><i class="ccf-bg"></i>
     <span class="ccf-top"><b class="ellip ${c.name ? "" : "ccph"}" data-ccn>${esc(c.name || "seu cartão")}</b>${CC_WAVE}</span><i class="ccf-chip"></i>
     <span class="ccf-bot"><span class="ccf-l"><small>${c.id && c.id === defCardId() ? "cartão padrão · " : ""}gasto em ${MONTHS[miM(CUR)]}</small><b class="num">${bigMoney(v)}</b></span></span></${tag}>`;
 }
-// troca de cor: a camada de baixo recebe a cor nova e aparece por cima; nada é criado nem apagado, então trocas rápidas não travam
 function ccPaint(el, k) {
   if (!el) return;
   const [a, b] = $$(".ccf-bg", el), on = a.classList.contains("on") ? a : b, off = on === a ? b : a;
@@ -4913,7 +4514,6 @@ function openCards() {
         rest = H + 16 + info.offsetHeight + 20;
       }
     }
-    // cartão aberto: ele sobe e os outros descem juntos para o pé da tela, um atrás do outro (como na carteira do celular)
     const wal = $(".wal", el), body = $(".scr-body", el), n = cs.length;
     const pileTop = Math.max(rest, (body ? body.clientHeight : 700) - 12 - 62 - Math.max(0, n - 2) * 10);
     let j = 0;
@@ -4947,10 +4547,9 @@ function openCards() {
   });
   draw(s);
 }
-/* novo cartão e editar cartão: prévia do cartão no topo, nome, cor e cartão padrão */
 function openCardForm(id, { onCreate = null, pick = false } = {}) {
   const c = id && S.cards.find(x => x.id === id);
-  const only = c ? S.cards.length === 1 : S.cards.length === 0; // único cartão: é o padrão e não dá para desmarcar
+  const only = c ? S.cards.length === 1 : S.cards.length === 0;
   let def = only || (c && c.id === defCardId());
   const D = { id: c ? c.id : "", name: c ? c.name : "", color: c ? ccKey(c) : "roxo" };
   const defRow = () => `<button class="srow" role="switch" aria-checked="${def}" data-defcc ${only ? "disabled" : ""}><span class="grow"><span class="srow-main">cartão padrão</span></span><span class="sw ${def ? "on" : ""}" aria-hidden="true"></span></button>`;
@@ -4987,8 +4586,6 @@ function openCardForm(id, { onCreate = null, pick = false } = {}) {
     },
   });
 }
-
-/* ===== aparência: o próprio app nos dois temas, lado a lado; a pílula desliza entre as opções ===== */
 const THEMES = [["light", "claro", "sun"], ["dark", "escuro", "moon"], ["system", "sistema", "sys"]];
 const curTheme = () => prof().theme || lsGet("ae.theme", null) || "dark";
 const AP_IC = {
@@ -5018,13 +4615,12 @@ function openAppearance() {
       $$("[data-theme-k]", el).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
       const key = b.dataset.themeK, show = key === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : key;
       $(".ap-prev", el).dataset.show = show;
-      setTimeout(() => { lsSet("ae.theme", key); saveProfile({ theme: key }); }, 380); // a pílula chega antes da troca de cores
+      setTimeout(() => { lsSet("ae.theme", key); saveProfile({ theme: key }); }, 380);
     }),
     refresh: () => draw(s),
   });
   draw(s);
 }
-/* ações que não têm volta: segurar o próprio botão por 3 segundos, com o preenchimento mostrando o progresso */
 function bindHold(btn, onDone, neutral = false, ms = 3000) {
   if (!btn) return;
   btn.classList.add("hold"); if (neutral) btn.classList.add("neutral");
@@ -5045,7 +4641,6 @@ function bindHold(btn, onDone, neutral = false, ms = 3000) {
   };
   const start = e => { if (on || busy || btn.disabled || (e.button || 0) > 0) return; on = true; t0 = 0; fill.style.transition = "none"; if (lbl) lbl.textContent = "continue segurando"; raf = requestAnimationFrame(step); };
   const stop = () => { if (!on) return; on = false; cancelAnimationFrame(raf); back(); };
-  // o dedo pode mexer um pouco sem recomeçar a contagem: o toque fica preso ao botão e a tela não rola enquanto segura
   btn.addEventListener("pointerdown", e => { start(e); if (on) try { btn.setPointerCapture(e.pointerId); } catch { } });
   ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => btn.addEventListener(ev, stop));
   btn.addEventListener("contextmenu", e => e.preventDefault());
@@ -5056,7 +4651,6 @@ function accountRowsHTML() {
   return `<div class="slist2 pf-acc">${srow({ attr: "data-zerar", ico: SI.reset, main: "zerar minha conta", chev: false })}
       ${srow({ attr: "data-apagar", ico: I.trash, main: "apagar minha conta", chev: false, cls: "danger-row" })}</div>`;
 }
-/* zerar e apagar a conta: sem janela de confirmação, a pessoa segura a própria linha por 3 segundos */
 function bindAccountHold(el) {
   bindHold($("[data-zerar]", el), () => accountAction("zerar"), true);
   bindHold($("[data-apagar]", el), () => accountAction("apagar"));
@@ -5080,15 +4674,12 @@ async function wipe(colls) {
   const K = { tx: "txs", tags: "tags", cards: "cards", prev: "prev" };
   for (const c of colls) for (const x of [...S[K[c]]]) await backend.del(c, x.id);
 }
-
 async function signOut() {
   if (!(await confirmBox({ title: "sair da conta", text: "você pode entrar de novo quando quiser.", ok: "sair", danger: false }))) return;
   closePanel(); while (SCREENS.length) SCREENS[SCREENS.length - 1].close();
   if (backend.signOut) { await backend.signOut(); return; }
   UI.signedOut = "out"; render();
 }
-
-/* ===== como funciona (tutorial) ===== */
 I.help = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.6c-.6.3-1 .8-1 1.5v.4"/><path d="M12 17h.01"/></svg>';
 function tuSlides() {
   const mob = isMobile();
@@ -5126,7 +4717,6 @@ function tuSlides() {
         "se repete, como salário ou aluguel, escolha a repetição. dá para parcelar também."] },
   ];
 }
-// números das ilustrações contando até o valor final
 function tuCount(el) {
   const [a, b, m] = el.dataset.cnt.split("|"), from = +a, to = +b;
   const show = v => { el.textContent = m === "fmt" ? fmt(v) : brl(v); if (el.classList.contains("tu-s")) { el.classList.remove("m-pos", "m-zero", "m-neg"); el.classList.add(mSaldoCls(v)); } };
@@ -5143,7 +4733,6 @@ function tuCount(el) {
     requestAnimationFrame(step);
   }, 450);
 }
-/* passos curtos dos stories: um desenho grande no meio e uma frase só */
 function stSlides() {
   const mob = isMobile(), ic = (t, sz) => `<span class="st-ic" style="--c:var(--c-${t})">${(DI[t] || "").replace("<svg", `<svg style="width:${sz}px;height:${sz}px"`)}</span>`;
   return [
@@ -5159,7 +4748,6 @@ function stSlides() {
       art: `<button class="st-plus" data-tuadd aria-label="adicionar movimentação">${I.plus}</button>`, tap: true },
   ];
 }
-/* como funciona em stories: barrinhas no topo, avança sozinho, toque na direita avança e na esquerda volta, segure para pausar */
 function openTutorial(first) {
   const list = stSlides(), n = list.length, DUR = 5000;
   let i = 0, timer = 0, t0 = 0, left = DUR, paused = false;
@@ -5178,7 +4766,7 @@ function openTutorial(first) {
     i = Math.max(0, k);
     track.style.setProperty("--i", i);
     slides.forEach((x, j) => { x.classList.remove("on"); x.inert = j !== i; x.setAttribute("aria-hidden", j !== i); });
-    void track.offsetWidth; // reinicia as animações do passo que entrou
+    void track.offsetWidth;
     slides[i].classList.add("on"); slides[i].scrollTop = 0;
     bars.forEach((b, j) => { b.className = j < i ? "done" : ""; });
     void el.offsetWidth; bars[i].style.setProperty("--dur", DUR + "ms"); bars[i].className = "run";
@@ -5201,12 +4789,11 @@ function openTutorial(first) {
     if (e.key === "ArrowRight") { e.preventDefault(); go(i + 1); }
     if (e.key === "ArrowLeft") { e.preventDefault(); go(i - 1); }
   });
-  // toque, segurar e arrastar
   let drag = null;
   view.addEventListener("pointerdown", e => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    if (isMobile() && e.clientX < EDGE_W) return; // borda esquerda continua sendo o voltar
-    if (e.target.closest("[data-tuadd]")) return; // o + abre o lançamento, não passa o story
+    if (isMobile() && e.clientX < EDGE_W) return;
+    if (e.target.closest("[data-tuadd]")) return;
     drag = { x: e.clientX, y: e.clientY, dx: 0, ax: null, t: performance.now(), id: e.pointerId };
     pause();
   });
@@ -5244,7 +4831,6 @@ function openTutorial(first) {
   const api = s.close; s.close = () => { clearTimeout(timer); api(); };
   return s;
 }
-// conta sem lançamentos: o tutorial abre sozinho uma vez em cada aparelho (site e atalho da tela de início contam separado)
 function maybeTutorial() {
   if (!S.loaded || UI.signedOut || $("#auth")) return;
   const key = S.mode === "supabase" ? (SB_USER && SB_USER.id) || "" : S.mode;
@@ -5257,13 +4843,11 @@ function maybeTutorial() {
   lsSet(seen, true);
   setTimeout(() => { if (!$("#auth") && !UI.signedOut) openTutorial(true); }, Math.max(0, SPLASH_MIN - performance.now()) + 500);
 }
-
-/* ================= login (supabase) ================= */
 let AUTH = "login";
 function hideAuth() { const el = $("#auth"); if (el) el.remove(); $("#app").style.display = ""; const f = $("#fab"); if (f) placeFab(); }
 function showAuth(mode, opt) {
   opt = opt || {};
-  if (mode === "loading") return; // a abertura (nome + logo) cobre a tela enquanto carrega
+  if (mode === "loading") return;
   hideSplash();
   AUTH = mode; closePanel(); while (modals.length) modals[modals.length - 1].close();
   $("#app").style.display = "none"; const fab = $("#fab"); if (fab) fab.hidden = true;
@@ -5308,7 +4892,6 @@ function bindAuth(el) {
       if (mode === "signup") {
         const { data, error } = await SB.auth.signUp({ email, password: pass, options: { data: { nome: ($("#au-n", el).value || "").trim() }, emailRedirectTo: new URL("confirmado.html", location.href.split("#")[0].split("?")[0]).href } });
         if (error) throw error;
-        // e-mail que já tem conta: o Supabase não manda e-mail nenhum e devolve a conta sem login
         if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) { showHasAccount(email); return; }
         if (!data.session) { showAuthKeepMsg("login", "pronto. confirme a conta pelo link que enviamos para o seu e-mail e depois entre aqui."); showMailSent(email); }
       }
@@ -5382,8 +4965,6 @@ function renderSignedOut() {
     UI.signedOut = false; el.remove(); $("#app").style.display = ""; UI.tab = "saldos"; $("#view").dataset.tab = ""; render();
   };
 }
-
-/* ================= celular: zoom bloqueado em tudo ================= */
 if ("ontouchstart" in window || navigator.maxTouchPoints > 0) {
   const stop = e => e.preventDefault();
   ["gesturestart", "gesturechange", "gestureend"].forEach(ev => document.addEventListener(ev, stop, { passive: false }));
@@ -5393,8 +4974,6 @@ if ("ontouchstart" in window || navigator.maxTouchPoints > 0) {
   document.addEventListener("touchend", e => { const t = Date.now(); if (t - lastTap < 350 && !e.target.closest("button,a,input,textarea,select,label,[role=button]")) e.preventDefault(); lastTap = t; }, { passive: false });
   document.addEventListener("dblclick", stop, { passive: false });
 }
-
-/* ================= segurar o dedo = tocar ================= */
 (() => {
   let st = null;
   const CLICKABLE = "button,a[href],label,[role=button],[data-act],.frow,.sitem,.lrow,.row,.pop-item";
@@ -5408,18 +4987,12 @@ if ("ontouchstart" in window || navigator.maxTouchPoints > 0) {
     const s = st; st = null;
     if (!s || s.moved || Date.now() - s.t < 450) return;
     if (!s.el.isConnected || s.el.disabled) return;
-    e.preventDefault(); // toque longo vira um toque normal, sem menu nem seleção
+    e.preventDefault();
     s.el.click();
   }, { passive: false });
   document.addEventListener("contextmenu", e => { if (!e.target.closest("input,textarea")) e.preventDefault(); });
   document.addEventListener("selectstart", e => { if (!e.target.closest || !e.target.closest("input,textarea")) e.preventDefault(); });
 })();
-
-/* =====================================================================
-   melhorias de 28/10/2026: frases do buscar, lançar pela busca, destaque do lançamento e desfazer
-   ===================================================================== */
-
-/* ===== frases do buscar: cada uma leva ao que fala ===== */
 function bsGoTo(g) {
   if (!g) return;
   if (g.calc) return openCalcScreen(g.calc, NOW.getFullYear());
@@ -5428,15 +5001,11 @@ function bsGoTo(g) {
   if (g.day) return goToDay(g.day);
   if (g.tab) { if (g.tab === "totais") UI.tMonth = CUR; return goTab(g.tab); }
 }
-// abre os saldos no dia
 function goToDay(ds) {
   UI.tMonth = miOf(parse(ds));
   UI.flash = { d: ds, t: null, scroll: true };
   goTab("saldos");
 }
-
-/* ===== lançar pela busca: "padaria 12,50" vira um lançamento de hoje ===== */
-/* a data pode vir junto, em qualquer ponto: "hoje", "ontem", "anteontem", "amanhã", "dia 28" ou "28/10" */
 function bsDate(q) {
   const ok = d => d && !isNaN(d) && ymd(d) >= miFirst(MIN_MI) && ymd(d) <= miLast(MAX_MI) ? ymd(d) : null;
   let m = q.match(/(^|\s)(hoje|ontem|anteontem|amanh[ãa])(?=\s|$)/i);
@@ -5461,7 +5030,7 @@ function bsQuick() {
   const value = r2(parseFloat(mm[2].replace(/\./g, "").replace(",", ".")));
   if (!(value > 0)) return null;
   const desc = mm[1].trim(), key = bsNorm(desc);
-  let ref = null; // a última movimentação com a mesma descrição define o tipo (e o cartão)
+  let ref = null;
   if (key) for (const t of S.txs) if (bsNorm(t.desc) === key && (!ref || (t.createdAt || 0) >= (ref.createdAt || 0))) ref = t;
   const type = UI.bsQT || (ref ? ref.type : "diario");
   const cardId = type === "cartao" ? ((ref && ref.type === "cartao" && ref.cardId) || defCardId()) : "";
@@ -5487,8 +5056,6 @@ async function bsQuickSave(k, btn) {
   updateBusca();
   undoPill("movimentação lançada", () => delTx(id));
 }
-
-/* ===== depois de lançar, os saldos vão até o dia (sem destaque piscando) ===== */
 function pxTrail(ds, t) {
   if (PANEL.open || !["saldos", "horizonte"].includes(UI.tab)) return;
   if (isMobile() && UI.tab === "saldos") UI.tMonth = miOf(parse(ds));
@@ -5510,8 +5077,6 @@ function pxApplyFlash() {
     }
   }));
 }
-
-/* ===== desfazer ao apagar: apaga na hora e oferece desfazer por alguns segundos ===== */
 const offNow = () => S.mode === "supabase" && (!isOnline() || NET.offline || NET.relogin);
 async function deleteUndo(tx, date) {
   const old = JSON.parse(JSON.stringify(tx));
@@ -5530,7 +5095,6 @@ async function deleteUndo(tx, date) {
 let UNDO_T = null;
 const CLOUD_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"/><path d="M5.8 5.8A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.3-.2"/><path d="M21.5 16.5A4.5 4.5 0 0 0 17.5 10h-1.8A7 7 0 0 0 10 5.1"/></svg>';
 const UNDO_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
-// desfazer: cartão acima da barra de baixo com o que aconteceu e um anel que esvazia em 3 segundos
 const UNDO_MS = 3000;
 function undoPill(msg, fn, cloud) {
   let el = $("#px-undo"); if (el) el.remove();
@@ -5539,7 +5103,6 @@ function undoPill(msg, fn, cloud) {
   const R = 9, C = 2 * Math.PI * R;
   el.innerHTML = `<svg class="ur" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="${R}" class="ur-b"/><circle cx="12" cy="12" r="${R}" class="ur-f" stroke-dasharray="${C} ${C}"/></svg><span class="ut ellip">${esc(msg)}</span>${cloud ? `<span class="uc" aria-label="sem internet">${CLOUD_OFF}</span>` : ""}<button class="ub">desfazer</button>`;
   document.body.appendChild(el);
-  // no celular fica logo acima da barra de baixo, onde quer que ela esteja
   const nav = $("#bottom-nav");
   if (isMobile() && nav && nav.offsetHeight) el.style.bottom = Math.round(innerHeight - nav.getBoundingClientRect().top + 10) + "px";
   const f = $(".ur-f", el);
@@ -5548,15 +5111,11 @@ function undoPill(msg, fn, cloud) {
   $(".ub", el).onclick = async () => { hide(); await fn(); };
   UNDO_T = setTimeout(hide, UNDO_MS);
 }
-
-
-/* ícones em dois tons, sem círculo: .L (tom claro) e .S (tom forte), na cor de quem usa */
 const DU=(...p)=>`<svg viewBox="0 0 24 24" class="duo" aria-hidden="true">${p.join('')}</svg>`;
 const Lf=d=>`<path class="L" d="${d}"/>`;
 const Sf=d=>`<path class="S" d="${d}"/>`;
 const Ls=(d,w=2.6)=>`<path class="Lk" d="${d}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const Ss=(d,w=2.6)=>`<path class="Sk" d="${d}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-/* triângulo cheio com cantos levemente arredondados */
 const TL=(pts)=>`<path class="L Lk" d="M${pts.map(p=>p.join(' ')).join('L')}Z" stroke-width="1.6" stroke-linejoin="round"/>`;
 const TS=(pts)=>`<path class="S Sk" d="M${pts.map(p=>p.join(' ')).join('L')}Z" stroke-width="1.6" stroke-linejoin="round"/>`;
 const RR=(x,y,w,h,r)=>`M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`;
@@ -5588,20 +5147,14 @@ const DI={
   data:    DU(Lf(RR(3,5,18,15.5,4)), Ss("M3.5 10h17M8 3v4M16 3v4",2.4)),
   repete:  DU(Ss("M4.5 11.5v-1A3.5 3.5 0 0 1 8 7h7.5"), TS([[15,3.6],[15,10.4],[19.6,7]]), Ls("M19.5 12.5v1A3.5 3.5 0 0 1 16 17H8.5"), TL([[9,13.6],[9,20.4],[4.4,17]])),
 };
-
-/* ===== ícones em dois tons aplicados no app ===== */
 GLYPH.all=DU(Lf("M12 13.2 3.6 9.1a.8.8 0 0 1 0-1.4L11.3 3.9a1.6 1.6 0 0 1 1.4 0l7.7 3.8a.8.8 0 0 1 0 1.4z"), Ss("M4 12.6l8 4 8-4M4 16.6l8 4 8-4",2.2));
 Object.assign(GLYPH,{entrada:DI.entrada,saida:DI.saida,diario:DI.diario,economia:DI.economia,cartao:DI.cartao});
 ti=function(type,lg){const c="ti ti-"+type+(lg?" lg":"");const lbl=type==="prev"?"previsão de diário":type==="all"?"todas":TYPES[type].label;const inner=type==="prev"?DI.previsao:GLYPH[type];return `<span class="${c}" role="img" aria-label="${lbl}">${inner}</span>`;};
 Object.assign(I,{horizonte:DI.sobe,saldos:DI.saldos,buscar:DI.buscar,totais:DI.totais,menu:DI.menu,user:DI.perfil,card:DI.cartao,help:DI.ajuda,out:DI.sair,cal:DI.data});
 SI.moon=DI.aparencia;
 Object.assign(BI,{wallet:DI.saldo,warn:DI.aviso,up:DI.sobe,down:DI.desce,receipt:DI.recibo,guardar:DI.economia,inc:DI.entrada});
-
-/* ================= início ================= */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(window.claude && window.claude.use)) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(e => console.warn(e)));
-  /* atualização sozinha: com internet, o app confere se há versão nova e troca para ela quando você
-     sai do app ou volta para ele, nunca no meio do uso (janela aberta ou algo sendo digitado) */
   (() => {
     const sw = navigator.serviceWorker;
     let minha = null, nova = false;
@@ -5610,7 +5163,6 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
       || [...document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea')].some(i => i.value && i.getClientRects().length)
       || !!(document.activeElement && document.activeElement.matches && document.activeElement.matches("input, textarea, select, [contenteditable]"));
     const aplica = () => { if (nova && !ocupado()) { try { sessionStorage.setItem("app.upd", "1"); } catch { } location.reload(); } };
-    /* abriu o app (ou voltou para ele) e ainda não tocou em nada: a versão nova entra na hora, sem precisar fechar e abrir de novo */
     let mexeu = false;
     ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => { mexeu = true; }, { capture: true, passive: true }));
     sw.addEventListener("message", e => {
@@ -5635,16 +5187,12 @@ initStore().then(() => {
   if (S.profile && S.profile.deleted) UI.signedOut = "deleted";
   render();
 });
-
-// sem sugestões do navegador em campos de texto e valor (login/cadastro mantêm o autocomplete próprio)
 document.addEventListener("focusin", e => {
   const t = e.target;
   if (t && t.tagName === "INPUT" && !t.hasAttribute("autocomplete") && /^(text|number|search|tel|)$/.test(t.getAttribute("type") || "")) t.setAttribute("autocomplete", "off");
 }, true);
 </script>
 <script>
-/* rolagem estilo Mac no computador: no começo e no fim da tela ela estica um pouco e volta,
-   e a roda do mouse (que anda em degraus) desliza em vez de pular. No celular fica a rolagem do próprio aparelho. */
 (function(){
 var MOVE=".page";
 function scroller(t){

@@ -33,7 +33,6 @@ p{font-size:17px;line-height:1.45;color:var(--muted);margin:0;max-width:320px;an
   <p id="d">tudo certo! pode voltar para o FLUX e entrar com seu e-mail e senha.</p>
 </main>
 <script>
-// o link do e-mail chega com dados do login no endereço: lê só se deu erro e limpa o endereço
 (function () {
   var h = new URLSearchParams((location.hash || "").slice(1)), q = new URLSearchParams(location.search);
   var erro = h.get("error_description") || q.get("error_description");
