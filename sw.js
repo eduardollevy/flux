@@ -179,8 +179,6 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  if (req.mode === "navigate" && new URL(req.url).pathname.endsWith("/confirmado.html")) return;
-
   if (req.mode === "navigate") {
     abrePagina(e, e.preloadResponse);
     return;
