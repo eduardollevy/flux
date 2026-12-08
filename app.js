@@ -2200,6 +2200,7 @@ function topTone(t) {
         .join("");
   r.style.backgroundColor = document.body.style.backgroundColor = c;
   if (m) m.content = c;
+  return c;
 }
 
 function closeQuick() {
@@ -2259,7 +2260,7 @@ function openQuick({ date = TODAY, type = "diario" } = {}) {
 
   const paint = first => {
     box.style.setProperty("--c", `var(--c-${t})`);
-    topTone(t);
+    box.style.backgroundColor = topTone(t) || "";
     $$("[data-qt]", el).forEach(b => {
       const on = b.dataset.qt === t;
       b.classList.toggle("on", on);
