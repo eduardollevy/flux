@@ -509,37 +509,19 @@ try {
 }
 @media (max-width: 700px) {
   .qk-box {
-    top: auto;
-    left: 10px;
-    right: 10px;
-    bottom: var(--nav-b);
-    width: auto;
-    height: auto;
-    border-radius: 34px;
-    padding: 16px 16px 16px;
-    transform: translateY(calc(100% + 40px));
-  }
-  .qk-mid {
-    flex: none;
-    min-height: 0;
-    padding: 22px 0 20px;
-    gap: 8px;
-  }
-  .qk-mid .qk-tabs {
-    margin: 0 0 22px;
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px calc(env(safe-area-inset-bottom, 0px) + 20px);
   }
   .qk-v {
-    font-size: 42px;
+    font-size: 48px;
   }
   .qk-v.qk-sm {
-    font-size: 34px;
+    font-size: 38px;
   }
   .qk-k {
-    height: 50px;
+    height: 56px;
   }
   .qk-go {
-    margin-top: 14px;
-    height: 54px;
+    margin-top: 16px;
   }
 }
 @keyframes casc {
