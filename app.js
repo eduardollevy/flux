@@ -2182,10 +2182,31 @@ function openAddMenu() {
 
 let QK = null;
 
+function topTone(t) {
+  const r = document.documentElement,
+    m = $('meta[name="theme-color"]');
+  if (!t) {
+    r.style.backgroundColor = document.body.style.backgroundColor = "";
+    applyTheme();
+    return;
+  }
+  if (!isMobile()) return;
+  const h = getComputedStyle(r).getPropertyValue("--c-" + t).trim().replace("#", ""),
+    base = r.classList.contains("light") ? 255 : 0,
+    c =
+      "#" +
+      [0, 2, 4]
+        .map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.3 + base * 0.7).toString(16).padStart(2, "0"))
+        .join("");
+  r.style.backgroundColor = document.body.style.backgroundColor = c;
+  if (m) m.content = c;
+}
+
 function closeQuick() {
   if (!QK) return;
   const { el, onKey } = QK;
   QK = null;
+  topTone(null);
   document.removeEventListener("keydown", onKey, true);
   el.classList.remove("in");
   el.classList.add("out");
@@ -2238,6 +2259,7 @@ function openQuick({ date = TODAY, type = "diario" } = {}) {
 
   const paint = first => {
     box.style.setProperty("--c", `var(--c-${t})`);
+    topTone(t);
     $$("[data-qt]", el).forEach(b => {
       const on = b.dataset.qt === t;
       b.classList.toggle("on", on);

@@ -8,7 +8,7 @@ try {
   var t = JSON.parse(localStorage.getItem("ae.theme") || "null") || "dark";
   if (t === "system") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   if (t === "light") document.documentElement.classList.add("light");
-  if (t === "light") document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content = "black";
+  if (t === "light") document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content = "default";
 } catch (e) {}
 </script>
 <style>
@@ -2786,7 +2786,7 @@ body.tab-menu .menu-page .mp-head .av {
 <div id="drawer-root"></div>
 <div id="modal-root"></div>
 <div id="pop-root"></div>
-<script src="app.js?v=eea0fc6d"></script>
+<script src="app.js?v=0aa6b906"></script>
 <script>
 (function () {
   var MOVE = ".page";
