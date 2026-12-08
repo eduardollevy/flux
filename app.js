@@ -2184,26 +2184,43 @@ let QK = null;
 
 let TT = 0;
 
-function topTone(t, wait = 0) {
-  clearTimeout(TT);
+function qkTint(c) {
+  cancelAnimationFrame(TT);
   $$(".qk-tint").forEach(x => x.remove());
-  if (!t || !isMobile()) return;
+  if (!c) return;
+  const d = document.createElement("div");
+  d.className = "qk-tint";
+  d.setAttribute("aria-hidden", "true");
+  d.style.backgroundColor = c;
+  document.body.appendChild(d);
+}
+
+function qkColor(t) {
   const r = document.documentElement,
     h = getComputedStyle(r).getPropertyValue("--c-" + t).trim().replace("#", ""),
-    base = r.classList.contains("light") ? 255 : 0,
-    c =
-      "#" +
-      [0, 2, 4]
-        .map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.3 + base * 0.7).toString(16).padStart(2, "0"))
-        .join("");
-  TT = setTimeout(() => {
+    base = r.classList.contains("light") ? 255 : 0;
+  return (
+    "#" +
+    [0, 2, 4]
+      .map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.3 + base * 0.7).toString(16).padStart(2, "0"))
+      .join("")
+  );
+}
+
+function topTone(t, box) {
+  if (!isMobile()) return "";
+  const c = qkColor(t);
+  if (!box) {
+    qkTint(c);
+    return c;
+  }
+  cancelAnimationFrame(TT);
+  const wait = () => {
     if (!QK) return;
-    const d = document.createElement("div");
-    d.className = "qk-tint";
-    d.setAttribute("aria-hidden", "true");
-    d.style.backgroundColor = c;
-    document.body.appendChild(d);
-  }, wait);
+    if (box.getBoundingClientRect().top <= 1) qkTint(c);
+    else TT = requestAnimationFrame(wait);
+  };
+  TT = requestAnimationFrame(wait);
   return c;
 }
 
@@ -2211,11 +2228,14 @@ function closeQuick() {
   if (!QK) return;
   const { el, onKey } = QK;
   QK = null;
-  topTone(null);
+  if (isMobile()) qkTint(getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
   document.removeEventListener("keydown", onKey, true);
   el.classList.remove("in");
   el.classList.add("out");
-  setTimeout(() => el.remove(), 320);
+  setTimeout(() => {
+    el.remove();
+    if (!QK) qkTint(null);
+  }, 320);
 }
 
 function openQuick({ date = TODAY, type = "diario" } = {}) {
@@ -2264,7 +2284,7 @@ function openQuick({ date = TODAY, type = "diario" } = {}) {
 
   const paint = first => {
     box.style.setProperty("--c", `var(--c-${t})`);
-    box.style.backgroundColor = topTone(t, first ? 520 : 0) || "";
+    box.style.backgroundColor = topTone(t, first ? box : null);
     $$("[data-qt]", el).forEach(b => {
       const on = b.dataset.qt === t;
       b.classList.toggle("on", on);

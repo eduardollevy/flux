@@ -510,6 +510,10 @@ try {
 @media (max-width: 700px) {
   .qk-box {
     padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px calc(env(safe-area-inset-bottom, 0px) + 20px);
+    transition: transform 0.5s var(--spring);
+  }
+  .qk.out .qk-box {
+    transition: transform 0.3s var(--ease-out);
   }
   .qk-v {
     font-size: 48px;
@@ -2783,7 +2787,7 @@ body.tab-menu .menu-page .mp-head .av {
 <div id="drawer-root"></div>
 <div id="modal-root"></div>
 <div id="pop-root"></div>
-<script src="app.js?v=1da5cb90"></script>
+<script src="app.js?v=a6dbd131"></script>
 <script>
 (function () {
   var MOVE = ".page";
