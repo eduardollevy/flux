@@ -368,13 +368,17 @@ try {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
+  justify-content: space-evenly;
   min-height: 120px;
-  padding: 4px 0 8px;
 }
 .qk-mid .qk-tabs {
-  margin: 0 0 34px;
+  margin: 0;
+}
+.qk-val {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 .qk-v {
   font-size: 44px;
@@ -415,6 +419,28 @@ try {
 }
 .qk-ic.pop {
   animation: qkPop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.qk-desc {
+  width: min(260px, 100%);
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  color: inherit;
+  font: 600 16px var(--font);
+  text-align: center;
+  outline: none;
+  transition: background-color 0.2s;
+}
+.qk-desc::placeholder {
+  color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.qk-desc:focus {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+:root.light .qk-desc {
+  background: rgba(255, 255, 255, 0.35);
 }
 .qk-d {
   font-size: 14px;
@@ -512,7 +538,7 @@ try {
     padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px calc(env(safe-area-inset-bottom, 0px) + 20px);
     transition:
       transform 0.5s var(--spring),
-      background-color 0.1s linear;
+      background-color 0.1s linear 0.016s;
   }
   .qk.out .qk-box {
     transition: transform 0.3s var(--ease-out);
@@ -2736,7 +2762,7 @@ body.tab-menu .menu-page .mp-head .av {
   right: 0;
   height: 12px;
   z-index: 49;
-  opacity: 0.12;
+  opacity: 0.1;
   pointer-events: none;
 }
 .top-tint {
@@ -2790,7 +2816,7 @@ body.tab-menu .menu-page .mp-head .av {
 <div id="drawer-root"></div>
 <div id="modal-root"></div>
 <div id="pop-root"></div>
-<script src="app.js?v=e8a7e6dc"></script>
+<script src="app.js?v=873f53d5"></script>
 <script>
 (function () {
   var MOVE = ".page";

@@ -1630,6 +1630,8 @@ const EDGE_W = 24;
 function backTarget() {
   if (popClose) return { el: null, go: closePopover };
 
+  if (QK) return { el: $(".qk-box", QK.el), go: closeQuick, early: true };
+
   if (modals.length) {
     const m = modals[modals.length - 1];
     return { el: m.el, go: () => m.close() };
@@ -1713,6 +1715,11 @@ const edgeEnd = () => {
 
   el.style.transition = "transform .28s cubic-bezier(.2,.85,.25,1)";
   el.style.transform = `translate3d(${commit ? w : 0}px,0,0)`;
+
+  if (commit && E.early) {
+    E.go();
+    return;
+  }
 
   setTimeout(() => {
     if (commit) E.go();
@@ -2258,9 +2265,12 @@ function openQuick({ date = TODAY, type = "diario" } = {}) {
       <div class="qk-head"><button class="qk-more" data-qmore>detalhes</button><button class="qk-x" data-qclose aria-label="fechar">${I.plus}</button></div>
       <div class="qk-mid">
         <div class="qk-tabs" role="tablist" aria-label="tipo">${TYPE_ORDER.map(tab).join("")}</div>
-        <div class="qk-v num" aria-live="polite"></div>
-        <div class="qk-ic" aria-hidden="true"></div>
-        ${date !== TODAY ? `<div class="qk-d num">${bsDateTxt(date)}</div>` : ""}
+        <div class="qk-val">
+          <div class="qk-v num" aria-live="polite"></div>
+          <div class="qk-ic" aria-hidden="true"></div>
+          ${date !== TODAY ? `<div class="qk-d num">${bsDateTxt(date)}</div>` : ""}
+        </div>
+        <input class="qk-desc" data-qdesc maxlength="80" placeholder="descrição" aria-label="descrição" autocomplete="off" enterkeyhint="done">
       </div>
       <div class="qk-pad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "del"].map(k => `<button class="qk-k num" data-qk="${k}" aria-label="${k === "del" ? "apagar" : k}">${k === "del" ? QK_DEL : k}</button>`).join("")}</div>
       <button class="qk-go" data-qgo></button>
@@ -2269,7 +2279,8 @@ function openQuick({ date = TODAY, type = "diario" } = {}) {
   document.body.appendChild(el);
 
   const box = $(".qk-box", el),
-    vEl = $(".qk-v", el);
+    vEl = $(".qk-v", el),
+    dEl = $(".qk-desc", el);
 
   const value = () => r2(parseFloat((ip || "0") + "." + (dec || "0")));
 
@@ -2323,7 +2334,7 @@ function openQuick({ date = TODAY, type = "diario" } = {}) {
   const go = () => {
     const v = value();
     if (!(v > 0)) return shake();
-    const k = { type: t, value: v, desc: "", date };
+    const k = { type: t, value: v, desc: dEl.value.trim(), date };
     if (t === "cartao" && !(defCardId() && cardName(defCardId()))) {
       cardSheet("", id => save({ ...k, cardId: id }));
       return;
@@ -2374,7 +2385,7 @@ function openQuick({ date = TODAY, type = "diario" } = {}) {
     if (b.closest("[data-qgo]")) return go();
     if (b.closest("[data-qclose]") || b.closest(".qk-scrim")) return closeQuick();
     if (b.closest("[data-qmore]")) {
-      const pre = { value: value() };
+      const pre = { value: value(), desc: dEl.value.trim() };
       closeQuick();
       openForm({ type: t, date, pre });
     }
@@ -2382,6 +2393,13 @@ function openQuick({ date = TODAY, type = "diario" } = {}) {
 
   const onKey = e => {
     if (!QK || document.querySelector(".overlay")) return;
+    if (e.target === dEl && e.key !== "Escape") {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        dEl.blur();
+      }
+      return;
+    }
     if (e.key === "Escape") {
       e.preventDefault();
       closeQuick();
