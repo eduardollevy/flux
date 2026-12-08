@@ -2182,24 +2182,28 @@ function openAddMenu() {
 
 let QK = null;
 
-function topTone(t) {
+let TT = 0;
+
+function topTone(t, wait = 0) {
+  clearTimeout(TT);
+  $$(".qk-tint").forEach(x => x.remove());
+  if (!t || !isMobile()) return;
   const r = document.documentElement,
-    m = $('meta[name="theme-color"]');
-  if (!t) {
-    r.style.backgroundColor = document.body.style.backgroundColor = "";
-    applyTheme();
-    return;
-  }
-  if (!isMobile()) return;
-  const h = getComputedStyle(r).getPropertyValue("--c-" + t).trim().replace("#", ""),
+    h = getComputedStyle(r).getPropertyValue("--c-" + t).trim().replace("#", ""),
     base = r.classList.contains("light") ? 255 : 0,
     c =
       "#" +
       [0, 2, 4]
         .map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.3 + base * 0.7).toString(16).padStart(2, "0"))
         .join("");
-  r.style.backgroundColor = document.body.style.backgroundColor = c;
-  if (m) m.content = c;
+  TT = setTimeout(() => {
+    if (!QK) return;
+    const d = document.createElement("div");
+    d.className = "qk-tint";
+    d.setAttribute("aria-hidden", "true");
+    d.style.backgroundColor = c;
+    document.body.appendChild(d);
+  }, wait);
   return c;
 }
 
@@ -2260,7 +2264,7 @@ function openQuick({ date = TODAY, type = "diario" } = {}) {
 
   const paint = first => {
     box.style.setProperty("--c", `var(--c-${t})`);
-    box.style.backgroundColor = topTone(t) || "";
+    box.style.backgroundColor = topTone(t, first ? 520 : 0) || "";
     $$("[data-qt]", el).forEach(b => {
       const on = b.dataset.qt === t;
       b.classList.toggle("on", on);
