@@ -13,9 +13,9 @@
 
   const marca = erro ? '<path d="M7 7l10 10M17 7L7 17"/>' : '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
   const tela = document.createElement("div");
-  tela.className = erro ? "cf cf-bad" : "cf";
-  tela.style.setProperty("--cf-acc", "#8a3fd9");
-  tela.innerHTML = `<div class="cf-ic"><img src="icons/icon-rounded-192.png" alt="FLUX"><span class="cf-ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${marca}</svg></span></div><h1>${titulo}</h1><p>${texto}</p><button type="button">entrar</button>`;
+  tela.className = erro ? "cfm cfm-bad" : "cfm";
+  tela.style.setProperty("--cfm-acc", "#8a3fd9");
+  tela.innerHTML = `<div class="cfm-ic"><img src="icons/icon-rounded-192.png" alt="FLUX"><span class="cfm-ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${marca}</svg></span></div><h1>${titulo}</h1><p>${texto}</p><button type="button">entrar</button>`;
   tela.querySelector("button").addEventListener("click", () => tela.remove());
   document.body.appendChild(tela);
 })();
