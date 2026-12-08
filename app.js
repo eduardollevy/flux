@@ -2217,7 +2217,7 @@ function topTone(t, box) {
   cancelAnimationFrame(TT);
   const wait = () => {
     if (!QK) return;
-    if (box.getBoundingClientRect().top <= 1) qkTint(c);
+    if (box.getBoundingClientRect().top <= innerHeight * 0.25) qkTint(c);
     else TT = requestAnimationFrame(wait);
   };
   TT = requestAnimationFrame(wait);
