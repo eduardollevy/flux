@@ -1753,6 +1753,7 @@ function applyTheme() {
 
   tc.content = t === "light" ? "#FFFFFF" : "#000000";
   if (LAST_T && LAST_T !== t) repaintTopBar(t === "light" ? "#FFFFFF" : "#000000");
+  if (LAST_T && LAST_T !== t && QK) QK.tone();
   LAST_T = t;
 }
 
@@ -2421,7 +2422,7 @@ function openQuick({ date = TODAY, type = "diario" } = {}) {
   };
 
   document.addEventListener("keydown", onKey, true);
-  QK = { el, onKey };
+  QK = { el, onKey, tone: () => (box.style.backgroundColor = topTone(t)) };
   paint(true);
   show();
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("in")));
