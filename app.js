@@ -1,5 +1,29 @@
 "use strict";
 
+const CFM_MARCA = {
+  ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  bad: '<path d="M7 7l10 10M17 7L7 17"/>',
+  ia: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l2.8-2.8a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-2.8 2.8a4.5 4.5 0 0 0 6.4 6.4l1-1"/>'
+};
+
+function cfmTela({ titulo, texto, marca = "ok", botoes = [["entrar"]] }) {
+  const tela = document.createElement("div");
+  tela.className = marca === "bad" ? "cfm cfm-bad" : "cfm";
+  tela.style.setProperty("--cfm-acc", "#8a3fd9");
+  tela.innerHTML = `<div class="cfm-ic"><img src="icons/icon-rounded-192.png" alt="FLUX"><span class="cfm-ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${CFM_MARCA[marca]}</svg></span></div><h1>${titulo}</h1><p>${texto}</p><div class="cfm-btns">${botoes.map(([t], i) => `<button type="button" class="${i ? "cfm-sec" : ""}" data-i="${i}">${t}</button>`).join("")}</div>`;
+  tela.addEventListener("click", async e => {
+    const b = e.target.closest("[data-i]");
+    if (!b || tela.classList.contains("busy")) return;
+    const fn = botoes[+b.dataset.i][1];
+    if (!fn) return tela.remove();
+    tela.classList.add("busy");
+    if ((await fn()) !== false) tela.remove();
+    else tela.classList.remove("busy");
+  });
+  document.body.appendChild(tela);
+  return tela;
+}
+
 (function () {
   const q = new URLSearchParams(location.search);
   if (!q.has("confirmado")) return;
@@ -7,17 +31,22 @@
   const erro = h.get("error_description") || q.get("error_description");
   history.replaceState(null, "", location.pathname);
 
-  const [titulo, texto] = erro
-    ? ["esse link venceu", "peça um novo e-mail e tente de novo."]
-    : ["e-mail confirmado", "tudo certo! agora é só entrar com seu e-mail e senha."];
+  cfmTela(
+    erro
+      ? { titulo: "esse link venceu", texto: "peça um novo e-mail e tente de novo.", marca: "bad" }
+      : { titulo: "e-mail confirmado", texto: "tudo certo! agora é só entrar com seu e-mail e senha." }
+  );
+})();
 
-  const marca = erro ? '<path d="M7 7l10 10M17 7L7 17"/>' : '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
-  const tela = document.createElement("div");
-  tela.className = erro ? "cfm cfm-bad" : "cfm";
-  tela.style.setProperty("--cfm-acc", "#8a3fd9");
-  tela.innerHTML = `<div class="cfm-ic"><img src="icons/icon-rounded-192.png" alt="FLUX"><span class="cfm-ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${marca}</svg></span></div><h1>${titulo}</h1><p>${texto}</p><button type="button">entrar</button>`;
-  tela.querySelector("button").addEventListener("click", () => tela.remove());
-  document.body.appendChild(tela);
+const IA_KEY = "flux.ia";
+
+(function () {
+  const a = new URLSearchParams(location.search).get("authorization_id");
+  if (!a) return;
+  try {
+    sessionStorage.setItem(IA_KEY, a);
+  } catch {}
+  history.replaceState(null, "", location.pathname);
 })();
 
 const LOGO_D =
@@ -967,6 +996,7 @@ async function initSupabase() {
       }
       hideAuth();
       await load();
+      iaPedido();
     } else {
       if (cache && !lsGet(CACHE_KEY, null)) cache = null;
       if (cache) {
@@ -6250,7 +6280,7 @@ function menuHTML() {
 
   const ic = (k, c) => `<span class="mi-ic" style="color:${c}">${DI[k]}</span>`;
   h += `<div class="slist2">${row("prev", "previsão de diário", ic("diario", "var(--c-diario)"))}${row("cartoes", "cartões de crédito", ic("cartao", "var(--c-cartao)"))}</div>`;
-  h += `<div class="slist2 mp-g">${row("aparencia", "aparência", ic("aparencia", "var(--muted)"), themeLabel())}${row("ajuda", "como funciona", ic("ajuda", "var(--c-economia)"))}${row("instalar", "instalar o app", ic("instalar", "var(--c-entrada)"))}${row("contato", "fale conosco", ic("contato", "var(--c-cartao)"))}</div>`;
+  h += `<div class="slist2 mp-g">${row("aparencia", "aparência", ic("aparencia", "var(--muted)"), themeLabel())}${row("ajuda", "como funciona", ic("ajuda", "var(--c-economia)"))}${row("instalar", "instalar o app", ic("instalar", "var(--c-entrada)"))}${S.mode === "supabase" ? row("ia", "conectar com ia", ic("ia", "var(--c-diario)")) : ""}${row("contato", "fale conosco", ic("contato", "var(--c-cartao)"))}</div>`;
   h += `<div class="slist2 mp-out">${row("sair", "sair", ic("sair", "var(--c-saida)"))}</div>`;
   return h + `</div></div>`;
 }
@@ -6267,12 +6297,142 @@ $("#view").addEventListener("click", e => {
     aparencia: openAppearance,
     ajuda: () => openTutorial(false),
     instalar: openInstall,
+    ia: openIA,
     contato: () => {
       location.href = "mailto:eduardolevy.it@gmail.com?subject=" + encodeURIComponent("FLUX: fale conosco");
     },
     sair: signOut
   })[b.dataset.menu]();
 });
+
+const IA_URL = SUPABASE_URL + "/functions/v1/flux";
+
+const IA_APPS = [
+  ["claude", "Claude", "https://claude.ai/customize/connectors", "toque em adicionar conector personalizado e cole"],
+  ["chatgpt", "ChatGPT", "https://chatgpt.com/#settings/Connectors/Advanced", "ative o modo desenvolvedor, crie um app e cole"]
+];
+
+async function iaApi(path, method = "GET", body) {
+  const {
+    data: { session }
+  } = await SB.auth.getSession();
+  if (!session) throw new Error("sem sessão");
+  const r = await fetch(SUPABASE_URL + "/auth/v1" + path, {
+    method,
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const d = r.status === 204 ? {} : await r.json().catch(() => ({}));
+  if (!r.ok) throw d;
+  return d;
+}
+
+const iaNome = c => (c && (c.client_name || c.name)) || "sua ia";
+
+async function iaPedido() {
+  let id = null;
+  try {
+    id = sessionStorage.getItem(IA_KEY);
+    sessionStorage.removeItem(IA_KEY);
+  } catch {}
+  if (!id || !SB) return;
+  hideSplash();
+  const vencido = () =>
+    cfmTela({ titulo: "esse pedido venceu", texto: "volte para a ia e tente conectar de novo.", marca: "bad", botoes: [["ok"]] });
+  let d;
+  try {
+    d = await iaApi("/oauth/authorizations/" + encodeURIComponent(id));
+  } catch {
+    return vencido();
+  }
+  if (d.redirect_url && !d.authorization_id) return location.assign(d.redirect_url);
+  const responde = action => async () => {
+    try {
+      const r = await iaApi("/oauth/authorizations/" + encodeURIComponent(id) + "/consent", "POST", { action });
+      if (r.redirect_url) location.assign(r.redirect_url);
+    } catch {
+      toast("não deu para concluir agora. tente de novo em instantes", true);
+      return false;
+    }
+    return action !== "approve";
+  };
+  const nome = esc(iaNome(d.client));
+  cfmTela({
+    titulo: `conectar ${nome}`,
+    texto: `${nome} vai poder ver seus saldos e lançamentos e lançar por você.`,
+    marca: "ia",
+    botoes: [
+      ["permitir", responde("approve")],
+      ["agora não", responde("deny")]
+    ]
+  });
+}
+
+function openIA() {
+  const linhas = () =>
+    IA_APPS.map(([k, nome]) => srow({ attr: `data-ia="${k}"`, ico: DI.ia, main: nome })).join("");
+
+  const s = openSheet({
+    title: "conectar com ia",
+    body: `${lfield("ia-url", "endereço", IA_URL, 'readonly class="num"')}<div class="slist2">${linhas()}</div><div class="slist2" data-grants></div>`
+  });
+
+  const copia = async () => {
+    try {
+      await navigator.clipboard.writeText(IA_URL);
+      return true;
+    } catch {
+      $("#ia-url", s.el).select();
+      return false;
+    }
+  };
+
+  const grants = async () => {
+    const box = $("[data-grants]", s.el);
+    if (!box) return;
+    let list = [];
+    try {
+      list = await iaApi("/user/oauth/grants");
+    } catch {}
+    list = Array.isArray(list) ? list : [];
+    box.innerHTML = list
+      .map(g =>
+        srow({
+          attr: `data-grant="${esc((g.client && g.client.id) || g.client_id || "")}"`,
+          ico: DI.ia,
+          main: `desconectar ${esc(iaNome(g.client))}`,
+          chev: false,
+          cls: "is-danger"
+        })
+      )
+      .join("");
+    $$("[data-grant]", box).forEach(b =>
+      bindHold(b, async () => {
+        try {
+          await iaApi("/user/oauth/grants?client_id=" + encodeURIComponent(b.dataset.grant), "DELETE");
+          b.remove();
+        } catch {
+          toast("não deu para desconectar agora. tente de novo em instantes", true);
+        }
+      })
+    );
+  };
+
+  grants();
+
+  s.el.addEventListener("click", async e => {
+    if (e.target.closest("#ia-url")) {
+      if (await copia()) toast("endereço copiado");
+      return;
+    }
+    const b = e.target.closest("[data-ia]");
+    if (!b) return;
+    const app = IA_APPS.find(x => x[0] === b.dataset.ia);
+    const p = copia();
+    window.open(app[2], "_blank", "noopener");
+    toast((await p) ? `endereço copiado. ${app[3]}` : app[3]);
+  });
+}
 
 const isInstalled = () =>
   !!((window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone);
@@ -8521,6 +8681,10 @@ const DI = {
   previsao: DIARIO.replace('class="duo"', 'class="duo prevg"'),
   contato: DU(Lf(RR(2.5, 5, 19, 14, 3.5)), Ss("M6 9.5l6 4.2 6-4.2")),
   instalar: DU(Lf(RR(3, 3, 18, 18, 5.5)), Ss("M12 8v8M8 12h8", 2.8)),
+  ia: DU(
+    Lf("M6.5 3h11A3.5 3.5 0 0 1 21 6.5v7a3.5 3.5 0 0 1-3.5 3.5H11l-5 4v-4h.5A3.5 3.5 0 0 1 3 13.5v-7A3.5 3.5 0 0 1 6.5 3z"),
+    Sf("M12 5.2l1.15 3.1 3.1 1.15-3.1 1.15L12 13.7l-1.15-3.1-3.1-1.15 3.1-1.15z")
+  ),
   cartao: DU(Lf(RR(2.5, 5, 19, 14, 4)), Sf("M21.5 9.5h-4.25a2.75 2.75 0 0 0 0 5.5h4.25z"), Ss("M6.5 9h3.5", 2.2)),
   economia: DU(
     Lf("M3 13.5h18v3A3.5 3.5 0 0 1 17.5 20h-11A3.5 3.5 0 0 1 3 16.5z"),
