@@ -6307,10 +6307,10 @@ $("#view").addEventListener("click", e => {
 
 const IA_URL = SUPABASE_URL + "/functions/v1/flux";
 
-const IA_APPS = [
-  ["claude", "Claude", "https://claude.ai/customize/connectors", "toque em adicionar conector personalizado e cole"],
-  ["chatgpt", "ChatGPT", "https://chatgpt.com/#settings/Connectors/Advanced", "ative o modo desenvolvedor, crie um app e cole"]
-];
+const IA_LINK = {
+  claude: "https://claude.ai/customize/connectors",
+  chatgpt: "https://chatgpt.com/#settings/Connectors/Advanced"
+};
 
 async function iaApi(path, method = "GET", body) {
   const {
@@ -6368,49 +6368,91 @@ async function iaPedido() {
   });
 }
 
+function iaSteps(k) {
+  const nome = k === "claude" ? "claude" : "chatgpt";
+  const ph = h => `<div class="iv-ph">${h}</div>`;
+  const entrar = [
+    "entre com a sua conta",
+    "toque em conectar. o FLUX abre: entre com seu e-mail e senha e toque em permitir.",
+    ph(`<span class="iv-dl-app big"><img src="icons/icon-rounded-192.png" alt="">FLUX</span><div class="iv-ok"><span class="on">permitir</span></div>`)
+  ];
+  const copiar = [
+    "copie o endereço do seu FLUX",
+    `é por ele que o ${nome} encontra o FLUX. sem o seu e-mail e a sua senha, ninguém entra na sua conta.`,
+    `<div class="ia-cp"><span class="ia-url num">${esc(IA_URL.replace("https://", ""))}</span><button class="sbtn solid" data-ia-copy>copiar</button></div>`
+  ];
+  const abrir = `<button class="sbtn ia-open" data-ia-open="${k}">abrir o ${nome}</button>`;
+  return k === "claude"
+    ? [
+        copiar,
+        [
+          "abra os conectores do claude",
+          "no claude, vá em personalizar e depois em conectores. vale no site e nos apps do celular e do computador.",
+          ph(ivMenu([["estilos"], ["conectores", IV.plus], ["habilidades"]], 1)),
+          abrir
+        ],
+        [
+          "adicione o FLUX",
+          "toque no mais, escolha adicionar conector personalizado, coloque o nome FLUX, cole o endereço e toque em adicionar.",
+          ph(`<div class="iv-dlg sm"><b>novo conector</b><span class="iv-f">FLUX</span><span class="iv-f">…/functions/v1/flux</span><div class="iv-dl-f"><span>cancelar</span><span class="on">adicionar</span></div></div>`)
+        ],
+        entrar,
+        [
+          "pronto",
+          "agora é só pedir. por exemplo: lança 35 reais de padaria no diário, ou quanto vou ter no dia 20?",
+          ph(`<div class="iv-chat"><span class="me">lança 35 de padaria</span><span>pronto! padaria, R$ 35,00</span></div>`)
+        ]
+      ]
+    : [
+        copiar,
+        [
+          "ligue o modo desenvolvedor",
+          "no chatgpt, vá em configurações, apps e configurações avançadas. essa opção só existe nos planos pagos.",
+          ph(`<div class="iv-menu"><span><i class="iv-tg on"></i><b>modo desenvolvedor</b></span></div>`),
+          abrir
+        ],
+        [
+          "crie o app do FLUX",
+          "toque em criar app, coloque o nome FLUX, cole o endereço, escolha oauth na autenticação e confirme.",
+          ph(`<div class="iv-dlg sm"><b>novo app</b><span class="iv-f">FLUX</span><span class="iv-f">…/functions/v1/flux</span><div class="iv-dl-f"><span>cancelar</span><span class="on">criar</span></div></div>`)
+        ],
+        entrar,
+        [
+          "pronto",
+          "numa conversa, toque no mais, escolha o FLUX e peça o que quiser. por exemplo: quanto gastei no cartão este mês?",
+          ph(`<div class="iv-chat"><span class="me">quanto gastei no cartão?</span><span>R$ 1.240,00 em dezembro</span></div>`)
+        ]
+      ];
+}
+
 function openIA() {
-  const linhas = () =>
-    IA_APPS.map(([k, nome]) => srow({ attr: `data-ia="${k}"`, ico: DI.ia, main: nome })).join("");
-
-  const s = openSheet({
-    title: "conectar com ia",
-    body: `${lfield("ia-url", "endereço", IA_URL, 'readonly class="num"')}<div class="slist2">${linhas()}</div><div class="slist2" data-grants></div>`
-  });
-
-  const copia = async () => {
-    try {
-      await navigator.clipboard.writeText(IA_URL);
-      return true;
-    } catch {
-      $("#ia-url", s.el).select();
-      return false;
-    }
-  };
-
-  const grants = async () => {
-    const box = $("[data-grants]", s.el);
+  const grants = async el => {
+    const box = $("[data-grants]", el);
     if (!box) return;
     let list = [];
     try {
       list = await iaApi("/user/oauth/grants");
     } catch {}
     list = Array.isArray(list) ? list : [];
-    box.innerHTML = list
-      .map(g =>
-        srow({
-          attr: `data-grant="${esc((g.client && g.client.id) || g.client_id || "")}"`,
-          ico: DI.ia,
-          main: `desconectar ${esc(iaNome(g.client))}`,
-          chev: false,
-          cls: "is-danger"
-        })
-      )
-      .join("");
+    box.innerHTML = list.length
+      ? `<div class="ia-lbl">conectadas</div><div class="slist2">${list
+          .map(g =>
+            srow({
+              attr: `data-grant="${esc((g.client && g.client.id) || g.client_id || "")}"`,
+              ico: DI.ia,
+              main: `desconectar ${esc(iaNome(g.client))}`,
+              chev: false,
+              cls: "is-danger"
+            })
+          )
+          .join("")}</div>`
+      : "";
     $$("[data-grant]", box).forEach(b =>
       bindHold(b, async () => {
         try {
           await iaApi("/user/oauth/grants?client_id=" + encodeURIComponent(b.dataset.grant), "DELETE");
           b.remove();
+          if (!$("[data-grant]", box)) box.innerHTML = "";
         } catch {
           toast("não deu para desconectar agora. tente de novo em instantes", true);
         }
@@ -6418,19 +6460,38 @@ function openIA() {
     );
   };
 
-  grants();
-
-  s.el.addEventListener("click", async e => {
-    if (e.target.closest("#ia-url")) {
-      if (await copia()) toast("endereço copiado");
-      return;
+  stepScreen({
+    title: "conectar com ia",
+    keys: [
+      ["claude", "claude"],
+      ["chatgpt", "chatgpt"]
+    ],
+    k: "claude",
+    steps: iaSteps,
+    after: `<div class="ia-con" data-grants></div>`,
+    onMount: el => grants(el),
+    onClick: async e => {
+      const c = e.target.closest("[data-ia-copy]");
+      if (c) {
+        let ok = true;
+        try {
+          await navigator.clipboard.writeText(IA_URL);
+        } catch {
+          ok = false;
+        }
+        c.textContent = ok ? "copiado" : "não deu";
+        c.classList.toggle("done", ok);
+        clearTimeout(c._t);
+        c._t = setTimeout(() => {
+          c.textContent = "copiar";
+          c.classList.remove("done");
+        }, 1800);
+        if (!ok) toast("não deu para copiar. segure o endereço para copiar", true);
+        return;
+      }
+      const o = e.target.closest("[data-ia-open]");
+      if (o) window.open(IA_LINK[o.dataset.iaOpen], "_blank", "noopener");
     }
-    const b = e.target.closest("[data-ia]");
-    if (!b) return;
-    const app = IA_APPS.find(x => x[0] === b.dataset.ia);
-    const p = copia();
-    window.open(app[2], "_blank", "noopener");
-    toast((await p) ? `endereço copiado. ${app[3]}` : app[3]);
   });
 }
 
@@ -6549,30 +6610,19 @@ const INSTALL = {
   ]
 };
 
-function openInstall() {
-  const ua = navigator.userAgent;
-
-  let k =
-    /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)
-      ? "iphone"
-      : /android/i.test(ua)
-        ? "android"
-        : "pc";
-
-  const keys = [
-    ["iphone", "iphone"],
-    ["android", "android"],
-    ["pc", "computador"]
-  ];
-
-  const steps =
-    () => `${INSTALL[k].map(([t, d, ill], j) => `<div class="in-card" style="--i:${j}"><div class="in-ill">${ill}</div><div class="in-txt"><span class="in-n num">${j + 1}</span><div><b>${t}</b><p>${d}</p></div></div></div>`).join("")}
-      ${INSTALL_EV && k !== "iphone" ? `<button class="btn block primary in-go" data-in-go>instalar agora</button>` : ""}`;
+function stepScreen({ title, keys, k, steps, foot = () => "", after = "", onClick, onMount }) {
+  const html = () =>
+    `${steps(k)
+      .map(
+        ([t, d, ill, act], j) =>
+          `<div class="in-card" style="--i:${j}"><div class="in-ill">${ill}</div><div class="in-txt"><span class="in-n num">${j + 1}</span><div><b>${t}</b><p>${d}</p>${act || ""}</div></div></div>`
+      )
+      .join("")}${foot(k)}`;
 
   const s = openScreen({
-    title: "instalar o app",
+    title,
     onMount: el =>
-      el.addEventListener("click", async e => {
+      el.addEventListener("click", e => {
         const b = e.target.closest("[data-in-k]");
         if (b && b.dataset.inK !== k) {
           const from = keys.findIndex(x => x[0] === k),
@@ -6589,32 +6639,61 @@ function openInstall() {
           box.classList.remove("in");
           box.classList.add("out");
           setTimeout(() => {
-            box.innerHTML = steps();
+            box.innerHTML = html();
             box.classList.remove("out");
             void box.offsetWidth;
             box.classList.add("in");
           }, 180);
           return;
         }
-        if (e.target.closest("[data-in-go]") && INSTALL_EV) {
-          const ev = INSTALL_EV;
-          INSTALL_EV = null;
-          ev.prompt();
-          await ev.userChoice.catch(() => null);
-          $(".in-go", el)?.remove();
-        }
+        onClick && onClick(e, k, el);
       })
   });
 
   const i = keys.findIndex(x => x[0] === k);
 
-  s.setBody(`<div class="ap-seg" role="radiogroup" aria-label="aparelho"><i class="ap-lens" style="transform:translateX(${i * 100}%)"></i>${keys
+  s.setBody(`<div class="ap-seg" role="radiogroup" aria-label="opções" style="--n:${keys.length}"><i class="ap-lens" style="transform:translateX(${i * 100}%)"></i>${keys
     .map(
       ([key, l]) =>
         `<button role="radio" aria-checked="${k === key}" class="${k === key ? "on" : ""}" data-in-k="${key}"><span>${l}</span></button>`
     )
     .join("")}</div>
-    <div class="in-steps in" style="--dir:1">${steps()}</div>`);
+    <div class="in-steps in" style="--dir:1">${html()}</div>${after}`);
+
+  onMount && onMount(s.el, s);
+  return s;
+}
+
+function openInstall() {
+  const ua = navigator.userAgent;
+
+  const k =
+    /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)
+      ? "iphone"
+      : /android/i.test(ua)
+        ? "android"
+        : "pc";
+
+  stepScreen({
+    title: "instalar o app",
+    keys: [
+      ["iphone", "iphone"],
+      ["android", "android"],
+      ["pc", "computador"]
+    ],
+    k,
+    steps: key => INSTALL[key],
+    foot: key => (INSTALL_EV && key !== "iphone" ? `<button class="btn block primary in-go" data-in-go>instalar agora</button>` : ""),
+    onClick: async (e, _k, el) => {
+      if (e.target.closest("[data-in-go]") && INSTALL_EV) {
+        const ev = INSTALL_EV;
+        INSTALL_EV = null;
+        ev.prompt();
+        await ev.userChoice.catch(() => null);
+        $(".in-go", el)?.remove();
+      }
+    }
+  });
 }
 
 const CAM =
