@@ -7266,8 +7266,21 @@ body.stk-open .bottom-nav {
   animation: cfm-up 0.5s 0.18s ease-out both;
 }
 
-.cfm button {
+.cfm-btns {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   margin-top: 32px;
+  animation: cfm-up 0.5s 0.26s ease-out both;
+}
+
+.cfm.busy .cfm-btns {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.cfm button {
   min-width: 200px;
   height: 50px;
   padding: 0 28px;
@@ -7279,7 +7292,11 @@ body.stk-open .bottom-nav {
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
-  animation: cfm-up 0.5s 0.26s ease-out both;
+}
+
+.cfm .cfm-sec {
+  background: none;
+  color: var(--cfm-muted);
 }
 
 @keyframes cfm-pop {
