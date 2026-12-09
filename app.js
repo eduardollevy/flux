@@ -1630,14 +1630,7 @@ const EDGE_W = 24;
 function backTarget() {
   if (popClose) return { el: null, go: closePopover };
 
-  if (QK)
-    return {
-      el: $(".qk-box", QK.el),
-      go: closeQuick,
-      early: true,
-      start: () => qkTint(getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()),
-      cancel: () => QK && QK.tone()
-    };
+  if (QK) return { el: $(".qk-box", QK.el), go: closeQuick, early: true };
 
   if (modals.length) {
     const m = modals[modals.length - 1];
@@ -1691,7 +1684,6 @@ document.addEventListener(
         return;
       }
       if (EDGE.el) EDGE.el.style.transition = "none";
-      if (EDGE.start) EDGE.start();
     }
 
     e.preventDefault();
@@ -1728,7 +1720,6 @@ const edgeEnd = () => {
     E.go();
     return;
   }
-  if (!commit && E.cancel) E.cancel();
 
   setTimeout(() => {
     if (commit) E.go();
