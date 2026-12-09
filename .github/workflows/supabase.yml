@@ -2,16 +2,30 @@ name: supabase
 on:
   push:
     branches: [main]
-    paths: ["supabase/**"]
+    paths: ["supabase/**", ".github/workflows/supabase.yml"]
   workflow_dispatch:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      REF: ccxiuaqirickchmrowrz
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
           version: latest
-      - run: supabase functions deploy flux --project-ref ccxiuaqirickchmrowrz --no-verify-jwt --use-api
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      - run: supabase functions deploy flux --project-ref "$REF" --no-verify-jwt --use-api
+      - run: |
+          API="https://api.supabase.com/v1/projects/$REF/config/auth"
+          SITE=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$API" | jq -r '.site_url // ""')
+          echo "site_url: $SITE"
+          BASE="${SITE%/}"
+          case "$BASE" in
+            https://eduardollevy.github.io) PATH_IA="/flux/" ;;
+            https://eduardollevy.github.io/flux) PATH_IA="/" ;;
+            *) echo "site_url diferente do esperado: $SITE"; exit 1 ;;
+          esac
+          curl -fsS -X PATCH -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" "$API" \
+            -d "{\"oauth_server_enabled\":true,\"oauth_server_allow_dynamic_registration\":true,\"oauth_server_authorization_path\":\"$PATH_IA\"}" \
+            | jq '{oauth_server_enabled, oauth_server_allow_dynamic_registration, oauth_server_authorization_path}'
