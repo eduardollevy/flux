@@ -2246,7 +2246,13 @@ function closeQuick() {
   }, 320);
 }
 
-function openQuick({ date = TODAY, type = "diario" } = {}) {
+function lastType() {
+  let b = null;
+  for (const x of S.txs) if (TYPES[x.type] && (!b || (x.createdAt || 0) > (b.createdAt || 0))) b = x;
+  return b ? b.type : "cartao";
+}
+
+function openQuick({ date = TODAY, type = lastType() } = {}) {
   closeStack();
   closePopover();
   closeQuick();
@@ -4663,7 +4669,8 @@ $("#drawer-root").addEventListener("click", e => {
   if (add) {
     const date = PANEL.mode === "day" ? PANEL.date : PANEL.mi === CUR ? TODAY : miFirst(PANEL.mi);
     const types = PANEL.calcF ? CALC_TYPES[PANEL.calcF] : PANEL.filter ? [PANEL.filter] : TYPE_ORDER;
-    return openQuick({ date, type: types.includes("diario") ? "diario" : types[0] });
+    const lt = lastType();
+    return openQuick({ date, type: types.includes(lt) ? lt : types[0] });
   }
 
   const it = t.closest("[data-item]");
