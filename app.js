@@ -870,9 +870,47 @@ async function initSupabase() {
     return;
   }
 
+  function marcarAuth(c, m) {
+    const a = c.auth,
+      re = new RegExp("\\+" + m + "@", "i");
+    const com = e => (typeof e === "string" && e.includes("@") && !re.test(e) ? e.trim().replace(/@([^@]*)$/, "+" + m + "@$1") : e);
+    const sem = u => (u && typeof u.email === "string" ? { ...u, email: u.email.replace(re, "@") } : u);
+    const ses = s => (s && s.user ? { ...s, user: sem(s.user) } : s);
+    const meu = u => !u || re.test(u.email || "");
+    const dat = r => (r && r.data ? { ...r, data: { ...r.data, ...(r.data.user ? { user: sem(r.data.user) } : {}), ...(r.data.session ? { session: ses(r.data.session) } : {}) } } : r);
+    const f = k => a[k].bind(a);
+    const entrar = f("signInWithPassword"),
+      criar = f("signUp"),
+      trocar = f("resetPasswordForEmail"),
+      mudar = f("updateUser"),
+      sessao = f("getSession"),
+      usuario = f("getUser"),
+      ouvir = f("onAuthStateChange");
+    a.signInWithPassword = o => entrar({ ...o, email: com(o.email) }).then(dat);
+    a.signUp = o => criar({ ...o, email: com(o.email) }).then(dat);
+    a.resetPasswordForEmail = (e, o) => trocar(com(e), o);
+    a.updateUser = (o, x) => mudar(o && o.email ? { ...o, email: com(o.email) } : o, x).then(dat);
+    a.getSession = async () => {
+      const r = await sessao();
+      const s = r && r.data && r.data.session;
+      if (s && !meu(s.user)) {
+        await a.signOut({ scope: "local" });
+        return { data: { session: null }, error: null };
+      }
+      return dat(r);
+    };
+    a.getUser = async t => {
+      const r = await usuario(t);
+      return r && r.data && r.data.user && !meu(r.data.user) ? { data: { user: null }, error: null } : dat(r);
+    };
+    a.onAuthStateChange = cb => ouvir((ev, s) => cb(ev, s && s.user && !meu(s.user) ? null : ses(s)));
+    return c;
+  }
+
   SB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "flux-auth" }
   });
+  marcarAuth(SB, "flux");
 
   const applyServer = d => {
     applyData({
