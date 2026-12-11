@@ -6386,15 +6386,10 @@ function iaSteps(k) {
     ? [
         copiar,
         [
-          "abra os conectores do claude",
-          "no claude, vá em personalizar e depois em conectores. vale no site e nos apps do celular e do computador.",
-          ph(ivMenu([["estilos"], ["conectores", IV.plus], ["habilidades"]], 1)),
-          abrir
-        ],
-        [
           "adicione o FLUX",
-          "toque no mais, escolha adicionar conector personalizado, coloque o nome FLUX, cole o endereço e toque em adicionar.",
-          ph(`<div class="iv-dlg sm"><b>novo conector</b><span class="iv-f">FLUX</span><span class="iv-f">…/functions/v1/flux</span><div class="iv-dl-f"><span>cancelar</span><span class="on">adicionar</span></div></div>`)
+          "o botão abaixo abre os conectores do claude. toque no mais, escolha adicionar conector personalizado, coloque o nome FLUX, cole o endereço e toque em adicionar.",
+          ph(`<div class="iv-dlg sm"><b>novo conector</b><span class="iv-f">FLUX</span><span class="iv-f">…/functions/v1/flux</span><div class="iv-dl-f"><span>cancelar</span><span class="on">adicionar</span></div></div>`),
+          abrir
         ],
         entrar,
         [
