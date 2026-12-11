@@ -46,7 +46,7 @@ const IA_KEY = "flux.ia";
   try {
     sessionStorage.setItem(IA_KEY, a);
   } catch {}
-  history.replaceState(null, "", location.pathname);
+  history.replaceState(null, "", location.pathname.replace(/\/{2,}/g, "/"));
 })();
 
 const LOGO_D =
