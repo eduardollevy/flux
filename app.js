@@ -3207,12 +3207,6 @@ function renderMobileChrome() {
   $(".topbar").hidden = mob && (UI.tab === "menu" || UI.tab === "buscar");
   document.body.classList.toggle("tab-menu", mob && UI.tab === "menu");
 
-  if (mob && UI.tab === "menu")
-    requestAnimationFrame(() => {
-      const n = $("#bottom-nav");
-      if (n) document.documentElement.style.setProperty("--menu-h", Math.round(n.getBoundingClientRect().top) + "px");
-    });
-
   const bn = (tab, label, ic) =>
     `<button class="bn ${UI.tab === tab || (tab === "saldos" && UI.tab === "horizonte") ? "active" : ""}" data-tab="${tab}" aria-label="${label}">${ic}<span>${label}</span></button>`;
 
