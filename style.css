@@ -858,7 +858,6 @@ button {
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
-    overscroll-behavior: contain;
     scrollbar-width: none;
   }
   .board .mbox::-webkit-scrollbar {
@@ -1717,11 +1716,11 @@ tr.blank .c-saldo {
   inset: 0;
   overflow: auto;
   padding: 24px;
-  overscroll-behavior: none;
 }
 
 html,
-body {
+body,
+* {
   overscroll-behavior: none;
 }
 
@@ -3176,7 +3175,6 @@ html {
   place-items: center;
   padding: 24px 16px;
   overflow: hidden;
-  overscroll-behavior: none;
 }
 
 .auth-card {
@@ -3962,7 +3960,6 @@ body.relog .nav-btn[data-tab="menu"]::after {
 .scr-body {
   flex: 1;
   overflow-y: auto;
-  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   -webkit-overflow-scrolling: touch;
@@ -5493,7 +5490,6 @@ body.relog .nav-btn[data-tab="menu"]::after {
   min-width: 0;
   height: 100%;
   overflow-y: auto;
-  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   padding: 12px 24px 4px;
