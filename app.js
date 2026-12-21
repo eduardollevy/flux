@@ -8992,6 +8992,143 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
   })();
 }
 
+function navMouse(A) {
+  const fino = matchMedia("(hover:hover) and (pointer:fine)"),
+    K = A.chave;
+  let abertos = [],
+    volta = [],
+    frente = [],
+    prof = A.prof(),
+    aba = A.aba(),
+    nosso = false,
+    clique = null,
+    feito = { t: -1e9, f: "" },
+    armado = false,
+    agenda = 0;
+  const texto = el => (el.textContent || "").trim().slice(0, 80);
+  const caminho = el => {
+    const p = [];
+    for (let n = el; n && n.parentElement && n !== document.body; n = n.parentElement) p.unshift([...n.parentElement.children].indexOf(n));
+    return { el, p, tx: texto(el) };
+  };
+  const acha = c => {
+    if (c.el.isConnected) return c.el;
+    let n = document.body;
+    for (const i of c.p) if (!(n = n.children[i])) return null;
+    return texto(n) === c.tx ? n : null;
+  };
+  const sync = () => {
+    agenda = 0;
+    const d = A.prof(),
+      t = A.aba();
+    if (d > prof) {
+      const c = clique && performance.now() - clique.t < 4000 ? clique.c : null;
+      for (let i = prof; i < d; i++) abertos[i] = c;
+      if (!nosso) frente = [];
+    } else if (d < prof) {
+      if (nosso) for (let i = prof - 1; i >= d; i--) if (abertos[i]) frente.push({ c: abertos[i] });
+      abertos.length = d;
+    }
+    prof = d;
+    if (t !== aba) {
+      if (!nosso) {
+        volta.push(aba);
+        frente = [];
+      }
+      aba = t;
+    }
+  };
+  const voltar = () => {
+    sync();
+    nosso = true;
+    if (prof > 0) return A.voltar();
+    if (!volta.length) return;
+    frente.push({ aba });
+    A.irAba(volta.pop());
+  };
+  const avancar = () => {
+    sync();
+    const x = frente.pop();
+    if (!x) return;
+    nosso = true;
+    if (x.aba !== undefined) {
+      volta.push(aba);
+      return A.irAba(x.aba);
+    }
+    const el = acha(x.c);
+    if (el) el.click();
+  };
+  const agir = (ir, f) => {
+    const agora = performance.now();
+    if (feito.f !== f && agora - feito.t < 700) return;
+    feito = { t: agora, f };
+    ir ? avancar() : voltar();
+  };
+  const armar = () => {
+    if (armado || !fino.matches) return;
+    armado = true;
+    const s = history.state;
+    if (s && s[K] !== undefined) return;
+    try {
+      history.replaceState({ ...(s || {}), [K]: 0 }, "");
+      history.pushState({ [K]: 1 }, "");
+      history.pushState({ [K]: 2 }, "");
+      history.back();
+    } catch (e) {}
+  };
+  document.addEventListener(
+    "click",
+    e => {
+      if (e.target instanceof Element && e.target.isConnected) clique = { c: caminho(e.target), t: performance.now() };
+    },
+    true
+  );
+  ["pointerdown", "mousedown", "pointerup", "mouseup", "auxclick"].forEach(n =>
+    addEventListener(
+      n,
+      e => {
+        if (e.button !== 3 && e.button !== 4) return;
+        if (n[0] !== "p") e.preventDefault();
+        e.stopImmediatePropagation();
+        armar();
+        if (n === "mouseup") agir(e.button === 4, "m");
+      },
+      true
+    )
+  );
+  ["pointerdown", "keydown"].forEach(n =>
+    addEventListener(
+      n,
+      e => {
+        if (!e.isTrusted) return;
+        nosso = false;
+        armar();
+      },
+      true
+    )
+  );
+  addEventListener("popstate", e => {
+    const p = e.state && e.state[K];
+    if (p !== 0 && p !== 2) return;
+    history.go(p === 0 ? 1 : -1);
+    agir(p === 2, "h");
+  });
+  new MutationObserver(() => {
+    if (!agenda) agenda = requestAnimationFrame(sync);
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+}
+
+navMouse({
+  chave: "fluxNav",
+  prof: () => (popClose ? 1 : 0) + (QK ? 1 : 0) + modals.length + (PANEL.open ? 1 : 0),
+  voltar: () => {
+    const b = backTarget();
+    b && b.go();
+  },
+  aba: () => UI.tab,
+  irAba: goTab
+});
+
 renderAll();
 if (SUPABASE_URL && SUPABASE_ANON_KEY && !(window.claude && window.claude.use)) showAuth("loading");
 
