@@ -9060,7 +9060,7 @@ function navMouse(A) {
   };
   const agir = (ir, f) => {
     const agora = performance.now();
-    if (feito.f !== f && agora - feito.t < 700) return;
+    if (feito.f !== f && agora - feito.t < (feito.f === "g" ? 1500 : 700)) return;
     feito = { t: agora, f };
     ir ? avancar() : voltar();
   };
@@ -9113,6 +9113,32 @@ function navMouse(A) {
     history.go(p === 0 ? 1 : -1);
     agir(p === 2, "h");
   });
+  let gesto = null;
+  const rola = (el, dx) => {
+    for (let n = el instanceof Element ? el : null; n && n !== document.documentElement; n = n.parentElement) {
+      if (A.livre && n.matches(A.livre)) return true;
+      const max = n.scrollWidth - n.clientWidth;
+      if (max > 1 && /auto|scroll/.test(getComputedStyle(n).overflowX) && (dx < 0 ? n.scrollLeft > 0.5 : n.scrollLeft < max - 0.5)) return true;
+    }
+    return false;
+  };
+  addEventListener(
+    "wheel",
+    e => {
+      if (!fino.matches || e.ctrlKey || e.deltaMode) return;
+      const agora = performance.now();
+      if (!gesto || agora - gesto.t > 350) gesto = { x: 0, y: 0, feito: false, livre: null };
+      gesto.t = agora;
+      gesto.x += e.deltaX;
+      gesto.y += e.deltaY;
+      if (gesto.feito) return;
+      if (gesto.livre === null && Math.abs(gesto.x) + Math.abs(gesto.y) >= 6) gesto.livre = Math.abs(gesto.y) >= Math.abs(gesto.x) || rola(e.target, gesto.x);
+      if (gesto.livre !== false || Math.abs(gesto.x) < 90 || Math.abs(gesto.x) < Math.abs(gesto.y) * 2) return;
+      gesto.feito = true;
+      agir(gesto.x > 0, "g");
+    },
+    { passive: true, capture: true }
+  );
   new MutationObserver(() => {
     if (!agenda) agenda = requestAnimationFrame(sync);
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
@@ -9126,7 +9152,8 @@ navMouse({
     b && b.go();
   },
   aba: () => UI.tab,
-  irAba: goTab
+  irAba: goTab,
+  livre: ".pager"
 });
 
 renderAll();
