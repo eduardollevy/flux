@@ -97,6 +97,460 @@ function hideSplash() {
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
+const MV = (() => {
+  const OUT = "cubic-bezier(.22,1,.36,1)",
+    IO = "ease-in-out",
+    POP = "cubic-bezier(.34,1.36,.64,1)",
+    calm = matchMedia("(prefers-reduced-motion: reduce)"),
+    live = new WeakMap(),
+    ready = () => !calm.matches && !document.hidden && !!Element.prototype.animate,
+    all = (host, sel) => (host && sel ? [...host.querySelectorAll(sel)].filter(e => !e.closest(".mv-g")) : []);
+  const an = (el, frames, ms, ease = OUT, o) => {
+    if (!el || !ready()) return null;
+    const a = el.animate(frames, { duration: ms, easing: ease, fill: "backwards", ...o });
+    (live.get(el) || live.set(el, new Set()).get(el)).add(a);
+    a.onfinish = a.oncancel = () => live.get(el)?.delete(a);
+    return a;
+  };
+  const stop = el => [...(live.get(el) || [])].forEach(a => a.cancel());
+  const snap = el => {
+    const r = el.getBoundingClientRect();
+    if (r.top > innerHeight + 300 || r.bottom < -300)
+      return { el, x: r.left, y: r.top, w: r.width, h: r.height, html: "", txt: el.textContent, o: 1 };
+    const c = getComputedStyle(el);
+    return {
+      el,
+      x: r.left,
+      y: r.top,
+      w: r.width,
+      h: r.height,
+      html: el.innerHTML,
+      txt: el.textContent,
+      font: c.font,
+      color: c.color,
+      o: live.get(el)?.size ? +c.opacity : 1
+    };
+  };
+  const ghost = (host, s, frames, ms, ease = IO) => {
+    if (!host || !ready() || !s.w) return;
+    const g = s.el.cloneNode(false);
+    g.innerHTML = s.html;
+    g.removeAttribute("id");
+    g.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+    g.classList.add("mv-g");
+    g.setAttribute("aria-hidden", "true");
+    g.inert = true;
+    Object.assign(g.style, {
+      position: "absolute",
+      inset: "0 auto auto 0",
+      width: s.w + "px",
+      height: s.h + "px",
+      minWidth: 0,
+      margin: 0,
+      font: s.font,
+      color: s.color,
+      pointerEvents: "none",
+      zIndex: 4,
+      translate: "none",
+      animation: "none",
+      transition: "none",
+      ...s.css
+    });
+    host.appendChild(g);
+    const r = g.getBoundingClientRect();
+    if (!s.fill) {
+      g.style.left = s.x - r.left + "px";
+      g.style.top = s.y - r.top + "px";
+    }
+    const a = g.animate(frames, { duration: ms, easing: ease, fill: "both" });
+    a.onfinish = a.oncancel = () => g.remove();
+  };
+  const num = t => parseFloat(t.replace(/[^\d,-]/g, "").replace(",", ".")) || 0;
+  const digits = (el, from, ms, up) => {
+    const to = el.textContent;
+    if (from === to || el.childElementCount || !ready() || !el.getClientRects().length) return;
+    const y = (up ?? num(to) >= num(from)) ? 0.55 : -0.55,
+      df = from.length - to.length;
+    let k = 0,
+      end = null,
+      pre = 0;
+    while (pre < to.length && to[pre] === from[pre] && !/\d/.test(to[pre])) pre++;
+    el.textContent = "";
+    const id = (el._mv = {});
+    [...to].forEach((ch, i) => {
+      const o = document.createElement("span"),
+        n = document.createElement("span"),
+        old = i < pre ? ch : i + df >= pre ? from[i + df] : undefined;
+      o.className = "mv-d";
+      n.textContent = ch;
+      o.appendChild(n);
+      el.appendChild(o);
+      if (old === ch) return;
+      const d = Math.min(k++, 5) * ms * 0.06;
+      end = n.animate(
+        [
+          { opacity: 0, transform: `translateY(${y}em) scale(.85)` },
+          { opacity: 1, transform: "none" }
+        ],
+        { duration: ms * 0.8, delay: d, easing: POP, fill: "backwards" }
+      );
+      if (old === undefined) return;
+      o.dataset.g = old;
+      o.animate(
+        [
+          { opacity: 1, transform: "none" },
+          { opacity: 0, transform: `translateY(${-y}em) scale(.85)` }
+        ],
+        { duration: ms * 0.5, delay: d, easing: IO, fill: "both", pseudoElement: "::after" }
+      );
+    });
+    const done = () => {
+      if (el._mv === id && el.textContent === to) el.textContent = to;
+    };
+    end ? (end.onfinish = done) : done();
+  };
+  const swap = (host, s, el, ms, dx = 0) => {
+    const y = dx ? 0 : 5;
+    ghost(
+      host,
+      s,
+      [
+        { opacity: s.o, transform: "none", filter: "blur(0)" },
+        { opacity: 0, transform: `translate(${-dx}px,${-y}px)`, filter: "blur(2px)" }
+      ],
+      ms
+    );
+    an(
+      el,
+      [
+        { opacity: 0, transform: `translate(${dx}px,${y}px)`, filter: "blur(2px)" },
+        { opacity: 1, transform: "none", filter: "blur(0)" }
+      ],
+      ms,
+      IO,
+      { delay: ms * 0.4 }
+    );
+  };
+  const pop = (host, s, el, ms) => {
+    if (s)
+      ghost(
+        host,
+        s,
+        [
+          { opacity: s.o, scale: 1, filter: "blur(0)" },
+          { opacity: 0, scale: 0.5, filter: "blur(2px)" }
+        ],
+        ms * 0.7
+      );
+    an(
+      el,
+      [
+        { opacity: 0, scale: 0.5, filter: "blur(2px)" },
+        { opacity: 1, scale: 1, filter: "blur(0)" }
+      ],
+      ms,
+      IO,
+      { delay: s ? ms * 0.2 : 0 }
+    );
+  };
+  const trace = (el, ms, delay = 60) =>
+    all(el, "path,polyline").forEach(p => {
+      if (!ready() || !p.getTotalLength) return;
+      const L = Math.ceil(p.getTotalLength()) + 1;
+      p.style.strokeDasharray = L;
+      const a = an(p, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], ms, OUT, { delay });
+      a.onfinish = () => (p.style.strokeDasharray = "");
+    });
+  const glide = (from, el, ms = 250, ease = OUT) => {
+    if (!from || !el) return;
+    const r = el.getBoundingClientRect(),
+      x = from.x - r.left,
+      y = from.y - r.top;
+    if (Math.abs(x) + Math.abs(y) + Math.abs(from.w - r.width) < 1) return;
+    stop(el);
+    an(
+      el,
+      [
+        { translate: `${x}px ${y}px`, width: from.w + "px", height: from.h + "px" },
+        { translate: "0px 0px", width: r.width + "px", height: r.height + "px" }
+      ],
+      ms,
+      ease
+    );
+  };
+  const lens = (from, to, ms = 250) => {
+    const old = from && from.querySelector(":scope > .mv-l");
+    if (!to || from === to) return;
+    const s = old && snap(old),
+      i = old || document.createElement("mv-l");
+    i.className = "mv-l";
+    i.setAttribute("aria-hidden", "true");
+    to.prepend(i);
+    if (s) glide(s, i, ms);
+  };
+  const size = (el, h0, ms) => {
+    const h1 = el.offsetHeight;
+    if (Math.abs(h0 - h1) < 2 || !ready()) return;
+    const ov = el.style.overflow;
+    el.style.overflow = "hidden";
+    const a = an(el, [{ height: h0 + "px" }, { height: h1 + "px" }], ms);
+    a.onfinish = a.oncancel = () => (el.style.overflow = ov);
+  };
+  const keyed = (host, sel, id, n) => {
+    const m = new Map(),
+      seen = {};
+    all(host, sel)
+      .slice(0, n)
+      .forEach((el, i) => {
+        const b = id ? id(el, i) : i,
+          c = (seen[b] = (seen[b] || 0) + 1);
+        m.set(c > 1 ? b + "#" + c : b, el);
+      });
+    return m;
+  };
+  const near = s => s.y < innerHeight + 200 && s.y + s.h > -200 && s.w > 0;
+  const run = (host, o, change) => {
+    if (!host || !ready() || !host.getClientRects().length) return change();
+    const {
+        ms = 250,
+        step = 0,
+        tms = 150,
+        nms = ms,
+        ims = 200,
+        id,
+        tid,
+        up,
+        first,
+        dx = 0,
+        enter = "translateY(8px)",
+        leave = "scale(.97)"
+      } = o,
+      lim = o.max || 400,
+      take = (sel, key) => {
+        const m = keyed(host, sel, key, lim);
+        m.forEach((el, k) => m.set(k, snap(el)));
+        return m;
+      },
+      paint = el => {
+        const c = getComputedStyle(el);
+        return {
+          backgroundColor: c.backgroundColor,
+          color: c.color,
+          borderColor: c.borderColor,
+          boxShadow: c.boxShadow
+        };
+      },
+      both = fn => ({ k: fn(o.k, id), t: fn(o.t, tid), n: fn(o.n, tid), i: fn(o.i, tid), w: fn(o.w, tid) }),
+      tints = () => {
+        const m = keyed(host, o.c, o.cid || tid, lim);
+        m.forEach((el, k) => m.set(k, [el, paint(el)]));
+        return m;
+      },
+      A = both(take),
+      C = tints(),
+      h0 = o.h ? host.querySelector(o.h)?.offsetHeight : 0,
+      r = change(),
+      box = o.box ? document.querySelector(o.box) || host : host,
+      B = both((sel, key) => keyed(host, sel, key, lim));
+    A.k.forEach((s, k) => s.w || A.k.delete(k));
+    B.k.forEach((el, k) => el.getClientRects().length || B.k.delete(k));
+    tints().forEach(([el, to], k) => {
+      const from = C.get(k)?.[1];
+      if (from && Object.keys(to).some(p => from[p] !== to[p])) an(el, [from, to], o.cms || 200, IO);
+    });
+    B.k.forEach(el => A.k.size && stop(el));
+    const now = new Map();
+    B.k.forEach((el, k) => {
+      const q = el.getBoundingClientRect();
+      now.set(k, { y: q.top, x: q.left, w: q.width, h: q.height });
+    });
+    const kept = [...A.k.keys()].some(k => B.k.has(k)),
+      wait = A.k.size ? (kept ? ms * 0.15 : 60) : 0;
+    let e = 0,
+      moved = 0;
+    B.k.forEach((el, k) => {
+      const a = A.k.get(k),
+        b = now.get(k);
+      if (!near(b) && !(a && near(a))) return;
+      if (!a) {
+        if (A.k.size || o.fresh)
+          an(
+            el,
+            [
+              { opacity: 0, transform: enter },
+              { opacity: 1, transform: "none" }
+            ],
+            ms,
+            OUT,
+            { delay: wait + Math.min(e++, 12) * step }
+          );
+        return;
+      }
+      const x = a.x - b.x,
+        d = a.y - b.y,
+        y = first === k ? Math.max(-innerHeight * 0.7, Math.min(innerHeight * 0.7, d)) : d;
+      if (Math.abs(x) + Math.abs(y) < 1) {
+        if (a.o < 0.98) an(el, [{ opacity: a.o }, { opacity: 1 }], ms * 0.6);
+        return;
+      }
+      const far = Math.abs(y) > innerHeight,
+        top = first !== undefined && first === k;
+      if (moved++ > (o.moves ?? 60)) return;
+      if (top) el.style.zIndex = 5;
+      const m = far
+        ? an(el, [{ opacity: 0 }, { opacity: 1 }], ms)
+        : an(
+            el,
+            [
+              { translate: `${x}px ${y}px`, opacity: a.o },
+              { translate: "0px 0px", opacity: 1 }
+            ],
+            ms
+          );
+      if (top && m) m.onfinish = m.oncancel = () => (el.style.zIndex = "");
+    });
+    let gone = 0;
+    A.k.forEach((s, k) => {
+      if (B.k.has(k) || !near(s) || gone++ > (o.out ?? 20)) return;
+      ghost(
+        box,
+        s,
+        [
+          { opacity: s.o, transform: "none" },
+          { opacity: 0, transform: leave }
+        ],
+        kept ? Math.min(150, ms * 0.6) : 100
+      );
+    });
+    B.t.forEach((el, k) => {
+      const s = A.t.get(k);
+      if (s && s.txt !== el.textContent) swap(box, s, el, tms, dx);
+    });
+    B.i.forEach((el, k) => {
+      const s = A.i.get(k);
+      if (s && s.html !== el.innerHTML) pop(box, s, el, ims);
+    });
+    B.n.forEach((el, k) => {
+      const s = A.n.get(k);
+      if (!s || s.txt === el.textContent) return;
+      /\d/.test(s.txt) && /\d/.test(el.textContent) ? digits(el, s.txt, nms, up) : swap(box, s, el, tms);
+    });
+    B.w.forEach((el, k) => {
+      const s = A.w.get(k);
+      if (s) an(el, [{ width: s.w + "px" }, { width: el.getBoundingClientRect().width + "px" }], o.wms || ms);
+    });
+    if (o.h && h0) size(host.querySelector(o.h), h0, ms);
+    return r;
+  };
+  const slide = (host, sel, change, ms = 250, ring) => {
+    const el = host && ready() ? host.querySelector(sel) : null,
+      s = el && el.getClientRects().length ? el.getBoundingClientRect() : null,
+      from = s && { x: s.left, y: s.top, w: s.width, h: s.height },
+      r = change(),
+      to = from && host.querySelector(sel);
+    if (!to || !to.getClientRects().length) return r;
+    const b = to.getBoundingClientRect();
+    if (Math.abs(b.left - from.x) + Math.abs(b.top - from.y) < 2) return r;
+    to.classList.add("mv-still");
+    const c = getComputedStyle(to),
+      p = to.parentElement,
+      i = document.createElement("mv-l");
+    i.className = "mv-l";
+    i.setAttribute("aria-hidden", "true");
+    if (!ring) i.style.background = c.background;
+    const bw = parseFloat(c.borderTopWidth) || 0;
+    i.style.boxShadow = c.boxShadow;
+    if (bw) Object.assign(i.style, { border: c.border, inset: -bw + "px" });
+    to.prepend(i);
+    to.classList.add("mv-on", ...(ring ? ["mv-ring"] : []));
+    p.classList.add("mv-iso");
+    glide(from, i, ms);
+    setTimeout(() => {
+      i.remove();
+      to.classList.remove("mv-on", "mv-ring");
+      void to.offsetWidth;
+      to.classList.remove("mv-still");
+      if (!p.querySelector(".mv-on")) p.classList.remove("mv-iso");
+    }, ms);
+    return r;
+  };
+  const fold = (el, open, ms = 250, x) => {
+    if (!el || !ready() || !el.getClientRects().length) return Promise.resolve();
+    const c = getComputedStyle(el),
+      p = x
+        ? ["width", "paddingLeft", "paddingRight", "marginLeft", "marginRight"]
+        : ["height", "paddingTop", "paddingBottom", "marginTop", "marginBottom"],
+      par = el.parentElement,
+      gap = parseFloat(getComputedStyle(par)[x ? "columnGap" : "rowGap"]) || 0,
+      full = { opacity: 1 },
+      zero = { opacity: 0 };
+    p.forEach(k => {
+      full[k] = c[k];
+      zero[k] = "0px";
+    });
+    full[p[0]] = (x ? el.offsetWidth : el.offsetHeight) + "px";
+    if (gap && par.childElementCount > 1) zero[p[3]] = -gap + "px";
+    Object.assign(full, { minHeight: 0, minWidth: 0 });
+    Object.assign(zero, { minHeight: 0, minWidth: 0 });
+    el.style.overflow = "hidden";
+    el.style.boxSizing = "border-box";
+    if (x) el.style.flexShrink = 0;
+    const a = el.animate(open ? [zero, full] : [full, zero], {
+      duration: ms,
+      easing: OUT,
+      fill: open ? "backwards" : "both"
+    });
+    return a.finished
+      .catch(() => {})
+      .then(() => {
+        if (!open) return;
+        el.style.overflow = "";
+        el.style.boxSizing = "";
+      });
+  };
+  const text = (el, to, ms = 150, dx = 0) => {
+    if (!el || el.textContent === to) return;
+    const s = ready() && el.getClientRects().length ? snap(el) : null;
+    el.textContent = to;
+    if (s) swap(el.parentElement, s, el, ms, dx);
+  };
+  const icon = (el, html, ms = 200) => {
+    const old = el.firstElementChild,
+      s = old && ready() && el.getClientRects().length ? snap(old) : null;
+    el.innerHTML = html;
+    if (s) pop(el, s, el.firstElementChild, ms);
+  };
+  const count = (el, to, ms = 200, up) => {
+    if (!el) return;
+    const from = el.textContent;
+    el.textContent = to;
+    digits(el, from, ms, up);
+  };
+  return {
+    OUT,
+    IO,
+    POP,
+    ready,
+    an,
+    stop,
+    snap,
+    ghost,
+    digits,
+    swap,
+    pop,
+    trace,
+    glide,
+    lens,
+    size,
+    run,
+    slide,
+    fold,
+    text,
+    icon,
+    count
+  };
+})();
+
 const esc = s =>
   String(s ?? "").replace(
     /[&<>"']/g,
@@ -1466,6 +1920,18 @@ function toggleCheckin(d) {
 
   S.checkins = next;
   UI.popCheck = next[d] ? d : null;
+  if (!next[d])
+    $$(`[data-act="check"][data-d="${d}"] .check`).forEach(c => {
+      const host = c.parentElement,
+        s = MV.snap(c);
+      c.remove();
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          const to = host.isConnected ? host : $$(`[data-act="check"][data-d="${d}"]`).find(x => x.getClientRects().length);
+          if (to) MV.ghost(to, s, [{ opacity: 1 }, { opacity: 0 }], 200);
+        })
+      );
+    });
   render();
 
   setTimeout(() => {
@@ -1525,7 +1991,7 @@ const I = {
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.9 17.9A10.8 10.8 0 0 1 12 19C5 19 1 12 1 12a19.6 19.6 0 0 1 5.1-5.9M9.9 5.2A10 10 0 0 1 12 5c7 0 11 7 11 7a19.7 19.7 0 0 1-2.2 3.2M1 1l22 22"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/></svg>',
   chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
   checkW:
-    '<svg viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5.2l2.2 2.2L8.5 2.6"/></svg>',
+    '<svg viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M1.5 5.2l2.2 2.2L8.5 2.6"/></svg>',
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
@@ -2348,7 +2814,7 @@ function openQuick({ date = TODAY, type = lastType() } = {}) {
         <input class="qk-desc" data-qdesc maxlength="80" placeholder="descrição" aria-label="descrição" autocomplete="off" enterkeyhint="done">
       </div>
       <div class="qk-pad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "del"].map(k => `<button class="qk-k num" data-qk="${k}" aria-label="${k === "del" ? "apagar" : k}">${k === "del" ? QK_DEL : k}</button>`).join("")}</div>
-      <button class="qk-go" data-qgo></button>
+      <button class="qk-go" data-qgo><span></span></button>
     </div>`;
 
   document.body.appendChild(el);
@@ -2371,6 +2837,7 @@ function openQuick({ date = TODAY, type = lastType() } = {}) {
   const paint = first => {
     box.style.setProperty("--c", `var(--c-${t})`);
     box.style.backgroundColor = topTone(t, first ? box : null);
+    MV.lens(first ? null : $(".qk-t.on", el), $(`[data-qt="${t}"]`, el));
     $$("[data-qt]", el).forEach(b => {
       const on = b.dataset.qt === t;
       b.classList.toggle("on", on);
@@ -2383,7 +2850,8 @@ function openQuick({ date = TODAY, type = lastType() } = {}) {
       void ic.offsetWidth;
       ic.classList.add("pop");
     }
-    $(".qk-go", el).textContent = `lançar em ${TYPES[t].label}`;
+    const lbl = `lançar em ${TYPES[t].label}`;
+    first ? ($(".qk-go > span", el).textContent = lbl) : MV.text($(".qk-go > span", el), lbl);
   };
 
   const key = k => {
@@ -4230,7 +4698,7 @@ function totaisInner(mi) {
     const { title = CALCS[key].t, formula = "", first = "", value, s = null, extra = "", num = null, cmp = "" } = opts;
     const open = UI.calcOpen.has(key);
     const cf = first ? `<div class="cf show">${first}</div>` : formula ? `<div class="cf">${formula}</div>` : "";
-    return `<div class="card calc ${open ? "open" : ""}" data-ctog="${key}" role="button" tabindex="0" aria-expanded="${open}" aria-label="${title}"><h3>${title}</h3>${cf}<div class="big num" ${num != null ? `data-count="${num}"` : ""}>${value}</div>${s ? `<span class="status ${s[1]}">${s[0]}</span>` : ""}${extra}
+    return `<div class="card calc ${open ? "open" : ""}" data-ctog="${key}" role="button" tabindex="0" aria-expanded="${open}" aria-label="${title}"><h3>${title}<svg class="xv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></h3>${cf}<div class="big num" ${num != null ? `data-count="${num}"` : ""}>${value}</div>${s ? `<span class="status ${s[1]}">${s[0]}</span>` : ""}${extra}
       <div class="xp" aria-hidden="${!open}">${cmp}<button class="xgo" data-calc="${key}">todos os meses${I.right}</button></div></div>`;
   };
 
@@ -4524,6 +4992,7 @@ function calcFilterBar(key) {
 
 function closePanel() {
   PANEL.open = false;
+  PANEL.view = null;
   $("#drawer-root").innerHTML = "";
 }
 
@@ -4586,7 +5055,9 @@ function filterLabel() {
 }
 
 function renderPanel() {
-  const root = $("#drawer-root");
+  const root = $("#drawer-root"),
+    view = [PANEL.mode, PANEL.mode === "day" ? PANEL.date : PANEL.mi, PANEL.calcF, PANEL.only].join("|"),
+    same = PANEL.mode !== "calc" && PANEL.view === view && !!root.firstChild;
   let head, body, label;
 
   if (PANEL.mode === "calc") {
@@ -4633,7 +5104,7 @@ function renderPanel() {
     const items = !S.loaded
       ? `<div class="skel"></div><div class="skel"></div><div class="skel"></div>`
       : list.length || prevRow
-        ? `<div class="lrows casc">${list.map(itemHTML).join("")}${prevRow}</div>`
+        ? `<div class="lrows ${same ? "" : "casc"}">${list.map(itemHTML).join("")}${prevRow}</div>`
         : `<div class="empty"><button class="plus" data-padd aria-label="adicionar movimentação">${I.plus.replace("<svg", '<svg width="26" height="26"')}</button><span>sem movimentações por aqui.<br>toque no + para adicionar.</span></div>`;
     const dsal =
       day && !PANEL.calcF && S.loaded
@@ -4642,8 +5113,32 @@ function renderPanel() {
     body = `${dsal}${PANEL.calcF ? calcFilterBar(PANEL.calcF) : day && PANEL.only ? `<div class="pbar" style="padding:0;height:10px" aria-hidden="true"></div>` : `<div class="pbar">${dd}</div>`}${items}`;
   }
 
-  const fresh = !root.firstChild && !PANEL.flip;
-  root.innerHTML = `<div class="drawer-ov" data-pclose ${fresh ? "" : 'style="animation:none"'}></div><aside class="drawer screen" role="dialog" aria-label="${label || (PANEL.mode === "day" ? "movimentações do dia" : "movimentações do mês")}" ${fresh ? "" : 'style="animation:none"'}><div class="drawer-head ph">${head}</div><div class="drawer-body pb">${body}</div></aside>`;
+  const fresh = !root.firstChild && !PANEL.flip,
+    code = head + body.replace(' casc"', ' "') + (PANEL.mode === "day" ? (calc().saldo[PANEL.date] ?? 0) : "");
+  if (same && PANEL.code === code) return;
+  const kind = PANEL.shown === PANEL.filter,
+    top = same && kind ? $(".drawer-body", root).scrollTop : 0,
+    n0 = $$(".lrow", root).length;
+  Object.assign(PANEL, { view, code, shown: PANEL.filter });
+  const put = () => {
+    root.innerHTML = `<div class="drawer-ov" data-pclose ${fresh ? "" : 'style="animation:none"'}></div><aside class="drawer screen" role="dialog" aria-label="${label || (PANEL.mode === "day" ? "movimentações do dia" : "movimentações do mês")}" ${fresh ? "" : 'style="animation:none"'}><div class="drawer-head ph">${head}</div><div class="drawer-body pb">${body}</div></aside>`;
+    if (top) $(".drawer-body", root).scrollTop = top;
+  };
+  if (same)
+    MV.run(
+      root,
+      {
+        k: ".lrow, .empty",
+        id: el => (el.dataset.item ? el.dataset.item + el.dataset.date : el.className.split(" ")[0]),
+        t: "[data-pfilter] > span:not(.ti)",
+        i: "[data-pfilter] > .ti",
+        box: "#drawer-root .drawer-body",
+        ms: kind && body.split('class="lrow"').length - 1 > n0 ? 300 : 250,
+        max: 200
+      },
+      put
+    );
+  else put();
 
   if (PANEL.mode === "calc")
     requestAnimationFrame(() => $$("#drawer-root .bar i").forEach(b => (b.style.width = b.dataset.w + "%")));
@@ -4990,11 +5485,13 @@ function openForm({ type = "saida", date = TODAY, tx = null, occ = null, pre = {
   const CHEV =
     '<svg class="fr-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
 
+  let SHOWN = {};
+
   function draw() {
     const inst = f.rep === "installment",
       repeats = ["monthly", "weekly", "daily", "yearly"].includes(f.rep);
     const pi = perInst && inst;
-    m.setBody(`
+    const put = () => m.setBody(`
       <div class="f-money"><span class="flabel sr-only" id="lbl-val">${pi ? "valor da parcela" : inst ? "valor total" : "valor"}</span>
         <span class="f-cur">R$</span><input id="f-val" autocomplete="off" inputmode="numeric" aria-labelledby="lbl-val" class="num" placeholder="0,00" value="${f.value ? fmt(f.value) : ""}"></div>
       ${inst ? `<p class="f-hint num">${pi ? `valor de cada parcela` : `${f.installments}x de ${brl(f.value / f.installments)}`}</p>` : ""}
@@ -5009,6 +5506,28 @@ function openForm({ type = "saida", date = TODAY, tx = null, occ = null, pre = {
         ${repeats ? `<button class="frow" id="f-until" aria-haspopup="dialog" aria-label="até quando: ${f.until === "count" ? `${f.count} vezes` : "sem data para acabar"}. mudar"><span class="fr-ico">${I.horizonte.replace("<svg", '<svg width="22" height="22"')}</span><span class="fr-main">até quando</span><span class="fr-val num">${f.until === "count" ? `${f.count} vezes` : "sem data para acabar"}</span>${CHEV}</button>` : ""}
         ${inst ? `<div class="frow"><span class="fr-ico">${I.card.replace("<svg", '<svg width="22" height="22"')}</span><span class="fr-main">parcelas</span><span class="istep"><button class="icon-btn" data-inst="-1" aria-label="menos uma parcela">−</button><b class="num" aria-live="polite">${f.installments}</b><button class="icon-btn" data-inst="1" aria-label="mais uma parcela">+</button></span></div>` : ""}
       </div>`);
+    const row = x => x.closest(".frow")?.querySelector("[id]")?.id || x.closest(".frow")?.id || "";
+    MV.run(
+      el,
+      {
+        k: ".frows > .frow, .f-hint, .modal-foot > *",
+        id: x => x.id || row(x) || (x.classList.contains("frow") ? "inst" : x.className.split(" ")[0]),
+        t: ".frow .fr-main, .frow .fr-val",
+        i: ".frow > .fr-ico",
+        tid: x => (x.closest(".frow").id || "x") + x.className.split(" ")[0],
+        ms: 220
+      },
+      put
+    );
+    const same = SHOWN.rep === f.rep && inst,
+      up = f.installments >= SHOWN.n;
+    if (same && SHOWN.n !== f.installments) {
+      const q = $(".istep b", el),
+        hint = $(".f-hint", el);
+      MV.digits(q, String(SHOWN.n), 200, up);
+      if (hint && SHOWN.hint) MV.digits(hint, SHOWN.hint, 200, up);
+    }
+    SHOWN = { rep: f.rep, n: f.installments, hint: $(".f-hint", el)?.textContent || "" };
     const b = $("#f-submit", el);
     b.className = `btn block btn-t-${f.type}`;
     b.textContent = edit
@@ -5117,7 +5636,7 @@ function openForm({ type = "saida", date = TODAY, tx = null, occ = null, pre = {
         const c = ev.target.closest("[data-nc]");
         if (c) {
           n = Math.max(1, Math.min(22, n + +c.dataset.nc));
-          $("#md-n", s.el).textContent = n + "º";
+          MV.count($("#md-n", s.el), n + "º");
           mode = "nth";
         }
         const u = ev.target.closest("[data-md]");
@@ -5159,7 +5678,7 @@ function openForm({ type = "saida", date = TODAY, tx = null, occ = null, pre = {
         const c = ev.target.closest("[data-c]");
         if (c) {
           cnt = Math.max(2, Math.min(999, cnt + +c.dataset.c));
-          $("#u-n", s.el).textContent = cnt;
+          MV.count($("#u-n", s.el), String(cnt));
           $('[data-c="-1"]', s.el).disabled = cnt <= 2;
           mode = "count";
         }
@@ -5885,15 +6404,36 @@ function bsBodyHTML() {
   return r ? bsResultsHTML(r) : bsMsgsHTML();
 }
 
-function updateBusca() {
+function updateBusca(ms = 200, step = 0) {
   const p = $("#bs-pills"),
     r = $("#bs-res"),
     x = $(".bs-x");
 
   if (!r) return;
-  p.innerHTML = UI.bsQ.trim() ? bsPillsHTML() : "";
-  r.innerHTML = bsBodyHTML();
-  if (x) x.hidden = !UI.bsQ;
+  MV.run(
+    $("#view .bs"),
+    {
+      k: "#bs-pills > *, #bs-res .lrow, #bs-res .bs-line, #bs-res .bs-sec, #bs-res .bs-more, #bs-res .bs-msg, #bs-res .bs-none",
+      id: el => (el.dataset.item ? el.dataset.item + el.dataset.date : el.className.split(" ")[0] + (el.dataset.bsmore || (el.matches(".bs-line,.bs-sec,.bs-msg") ? (el.querySelector("b") || el).textContent : ""))),
+      t: "#bs-pills span:not(.ti):not(.ti *)",
+      ms,
+      step,
+      max: 120
+    },
+    () => {
+      p.innerHTML = UI.bsQ.trim() ? bsPillsHTML() : "";
+      r.innerHTML = bsBodyHTML();
+    }
+  );
+  bsX(x);
+}
+
+function bsX(x = $(".bs-x")) {
+  if (!x || x.hidden === !UI.bsQ) return;
+  const s = x.hidden ? null : MV.snap(x);
+  x.hidden = !UI.bsQ;
+  if (s) MV.ghost(x.parentElement, s, [{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.6 }], 150);
+  else MV.pop(null, null, x, 200);
 }
 
 let bsT0 = null;
@@ -5902,8 +6442,7 @@ $("#view").addEventListener("input", e => {
   if (e.target.id !== "bs-q") return;
   UI.bsQ = e.target.value;
   UI.bsMore = {};
-  const x = $(".bs-x");
-  if (x) x.hidden = !UI.bsQ;
+  bsX();
   clearTimeout(bsT0);
   bsT0 = setTimeout(updateBusca, 120);
 });
@@ -5938,9 +6477,11 @@ $("#view").addEventListener("click", e => {
     UI.bsQT = null;
     UI.bsQ = "";
     UI.bsMore = {};
-    const i = $("#bs-q");
+    const i = $("#bs-q"),
+      s = { ...MV.snap(i), el: document.createElement("span"), html: esc(i.value), css: { lineHeight: i.offsetHeight + "px" } };
     i.value = "";
-    updateBusca();
+    MV.swap(i.parentElement, s, i, 150);
+    updateBusca(250);
     i.focus();
     return;
   }
@@ -5949,7 +6490,7 @@ $("#view").addEventListener("click", e => {
 
   if (mo) {
     UI.bsMore[mo.dataset.bsmore] = true;
-    updateBusca();
+    updateBusca(300, 40);
     return;
   }
 
@@ -6218,25 +6759,33 @@ async function busyBtn(btn, work, done = "salvo") {
   const w = btn.offsetWidth,
     html = btn.innerHTML;
 
-  btn.style.width = w + "px";
-  btn.classList.add("busy");
-  btn.innerHTML = '<i class="bspin"></i>';
+  const change = (cls, next) => {
+    const s = MV.snap(btn.querySelector("span, i") || btn),
+      t = document.createElement("span");
+    btn.classList.remove("busy", "ok");
+    if (cls) btn.classList.add(cls);
+    btn.innerHTML = next;
+    const css = { inset: 0, width: "auto", height: "auto", display: "grid", placeItems: "center", whiteSpace: "nowrap" };
+    MV.ghost(btn, s.el === btn ? { ...s, el: t, fill: true, css } : s, [{ opacity: 1, scale: 1, filter: "blur(0)" }, { opacity: 0, scale: 0.5, filter: "blur(2px)" }], 140);
+    [...btn.children].filter(x => !x.classList.contains("mv-g")).forEach(x => MV.an(x, [{ opacity: 0, scale: 0.5, filter: "blur(2px)" }, { opacity: 1, scale: 1, filter: "blur(0)" }], 200, MV.IO, { delay: 40 }));
+  };
+
+  Object.assign(btn.style, { width: w + "px", position: "relative" });
+  change("busy", '<i class="bspin"></i>');
   btn.disabled = true;
 
   try {
     await Promise.all([Promise.resolve(work()), new Promise(r => setTimeout(r, 450))]);
   } catch (e) {
     console.warn(e);
-    btn.classList.remove("busy");
-    btn.innerHTML = html;
+    change("", html);
     btn.disabled = false;
     btn.style.width = "";
     return false;
   }
 
-  btn.classList.remove("busy");
-  btn.classList.add("ok");
-  btn.innerHTML = `${I.check || ""}<span>${done}</span>`;
+  change("ok", `${SI.check}<span>${done}</span>`);
+  MV.trace(btn, 350);
   await new Promise(r => setTimeout(r, 650));
   return true;
 }
@@ -6256,7 +6805,8 @@ function bindEyes(el) {
     const i = $("#" + eye.dataset.eye, el);
     const show = i.type === "password";
     i.type = show ? "text" : "password";
-    eye.innerHTML = show ? I.eyeOff : I.eye;
+    MV.an(i, [{ color: "transparent" }, { color: getComputedStyle(i).color }], 150);
+    MV.icon(eye, show ? I.eyeOff : I.eye);
     eye.setAttribute("aria-label", show ? "esconder senha" : "mostrar senha");
   });
 }
@@ -7049,13 +7599,18 @@ function openPrevScreen() {
       );
       return;
     }
-    s.setBody(`<div class="pvx casc"><div class="pvx-top"><small data-pvl>você pode gastar por dia</small><div class="amt num" aria-live="polite"><sup>R$</sup><span data-pvv></span></div><small class="pvx-sub num">${brl(tot)} por mês</small></div>
+    const old = $(".pvx", s.el);
+    MV.run(
+      s.el,
+      { k: ".pvx-list .srow, .pvx-days", id: x => x.dataset.editprev || "days", w: ".pvx-bar button", tid: x => list[+x.dataset.pvk]?.id || "", box: ".scr:last-of-type .pvx" },
+      () => s.setBody(`<div class="pvx ${old ? "" : "casc"}"><div class="pvx-top"><small data-pvl>você pode gastar por dia</small><div class="amt num" aria-live="polite"><sup>R$</sup><span data-pvv></span></div><small class="pvx-sub num">${brl(tot)} por mês</small></div>
       <div class="pvx-bar" role="group" aria-label="gastos por categoria">${list.map((p, k) => `<button data-pvk="${k}" style="flex-grow:${Math.max(p.value, tot * 0.02)};background:${PAL[k % PAL.length]}" aria-label="${esc(p.desc)}: ${brl(p.value)}"></button>`).join("")}</div>
       <div class="slist2 pvx-list">${list.map((p, k) => `<button class="srow" data-editprev="${p.id}" data-pvk="${k}"><span class="sico"><i class="pvx-dot" style="background:${PAL[k % PAL.length]}"></i></span><span class="grow"><span class="srow-main ellip">${esc(p.desc)}</span></span><span class="srow-val num">${brl(p.value)}</span>${I.chev}</button>`).join("")}</div>
       <div class="pvx-days"><div class="pvx-dl"><span>dividido por</span><b class="num" data-pvd>${n} dias</b></div>
         <div class="pvx-sl" data-pvsl role="slider" tabindex="0" aria-label="dias do mês" aria-valuemin="28" aria-valuemax="31" aria-valuenow="${n}"><i class="tr"></i><i class="fi"></i><i class="kn"></i></div>
         <div class="pvx-tick num">${[28, 29, 30, 31].map((d, k) => `<span data-pvt="${d}" style="left:${(k / 3) * 100}%">${d}</span>`).join("")}</div>
-        <div class="pvx-chips">${[28, 29, 30, 31].map(d => `<button data-pvn="${d}" class="${d === n ? "on" : ""}">${d} dias</button>`).join("")}</div></div></div>`);
+        <div class="pvx-chips">${[28, 29, 30, 31].map(d => `<button data-pvn="${d}" class="${d === n ? "on" : ""}">${d} dias</button>`).join("")}</div></div></div>`)
+    );
     s.el._pvn = null;
     setDays(s.el, n, false);
     paintFocus(s.el);
@@ -7195,12 +7750,10 @@ function openPrevDays() {
   m.el.addEventListener("click", e => {
     const b = e.target.closest("[data-st]");
     if (b && !b.disabled) {
+      const was = String(n);
       n = Math.min(31, Math.max(28, n + +b.dataset.st));
       draw();
-      const el = $(".st-n", m.el);
-      el.classList.remove("bump");
-      void el.offsetWidth;
-      el.classList.add("bump");
+      MV.digits($(".st-n", m.el), was, 200);
     }
     if (e.target.closest("[data-stsave]")) {
       saveProfile({ prevDias: n });
@@ -7221,6 +7774,7 @@ function openPrevForm(id) {
       if (p)
         bindHold($("[data-delprev]", el), async () => {
           s.close();
+          await new Promise(r => setTimeout(r, 240));
           await backend.del("prev", p.id);
         });
       el.addEventListener("click", async e => {
@@ -7382,7 +7936,8 @@ function openCards() {
       return;
     }
     if (open && !S.cards.some(c => c.id === open)) open = null;
-    s.setBody(
+    MV.run(s.el, { k: ".wal .ccf", id: x => x.dataset.cid }, () => {
+      s.setBody(
       `<div class="wal">${cardsSorted()
         .map(c =>
           ccFace(c, {
@@ -7391,8 +7946,9 @@ function openCards() {
           })
         )
         .join("")}<div class="wal-info"></div></div>`
-    );
-    place(s.el);
+      );
+      place(s.el);
+    });
   };
 
   const s = openScreen({
@@ -7443,6 +7999,7 @@ function openCardForm(id, { onCreate = null, pick = false } = {}) {
       if (c)
         bindHold($("[data-delcard]", el), async () => {
           s.close();
+          await new Promise(r => setTimeout(r, 240));
           if (prof().defCard === c.id) saveProfile({ defCard: "" });
           await backend.del("cards", c.id);
         });
@@ -7461,7 +8018,9 @@ function openCardForm(id, { onCreate = null, pick = false } = {}) {
         }
         if (e.target.closest("[data-defcc]") && !only) {
           def = !def;
-          $(".cc-def", el).innerHTML = defRow();
+          const row = $("[data-defcc]", el);
+          row.setAttribute("aria-checked", def);
+          $(".sw", row).classList.toggle("on", def);
           return;
         }
         if (e.target.closest("[data-savecc]")) {
@@ -7553,7 +8112,7 @@ function openAppearance() {
         setTimeout(() => {
           lsSet("ae.theme", key);
           saveProfile({ theme: key });
-        }, 380);
+        }, 250);
       }),
     refresh: () => draw(s)
   });
@@ -7561,7 +8120,7 @@ function openAppearance() {
   draw(s);
 }
 
-function bindHold(btn, onDone, neutral = false, ms = 3000) {
+function bindHold(btn, onDone, neutral = false, ms = 1500) {
   if (!btn) return;
   btn.classList.add("hold");
   if (neutral) btn.classList.add("neutral");
@@ -7573,7 +8132,7 @@ function bindHold(btn, onDone, neutral = false, ms = 3000) {
   const lbl = $(".srow-main", btn) || $(".hold-lbl", btn),
     orig = lbl ? lbl.textContent : "";
 
-  btn.setAttribute("aria-label", `${orig}: segure por 3 segundos`);
+  btn.setAttribute("aria-label", `${orig}: segure por ${ms === 1500 ? "um segundo e meio" : "3 segundos"}`);
 
   let raf = 0,
     t0 = 0,
@@ -7587,7 +8146,7 @@ function bindHold(btn, onDone, neutral = false, ms = 3000) {
   const back = () => {
     fill.style.transition = "clip-path .35s var(--ease-out)";
     set(0);
-    if (lbl) lbl.textContent = orig;
+    MV.text(lbl, orig);
   };
 
   const step = t => {
@@ -7617,7 +8176,7 @@ function bindHold(btn, onDone, neutral = false, ms = 3000) {
     on = true;
     t0 = 0;
     fill.style.transition = "none";
-    if (lbl) lbl.textContent = "continue segurando";
+    MV.text(lbl, "continue segurando");
     raf = requestAnimationFrame(step);
   };
 
@@ -7657,8 +8216,8 @@ function accountRowsHTML() {
 }
 
 function bindAccountHold(el) {
-  bindHold($("[data-zerar]", el), () => accountAction("zerar"), true);
-  bindHold($("[data-apagar]", el), () => accountAction("apagar"));
+  bindHold($("[data-zerar]", el), () => accountAction("zerar"), true, 3000);
+  bindHold($("[data-apagar]", el), () => accountAction("apagar"), false, 3000);
 }
 
 async function accountAction(kind) {
@@ -8176,7 +8735,8 @@ function bindAuth(el) {
       const i = $("#" + eye.dataset.eye, el);
       const show = i.type === "password";
       i.type = show ? "text" : "password";
-      eye.innerHTML = show ? I.eyeOff : I.eye;
+      MV.an(i, [{ color: "transparent" }, { color: getComputedStyle(i).color }], 150);
+      MV.icon(eye, show ? I.eyeOff : I.eye);
       eye.setAttribute("aria-label", show ? "esconder senha" : "mostrar senha");
       return;
     }

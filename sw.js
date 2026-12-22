@@ -1,4 +1,4 @@
-const VERSION = "flux-v17";
+const VERSION = "flux-v18";
 const CACHE_PG = VERSION;
 
 const SHELL = [
