@@ -7422,3 +7422,31 @@ body.stk-open .bottom-nav {
 .iv-dlg.sm .iv-dl-f span {
   padding: 4px 7px;
 }
+.mail-box { max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
+.mail-ic { flex: none; }
+.mail-box > * { max-width: 100%; }
+.mail-f { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.mail-f .btn { width: 100%; margin-top: 0; }
+.mail-f .btn:disabled { opacity: 0.6; }
+.mail-f input, .mail-f textarea { width: 100%; padding: 13px 14px; border: 1.5px solid transparent; border-radius: 14px; outline: 0; background: var(--surface3); color: var(--text); font: inherit; font-size: 16px; font-weight: 500; line-height: 1.4; resize: none; user-select: text; -webkit-user-select: text; transition: border-color 0.2s; }
+.mail-f input:focus, .mail-f textarea:focus { border-color: var(--accent); }
+.mail-f .mail-cod { height: 62px; padding: 0; text-align: center; font-size: 28px !important; font-weight: 700; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
+.mail-f .mail-cod::placeholder { color: var(--muted); opacity: 0.4; }
+.mail-f label { display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 500; color: var(--muted); }
+.mail-tp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mail-tp button { height: 42px; border-radius: 12px; background: var(--surface3); color: var(--muted); font-size: 14px; font-weight: 600; transition: background 0.2s, color 0.2s; }
+.mail-tp button.on { background: var(--text); color: var(--bg); }
+.mail-box .mail-msg { font-size: 14px; line-height: 1.45; color: var(--c-saida); }
+.mail-box .mail-msg.ok { color: var(--text); }
+.mail-msg:empty { display: none; }
+.mail-lk { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; }
+.mail-lk button { padding: 8px 0; color: var(--accent); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mail-lk button:disabled { color: var(--muted); }
+.mail-sair { padding: 6px 12px; color: var(--muted); font-size: 14px; font-weight: 500; }
+.auth-aj { align-self: center; margin: 4px auto 0; padding: 8px; color: var(--muted); font-size: 14px; font-weight: 500; }
+.auth-aj b { color: var(--accent); font-weight: 700; }
+.auth { place-items: safe center; overflow-y: auto; overscroll-behavior: none; }
+@media (max-height: 700px) { .auth { padding: 12px 16px; } .auth-card { gap: 8px; } }
+.auth-aj { align-self: flex-start; margin: 0; padding: 4px 0; }
+.auth-msg:empty { display: none; }
+.auth-msg[data-erro="1"] { color: var(--c-saida); }
