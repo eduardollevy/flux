@@ -6,7 +6,7 @@ const SB_ANON =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNjeGl1YXFpcmlja2NobXJvd3J6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxMDg2NTQsImV4cCI6MjEwMTY4NDY1NH0.TiInMdno4_yvWK-c8mg6DY7IymPaJKrtN1CwS-8dm8U";
 const RESOURCE = `${SB_URL}/functions/v1/flux`;
 const META = `${RESOURCE}/.well-known/oauth-protected-resource`;
-const APP_URL = "https://eduardollevy.github.io/flux/";
+const APP_URL = "https://eduardollevy.com.br/flux/";
 const TZ = "America/Sao_Paulo";
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
