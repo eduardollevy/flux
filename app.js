@@ -33,10 +33,67 @@ function cfmTela({ titulo, texto, marca = "ok", botoes = [["entrar"]] }) {
 
   cfmTela(
     erro
-      ? { titulo: "esse link venceu", texto: "peça um novo e-mail e tente de novo.", marca: "bad" }
-      : { titulo: "e-mail confirmado", texto: "tudo certo! agora é só entrar com seu e-mail e senha." }
+      ? { titulo: "esse link não vale mais", texto: "ele já foi usado ou passou de uma hora. tente entrar: se ainda faltar confirmar, mandamos outro e-mail.", marca: "bad" }
+      : h.has("message")
+        ? { titulo: "falta só um passo", texto: "agora toque no botão do e-mail que mandamos para o seu outro endereço." }
+        : { titulo: "e-mail confirmado", texto: "tudo certo! agora é só entrar com seu e-mail e senha." }
   );
 })();
+
+const CONFIRMAR = (() => {
+  const q = new URLSearchParams(location.search),
+    token_hash = q.get("confirmar");
+  return token_hash && { token_hash, app: q.has("app") };
+})();
+
+const NO_APP = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+const DESTINO = () => location.origin + location.pathname + "?confirmado" + (NO_APP() ? "&app=1" : "");
+
+async function confirmaLink(auth) {
+  if (!CONFIRMAR) return;
+  let erro;
+  try {
+    erro = (await auth.verifyOtp({ token_hash: CONFIRMAR.token_hash, type: "signup" })).error;
+  } catch (e) {
+    erro = e;
+  }
+  if (erro) {
+    console.warn(erro);
+    if (navigator.onLine === false || /fetch|network/i.test(String(erro.message)))
+      return cfmTela({ titulo: "sem internet", texto: "conecte e toque de novo no botão do e-mail.", marca: "bad", botoes: [["entendi"]] });
+    const { data } = await auth.getSession();
+    if (!data.session) {
+      history.replaceState(null, "", location.pathname);
+      return cfmTela({ titulo: "esse link não vale mais", texto: "ele já foi usado ou passou de uma hora. tente entrar: se ainda faltar confirmar, mandamos outro e-mail.", marca: "bad" });
+    }
+  }
+  history.replaceState(null, "", location.pathname);
+  if (!CONFIRMAR.app || NO_APP()) {
+    const tela = cfmTela({ titulo: "e-mail confirmado", texto: "tudo certo! sua conta está pronta.", botoes: [["continuar"]] });
+    setTimeout(() => tela.remove(), 2500);
+    return;
+  }
+  const iphone = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  cfmTela({
+    titulo: "e-mail confirmado",
+    texto: "agora é só voltar para o app FLUX. sua conta abre sozinha.",
+    botoes: [
+      ...(iphone
+        ? [
+            [
+              "abrir o app",
+              () => {
+                location.href = "webapp://" + location.host + location.pathname;
+                return false;
+              }
+            ]
+          ]
+        : []),
+      ["continuar no navegador"]
+    ]
+  });
+}
 
 const IA_KEY = "flux.ia";
 
@@ -1243,7 +1300,7 @@ async function initSupabase() {
     if (!SB || !isOnline()) throw new Error("sem internet. conecte-se para trocar o e-mail");
     const { data, error } = await SB.auth.updateUser(
       { email },
-      { emailRedirectTo: location.href.split("#")[0].split("?")[0] + "?confirmado" }
+      { emailRedirectTo: DESTINO() }
     );
     if (error) throw error;
     const u = data && data.user;
@@ -1336,7 +1393,6 @@ async function initSupabase() {
     const entrar = f("signInWithPassword"),
       criar = f("signUp"),
       trocar = f("resetPasswordForEmail"),
-      validar = f("verifyOtp"),
       repetir = f("resend"),
       mudar = f("updateUser"),
       sessao = f("getSession"),
@@ -1345,7 +1401,6 @@ async function initSupabase() {
     a.signInWithPassword = o => entrar({ ...o, email: com(o.email) }).then(dat);
     a.signUp = o => criar({ ...o, email: com(o.email) }).then(dat);
     a.resetPasswordForEmail = (e, o) => trocar(com(e), o);
-    a.verifyOtp = o => validar({ ...o, email: com(o.email) }).then(dat);
     a.resend = o => repetir({ ...o, email: com(o.email) });
     a.updateUser = (o, x) => mudar(o && o.email ? { ...o, email: com(o.email) } : o, x).then(dat);
     a.getSession = async () => {
@@ -1550,6 +1605,7 @@ async function initSupabase() {
     )
       onSession(session);
   });
+  confirmaLink(SB.auth);
 
   window.addEventListener("online", async () => {
     if (!SB_USER) return;
@@ -6884,7 +6940,7 @@ $("#view").addEventListener("click", e => {
     ajuda: () => openTutorial(false),
     instalar: openInstall,
     ia: openIA,
-    contato: () => contatoJanela(""),
+    contato: () => contatoJanela("", "", true),
     sair: signOut
   })[b.dataset.menu]();
 });
@@ -8789,7 +8845,7 @@ function bindAuth(el) {
           password: pass,
           options: {
             data: { nome: ($("#au-n", el).value || "").trim() },
-            emailRedirectTo: location.href.split("#")[0].split("?")[0] + "?confirmado"
+            emailRedirectTo: DESTINO()
           }
         });
         if (error) throw error;
@@ -8799,7 +8855,7 @@ function bindAuth(el) {
         }
         if (!data.session) {
           showAuth("login", { email });
-          codigoJanela(email, true);
+          confirmaJanela(email, pass, true);
         }
       }
       if (mode === "forgot") {
@@ -8817,12 +8873,12 @@ function bindAuth(el) {
       console.warn(err);
       const m = String(err.message || "");
       if (/not confirmed/i.test(m)) {
-        codigoJanela(email);
+        confirmaJanela(email, pass);
         $("[data-de-novo]").disabled = false;
         $("[data-de-novo]").click();
         return;
       }
-      if (mode === "signup" && /after \d+ seconds/i.test(m)) return codigoJanela(email, true);
+      if (mode === "signup" && /after \d+ seconds/i.test(m)) return confirmaJanela(email, pass, true);
       msg(
         navigator.onLine === false || /fetch|network/i.test(m)
           ? "sem internet. conecte e tente de novo."
@@ -8878,105 +8934,115 @@ function mailCaixa(html) {
   return { ov, q: s => ov.querySelector(s), fechar };
 }
 
-function codigoJanela(email, nova) {
+function confirmaJanela(email, senha, nova) {
   const j = mailCaixa(`${MAIL_IC(MAIL_ENV)}
     <h2 id="mail-t">confirme seu e-mail</h2>
-    <p>${nova ? "falta só um passo para usar sua conta. você vai receber um e-mail em" : "sua conta ainda não foi confirmada. você vai receber um e-mail em"}<span class="mail-to">${esc(email)}</span>com um código de 8 números. digite o código aqui para confirmar.</p>
-    <form class="mail-f" novalidate>
-      <input class="mail-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="0000 0000" aria-label="código de 8 números">
+    <p>${nova ? "falta só um passo. você vai receber um e-mail em" : "falta confirmar sua conta. você vai receber um e-mail em"}<span class="mail-to">${esc(email)}</span>toque no botão que está nele e pronto: sua conta abre sozinha.</p>
+    <div class="mail-f">
       <p class="mail-msg" role="alert"></p>
-      <button class="btn primary block" type="submit">confirmar</button>
-    </form>
+      <button class="btn primary block" type="button" data-ja>já confirmei</button>
+    </div>
     <p class="mail-tip">não chegou? espere um minuto e olhe também o spam ou lixo eletrônico.</p>
     <div class="mail-lk"><button type="button" data-de-novo></button><button type="button" data-ajuda>fale conosco</button></div>
     <button class="mail-sair" type="button" data-sair>usar outro e-mail</button>`);
-  const campo = j.q(".mail-cod"),
-    novo = j.q("[data-de-novo]"),
-    ok = j.q("[type=submit]");
+  const novo = j.q("[data-de-novo]"),
+    ja = j.q("[data-ja]");
   const msg = (t, bom) => {
     j.q(".mail-msg").textContent = t;
     j.q(".mail-msg").classList.toggle("ok", !!bom);
   };
-  let falta = 60;
+  const semNet = m => navigator.onLine === false || /fetch|network/i.test(m);
+  let falta = 60,
+    passou = 0,
+    vendo = false;
   const conta = () => {
     novo.disabled = falta > 0;
-    novo.textContent = falta > 0 ? `reenviar em ${falta}s` : "reenviar código";
+    novo.textContent = falta > 0 ? `reenviar em ${falta}s` : "reenviar e-mail";
   };
+  const tenta = async toque => {
+    if (vendo || !j.ov.isConnected) return;
+    vendo = true;
+    if (toque) {
+      ja.disabled = true;
+      msg("");
+    }
+    try {
+      const { error } = await SB.auth.signInWithPassword({ email, password: senha });
+      if (error) throw error;
+      j.fechar();
+    } catch (err) {
+      const m = String(err.message);
+      if (toque)
+        msg(
+          semNet(m)
+            ? "sem internet. conecte e tente de novo."
+            : /not confirmed/i.test(m)
+              ? "ainda falta confirmar. abra o e-mail e toque no botão que está nele."
+              : /rate|too many|seconds/i.test(m)
+                ? "muitas tentativas. espere um minuto e tente de novo."
+                : "não deu para entrar agora. tente de novo ou fale conosco."
+        );
+    } finally {
+      vendo = false;
+      ja.disabled = false;
+    }
+  };
+  const volta = () => document.visibilityState === "visible" && tenta();
+  document.addEventListener("visibilitychange", volta);
   const relogio = setInterval(() => {
-    if (!j.ov.isConnected) return clearInterval(relogio);
+    if (!j.ov.isConnected) {
+      clearInterval(relogio);
+      document.removeEventListener("visibilitychange", volta);
+      return;
+    }
+    passou++;
+    if (passou % 15 === 0 && passou <= 900) volta();
     if (falta > 0) {
       falta--;
       conta();
     }
   }, 1000);
   conta();
-  campo.addEventListener("input", () => {
-    const n = campo.value.replace(/\D/g, "").slice(0, 8);
-    campo.value = n.length > 4 ? n.slice(0, 4) + " " + n.slice(4) : n;
-    msg("");
-    if (n.length === 8 && !ok.disabled) j.q("form").requestSubmit();
-  });
-  j.q("form").addEventListener("submit", async e => {
-    e.preventDefault();
-    const token = campo.value.replace(/\D/g, "");
-    if (token.length !== 8) return msg("o código tem 8 números. confira no e-mail.");
-    if (ok.disabled) return;
-    ok.disabled = true;
-    msg("");
-    try {
-      const { error } = await SB.auth.verifyOtp({ email, token, type: "signup" });
-      if (error) throw error;
-      msg("e-mail confirmado. entrando…", true);
-      setTimeout(() => j.fechar(), 700);
-    } catch (err) {
-      console.warn(err);
-      ok.disabled = false;
-      msg(
-        navigator.onLine === false || /fetch|network/i.test(String(err.message))
-          ? "sem internet. conecte e tente de novo."
-          : /rate|too many|seconds/i.test(String(err.message))
-            ? "muitas tentativas. espere alguns minutos e tente de novo."
-            : "código errado ou vencido. confira os números do último e-mail ou peça outro código."
-      );
-      campo.select();
-    }
-  });
-  novo.addEventListener("click", async () => {
+  ja.onclick = () => tenta(true);
+  novo.onclick = async () => {
     falta = 60;
     conta();
     msg("");
     try {
-      const { error } = await SB.auth.resend({ type: "signup", email });
+      const { error } = await SB.auth.resend({ type: "signup", email, options: { emailRedirectTo: DESTINO() } });
       if (error) throw error;
-      campo.value = "";
-      msg("mandamos outro código. use sempre o do último e-mail.", true);
+      msg("mandamos outro e-mail. use sempre o último.", true);
     } catch (err) {
       console.warn(err);
       const m = String(err.message);
-      falta = /email rate limit/i.test(m) ? 0 : +(/(\d+) seconds/.exec(m) || [0, 0])[1];
+      falta = +(/after (\d+) seconds/i.exec(m) || [0, 0])[1];
       conta();
       msg(
-        navigator.onLine === false || /fetch|network/i.test(m)
+        semNet(m)
           ? "sem internet. conecte e tente de novo."
           : falta
-            ? "acabamos de mandar um código. espere um pouco antes de pedir outro."
-            : "não deu para mandar o código agora. tente mais tarde ou fale conosco."
+            ? "acabamos de mandar um e-mail. espere um pouco antes de pedir outro."
+            : "não deu para mandar o e-mail agora. tente mais tarde ou fale conosco."
       );
     }
-  });
-  j.q("[data-ajuda]").onclick = () => contatoJanela(j.q(".mail-msg:not(.ok)")?.textContent || "código de confirmação", email);
+  };
+  j.q("[data-ajuda]").onclick = () => contatoJanela(j.q(".mail-msg:not(.ok)")?.textContent || "e-mail de confirmação", email);
   j.q("[data-sair]").onclick = () => j.fechar();
-  setTimeout(() => campo.focus(), 60);
 }
 
-function contatoJanela(erro, email) {
+function mailTela(html) {
+  const s = openScreen({ title: "fale conosco", body: `<div class="mail-tela">${html}</div>` });
+  return { ov: s.el, q: x => $(x, s.el), fechar: () => s.close() };
+}
+
+function contatoJanela(erro, email, tela) {
   let tipo = erro ? "problema" : "duvida";
   const TIPOS = [
     ["duvida", "dúvida"],
     ["problema", "problema"],
     ["sugestao", "sugestão"]
   ];
-  const j = mailCaixa(`<h2 id="mail-t">fale conosco</h2>
+  const j = (tela ? mailTela : mailCaixa)(`${tela ? "" : `<h2 id="mail-t">fale conosco</h2>`}
     <p>escreva sua mensagem. a resposta chega no seu e-mail.</p>
     <form class="mail-f" novalidate>
       <div class="mail-tp" role="radiogroup" aria-label="assunto">${TIPOS.map(([k, t]) => `<button type="button" role="radio" aria-checked="${k === tipo}" class="${k === tipo ? "on" : ""}" data-tipo="${k}">${t}</button>`).join("")}</div>
@@ -8986,7 +9052,7 @@ function contatoJanela(erro, email) {
       <p class="mail-msg" role="alert"></p>
       <button class="btn primary block" type="submit">enviar</button>
     </form>
-    <button class="mail-sair" type="button" data-sair>voltar</button>`);
+    ${tela ? "" : `<button class="mail-sair" type="button" data-sair>voltar</button>`}`);
   const f = j.q("form"),
     ok = j.q("[type=submit]");
   const msg = t => {
@@ -9017,9 +9083,11 @@ function contatoJanela(erro, email) {
         body: JSON.stringify({ app: "flux", tipo, email: de, mensagem, erro, aparelho: navigator.userAgent })
       });
       if (!r.ok) throw r.status;
-      j.q(".mail-box").innerHTML = `${MAIL_IC('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}<h2 id="mail-t">mensagem enviada</h2><p>a resposta vai chegar em<span class="mail-to">${esc(de)}</span></p><button class="btn primary block" type="button">pronto</button>`;
-      j.q("button").onclick = () => j.fechar();
-      j.q("button").focus();
+      const cx = j.q(".mail-box, .mail-tela");
+      cx.classList.add("fim");
+      cx.innerHTML = `${MAIL_IC('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}<h2 id="mail-t">mensagem enviada</h2><p>a resposta vai chegar em<span class="mail-to">${esc(de)}</span></p><button class="btn primary block" type="button">pronto</button>`;
+      cx.querySelector("button").onclick = () => j.fechar();
+      cx.querySelector("button").focus();
     } catch (err) {
       console.warn(err);
       ok.disabled = false;
@@ -9034,7 +9102,7 @@ function contatoJanela(erro, email) {
       );
     }
   });
-  j.q("[data-sair]").onclick = () => j.fechar();
+  if (!tela) j.q("[data-sair]").onclick = () => j.fechar();
   setTimeout(() => (f.email.value ? f.mensagem : f.email).focus(), 60);
 }
 

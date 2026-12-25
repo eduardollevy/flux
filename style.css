@@ -7430,8 +7430,6 @@ body.stk-open .bottom-nav {
 .mail-f .btn:disabled { opacity: 0.6; }
 .mail-f input, .mail-f textarea { width: 100%; padding: 13px 14px; border: 1.5px solid transparent; border-radius: 14px; outline: 0; background: var(--surface3); color: var(--text); font: inherit; font-size: 16px; font-weight: 500; line-height: 1.4; resize: none; user-select: text; -webkit-user-select: text; transition: border-color 0.2s; }
 .mail-f input:focus, .mail-f textarea:focus { border-color: var(--accent); }
-.mail-f .mail-cod { height: 62px; padding: 0; text-align: center; font-size: 28px !important; font-weight: 700; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
-.mail-f .mail-cod::placeholder { color: var(--muted); opacity: 0.4; }
 .mail-f label { display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 500; color: var(--muted); }
 .mail-tp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .mail-tp button { height: 42px; border-radius: 12px; background: var(--surface3); color: var(--muted); font-size: 14px; font-weight: 600; transition: background 0.2s, color 0.2s; }
@@ -7443,6 +7441,16 @@ body.stk-open .bottom-nav {
 .mail-lk button { padding: 8px 0; color: var(--accent); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .mail-lk button:disabled { color: var(--muted); }
 .mail-sair { padding: 6px 12px; color: var(--muted); font-size: 14px; font-weight: 500; }
+.mail-tela { display: flex; flex-direction: column; gap: 16px; padding: 12px 20px 24px; }
+.mail-tela p { margin: 0; color: var(--muted); line-height: 1.55; }
+.mail-tela .mail-msg { color: var(--c-saida); font-size: 14px; }
+.mail-tela .mail-tip { font-size: 13px; }
+.mail-tela .mail-to { display: block; margin-top: 4px; color: var(--text); font-weight: 700; overflow-wrap: anywhere; }
+.mail-tela textarea { min-height: 180px; }
+.mail-tela.fim { align-items: center; padding-top: 48px; text-align: center; }
+.mail-tela.fim h2 { margin: 0; font-size: 22px; }
+.mail-tela.fim .btn { width: 100%; max-width: 360px; }
+@media (min-width: 900px) { .mail-tela .mail-f { max-width: 560px; } }
 .auth-aj { align-self: center; margin: 4px auto 0; padding: 8px; color: var(--muted); font-size: 14px; font-weight: 500; }
 .auth-aj b { color: var(--accent); font-weight: 700; }
 .auth { place-items: safe center; overflow-y: auto; overscroll-behavior: none; }
