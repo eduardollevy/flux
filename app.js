@@ -9053,6 +9053,7 @@ function contatoJanela(erro, email, tela) {
       <button class="btn primary block" type="submit">enviar</button>
     </form>
     ${tela ? "" : `<button class="mail-sair" type="button" data-sair>voltar</button>`}`);
+  if (!tela) j.ov.classList.add("mail-cheia");
   const f = j.q("form"),
     ok = j.q("[type=submit]");
   const msg = t => {
