@@ -8815,9 +8815,13 @@ function bindAuth(el) {
           ? "e-mail ou senha errados"
           : /already registered/i.test(m)
             ? "esse e-mail já tem conta. é só entrar"
-            : /rate|seconds/i.test(m)
-              ? "muitas tentativas. aguarde um momento e tente de novo"
-              : "não deu para continuar. tente de novo"
+            : /not confirmed/i.test(m)
+              ? "confirme seu e-mail pelo link que enviamos antes de entrar"
+              : /email rate limit/i.test(m)
+                ? "muitos e-mails enviados agora há pouco. tente de novo em uma hora"
+                : /rate|seconds/i.test(m)
+                  ? "muitas tentativas. aguarde um minuto e tente de novo"
+                  : "não deu para continuar. tente de novo"
       );
     } finally {
       const bb = $("[data-au]", el);
@@ -8847,7 +8851,7 @@ function showMailSent(email) {
     ov.classList.add("out");
     setTimeout(() => {
       ov.remove();
-      const e = $("#au-e");
+      const e = $("#au-p");
       if (e) e.focus();
     }, 200);
     document.removeEventListener("keydown", onKey, true);
