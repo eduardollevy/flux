@@ -3917,6 +3917,14 @@ body.relog .nav-btn[data-tab="menu"]::after {
   }
 }
 
+.scr-ov.over {
+  z-index: 59;
+}
+
+.scr.over {
+  z-index: 60;
+}
+
 .scr.out {
   transform: translateX(100%) !important;
   transition: transform 0.32s cubic-bezier(0.5, 0, 0.9, 0.4);

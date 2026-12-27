@@ -2224,12 +2224,12 @@ const EDGE_W = 24;
 function backTarget() {
   if (popClose) return { el: null, go: closePopover };
 
-  if (QK) return { el: $(".qk-box", QK.el), go: closeQuick, early: true };
-
   if (modals.length) {
     const m = modals[modals.length - 1];
     return { el: m.el, go: () => m.close() };
   }
+
+  if (QK) return { el: $(".qk-box", QK.el), go: closeQuick, early: true };
 
   if (PANEL.open)
     return {
@@ -2358,7 +2358,7 @@ function repaintTopBar(color) {
   if (top.tint && top.tint.dataset.c === color) return;
   $$(".top-tint").forEach(x => x.remove());
   const d = document.createElement("div");
-  d.className = "top-tint";
+  d.className = "top-tint" + (top.el.classList.contains("over") ? " over" : "");
   d.setAttribute("aria-hidden", "true");
   d.style.backgroundColor = d.dataset.c = color;
   document.body.appendChild(d);
@@ -2995,7 +2995,7 @@ function openQuick({ date = TODAY, type = lastType() } = {}) {
   });
 
   const onKey = e => {
-    if (!QK || document.querySelector(".overlay")) return;
+    if (!QK || modals.length) return;
     if (e.target === dEl && e.key !== "Escape") {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -6669,12 +6669,15 @@ function syncScreens() {
     scrOv.remove();
     scrOv = null;
   }
+
+  if (scrOv) scrOv.classList.toggle("over", SCREENS[SCREENS.length - 1].el.classList.contains("over"));
 }
 
 function openScreen({ title, right = "", body = "", onMount, refresh }) {
   closePopover();
   const el = document.createElement("section");
-  el.className = "scr";
+  const over = !!QK || modals.some(m => !SCREENS.includes(m) || m.el.classList.contains("over"));
+  el.className = "scr" + (over ? " over" : "");
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-label", title);
   el.innerHTML = `<header class="scr-head"><button class="icon-btn flat" data-sback aria-label="voltar">${I.back}</button><h2 class="scr-title ellip">${esc(title)}</h2><div class="ph-right" data-sright>${right}</div></header><div class="scr-body">${body}</div>`;
@@ -6694,6 +6697,7 @@ function openScreen({ title, right = "", body = "", onMount, refresh }) {
       if (j >= 0) SCREENS.splice(j, 1);
       closePopover();
       syncScreens();
+      if (QK) QK.tone();
       if (el.style.transform) {
         el.remove();
         return;
@@ -6713,6 +6717,7 @@ function openScreen({ title, right = "", body = "", onMount, refresh }) {
   modals.push(api);
   SCREENS.push(api);
   syncScreens();
+  if (QK && isMobile()) qkTint(getComputedStyle(el).backgroundColor);
   onMount && onMount(el, api);
   return api;
 }
