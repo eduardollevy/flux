@@ -2307,7 +2307,7 @@ const edgeEnd = () => {
     return;
   }
 
-  el.style.transition = "transform .28s cubic-bezier(.2,.85,.25,1)";
+  el.style.transition = "transform .28s cubic-bezier(.16,1,.3,1)";
   el.style.transform = `translate3d(${commit ? w : 0}px,0,0)`;
 
   if (commit && E.early) {
@@ -3500,7 +3500,7 @@ function setMCol(col) {
   void pg2.offsetHeight;
 
   rows.forEach(([r, , h1]) => {
-    r.style.transition = "height .34s cubic-bezier(.2,.85,.25,1)";
+    r.style.transition = "height .34s cubic-bezier(.16,1,.3,1)";
     r.style.height = h1 + "px";
   });
 
@@ -3519,7 +3519,7 @@ function slidePager(pg, dir, then, dur) {
     w = pg.clientWidth;
 
   pg.dataset.anim = "1";
-  track.style.transition = `transform ${dur || 480}ms cubic-bezier(.2,.85,.25,1)`;
+  track.style.transition = `transform ${dur || 480}ms cubic-bezier(.16,1,.3,1)`;
   track.style.transform = `translate3d(${dir > 0 ? -2 * w : dir < 0 ? 0 : -w}px,0,0)`;
   let done = false;
 
